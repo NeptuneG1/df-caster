@@ -788,7 +788,7 @@
   <main class="shell">
     <header class="topbar workspace-header">
       <div class="brand"><img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo"><div class="brand-copy"><div id="workspacePage" class="eyebrow">Operators</div><h1>DELTA FORCE</h1></div></div>
-      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html">Home</a><a data-page="operators" href="operator.html#operators" aria-current="page">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
+      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html">Home</a><a data-page="operators" href="operator.html#operators" aria-current="page">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
     </header>
 
     <section id="operatorControls" class="controls">
@@ -839,319 +839,14 @@
     </dialog>
   </main>
 
+  <script src="workspace.js"></script>
+  <script src="operators-data.js"></script>
   <script>
     const SUPABASE_URL = 'https://cfocwrjlsuqdpwisvvbm.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmb2N3cmpsc3VxZHB3aXN2dmJtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0Njk5MTQsImV4cCI6MjA5MTA0NTkxNH0._fV9yPZHX26kpcRuvwX56sjo5Jnv-6LQRS4HjMW8ecQ';
     const TABLE_NAME = 'operator';
     const REST_URL = `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?select=*`;
 
-    const OPERATOR_REFERENCE = [
-  {
-    "operator": "D-wolf",
-    "name": "Kai Silva",
-    "role": "Assault",
-    "source_url": "https://deltaforce.garena.com/en/?redirect=0",
-    "tactical_gear": "Motorized Exoskeleton",
-    "tactical_gear_desc": "Boosts movement and firing speed.",
-    "gadget_1": "Triple Blaster",
-    "gadget_1_desc": "Three explosive shots.",
-    "gadget_2": "Smoke Grenade",
-    "gadget_2_desc": "Temporary visual cover.",
-    "trait": "Tactical Slide",
-    "trait_desc": "Enables sliding.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Gear 5 points, 25s; smoke cooldown 45s.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Shepherd",
-    "name": "Terry Musa",
-    "role": "Engineer",
-    "source_url": "https://deltaforce.garena.com/en/?redirect=0",
-    "tactical_gear": "Sonic Paralysis",
-    "tactical_gear_desc": "Sonic disruption drone.",
-    "gadget_1": "Sonic Trap",
-    "gadget_1_desc": "Proximity sonic trap.",
-    "gadget_2": "Frag Grenade",
-    "gadget_2_desc": "Fragmentation blast.",
-    "trait": "Buffer Defense",
-    "trait_desc": "Reduces explosive shock.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Frag minimum damage 5; warning 20m.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Luna",
-    "name": "Luna Kim",
-    "role": "Recon",
-    "source_url": "https://deltaforce.garena.com/en/?redirect=0",
-    "tactical_gear": "Recon Arrow",
-    "tactical_gear_desc": "Scans exposed opponents.",
-    "gadget_1": "Volt Arrow",
-    "gadget_1_desc": "Electrical area damage.",
-    "gadget_2": "Frag Grenade",
-    "gadget_2_desc": "Fragmentation blast.",
-    "trait": "Hunter's Mark",
-    "trait_desc": "Marks damaged opponents.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Frag minimum damage 5; warning 20m.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Stinger",
-    "name": "Roy Smee",
-    "role": "Support",
-    "source_url": "https://deltaforce.garena.com/en/?redirect=0",
-    "tactical_gear": "Therapeutic Pistol",
-    "tactical_gear_desc": "Heals allies or self.",
-    "gadget_1": "Smokescreen",
-    "gadget_1_desc": "Steerable smoke drone.",
-    "gadget_2": "Hive-Tech Smoke Grenade",
-    "gadget_2_desc": "Smoke supports pistol healing.",
-    "trait": "Quick Rescue",
-    "trait_desc": "Improves squadmate recovery.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Smoke price 300; self/healing-smoke duration 15s.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Vyron",
-    "name": "Wang Yuhao",
-    "role": "Assault",
-    "source_url": "https://deltaforce.garena.com/en/?redirect=0",
-    "tactical_gear": "Air Shell Launcher - Thumper",
-    "tactical_gear_desc": "Airburst knockdown.",
-    "gadget_1": "Dynamic Propulsion",
-    "gadget_1_desc": "Directional dash.",
-    "gadget_2": "E-Bomb",
-    "gadget_2_desc": "Sticky explosive.",
-    "trait": "Dynamic Auxiliary System",
-    "trait_desc": "Softens falls, boosts movement.",
-    "reference_date": "21 Nov 2026"
-  },
-  {
-    "operator": "Hackclaw",
-    "name": "Mai Xiaowen",
-    "role": "Recon",
-    "source_url": "https://deltaforce.garena.com/en/?redirect=0",
-    "tactical_gear": "Signal Decoder",
-    "tactical_gear_desc": "Tracks electronic signals.",
-    "gadget_1": "Data Knife",
-    "gadget_1_desc": "Disables nearby electronics.",
-    "gadget_2": "Flash Drone",
-    "gadget_2_desc": "Directional blinding drone.",
-    "trait": "Silent Step",
-    "trait_desc": "Quieter movement.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Flash delay +0.05s; range 40m.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Uluru",
-    "name": "David Fletcher",
-    "role": "Engineer",
-    "source_url": "https://deltaforce.garena.com/en/?redirect=0",
-    "tactical_gear": "Loitering Munition",
-    "tactical_gear_desc": "Guided cluster projectile.",
-    "gadget_1": "Quickset Cover",
-    "gadget_1_desc": "Creates concrete cover.",
-    "gadget_2": "Composite Incendiary",
-    "gadget_2_desc": "Burns impact area.",
-    "trait": "Battle Hardened",
-    "trait_desc": "Resists slowing effects.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Full blast 2m; main damage 80, armor reduction 80%; submunition 60; incendiary price 250.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Sineva",
-    "name": "Alexei Petrov",
-    "role": "Engineer",
-    "source_url": "https://deltaforce.garena.com/en/?redirect=0",
-    "tactical_gear": "EOD Set",
-    "tactical_gear_desc": "Heavy protective shield.",
-    "gadget_1": "Grapple Gun",
-    "gadget_1_desc": "Retrieves targets by hook.",
-    "gadget_2": "Razor Wire Grenade",
-    "gadget_2_desc": "Damaging wire obstacle.",
-    "trait": "Rear Protection",
-    "trait_desc": "Stowed shield protects rear.",
-    "reference_date": "21 Nov 2026"
-  },
-  {
-    "operator": "Toxik",
-    "name": "Zoya Pomchenkova",
-    "role": "Support",
-    "source_url": "https://deltaforce.garena.com/en/?redirect=0",
-    "tactical_gear": "\"Dragonfly\" Swarm System",
-    "tactical_gear_desc": "Buffs allies, disrupts enemies.",
-    "gadget_1": "Adreno-Boost",
-    "gadget_1_desc": "Improves ally weapon handling.",
-    "gadget_2": "Blinding Gas",
-    "gadget_2_desc": "Blinds affected enemies.",
-    "trait": "Swift Healing",
-    "trait_desc": "Speeds allied recovery.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Gas stock 3; cooldown 75s.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Nox",
-    "name": "Hélie de Montbel",
-    "role": "Assault",
-    "source_url": "https://deltaforce.garena.com/en/news/all/M3DB35",
-    "tactical_gear": "Silent Assault",
-    "tactical_gear_desc": "Suppresses his sound and increases movement speed. Recon interference differs by mode.",
-    "gadget_1": "Whirlwind Disc",
-    "gadget_1_desc": "Tracking drone damages, wounds and slows its target.",
-    "gadget_2": "Tactical Flashbang",
-    "gadget_2_desc": "Thrown flashbang blinds nearby enemies.",
-    "trait": "Deep Trauma / Revenant",
-    "trait_desc": "Operations delays enemy healing and revival. Warfare delays enemy health regeneration; its trait is now named Revenant.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Operations · Assault 25s solo-Nox, 15s multi-Nox, 25s last survivor. Detonation · Flash fuse −0.05s, repeat immunity removed; no last-survivor extension.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Tempest",
-    "name": "Claire",
-    "role": "Assault",
-    "source_url": "https://deltaforce.garena.com/en/news/all/V6J38U",
-    "tactical_gear": "Drill Charge",
-    "tactical_gear_desc": "Breaches surfaces and disarms enemies through cover with an electrical discharge.",
-    "gadget_1": "Combat Roll",
-    "gadget_1_desc": "Directional evasion roll; knockdowns reduce its cooldown.",
-    "gadget_2": "Emergency Evasion Device",
-    "gadget_2_desc": "Creates an anchor that recalls her on reactivation or fatal damage. Operations also allows one self-revival while downed.",
-    "trait": "Auxiliary Surge Spine",
-    "trait_desc": "Incoming fire or nearby blasts trigger a sprint boost; also improves swimming.",
-    "reference_date": "21 Nov 2026"
-  },
-  {
-    "operator": "Gizmo",
-    "name": "Rashid Rahal",
-    "role": "Engineer",
-    "source_url": "https://deltaforce.garena.com/en/news/all/VPYSUD",
-    "tactical_gear": "Crawler Nest",
-    "tactical_gear_desc": "Deploys three enemy-seeking crawlers. Their explosions apply corrosion, increasing incoming bullet damage.",
-    "gadget_1": "Smoke Mine",
-    "gadget_1_desc": "Proximity smoke slows movement and reveals corroded enemies.",
-    "gadget_2": "T.I.M (Tenacious Interception Module)",
-    "gadget_2_desc": "Patrol robot pursues enemies and restrains movement, aiming and gadget use.",
-    "trait": "Firewall",
-    "trait_desc": "Proximity to his deployables improves weapon handling.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Smoke 18s.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Vlinder",
-    "name": "Lina Van Der Meer",
-    "role": "Support",
-    "source_url": "https://deltaforce.garena.com/en/news/all/MW4ZYF",
-    "tactical_gear": "Flutter Rescue UAVs",
-    "tactical_gear_desc": "Sends rescue drones to downed allies. Operations requires approaching after injection; Warfare can revive remotely.",
-    "gadget_1": "Med Drones",
-    "gadget_1_desc": "Following drones heal allies.",
-    "gadget_2": "Windmill Smoke Grenade",
-    "gadget_2_desc": "Smoke grenade with a steerable flight path.",
-    "trait": "Bio Scan",
-    "trait_desc": "Operations extends allied downed timers and reveals ally health when using Med Drones. Warfare rescues reduce rescue-UAV cooldown.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Rescue 7 points; revived HP 50.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Raptor",
-    "name": "Landon Harrison",
-    "role": "Recon",
-    "source_url": "https://deltaforce.garena.com/en/news/all/W9PGYU",
-    "tactical_gear": "Wing Cam",
-    "tactical_gear_desc": "Attaches a camera to an opponent to reveal positions periodically. Operations can also target tracks. Destroying it can expose Raptor.",
-    "gadget_1": "Silver Wing",
-    "gadget_1_desc": "Piloted reconnaissance drone marks enemies, carries EMP grenades and deploys Wing Cams.",
-    "gadget_2": "EMP Grenade",
-    "gadget_2_desc": "Disables enemy electronic devices.",
-    "trait": "Trace Tracker",
-    "trait_desc": "Operations investigates footprints and opened containers. Warfare warns when enemies aim at him and enables a rapid Wing Cam response.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Wing Cam 4 points; mobile drone 8m/s.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Morse",
-    "name": "Luke Everley",
-    "role": "Recon",
-    "source_url": "https://deltaforce.garena.com/en/news/all/YVRATP",
-    "image_url": "https://web.df.garena.com/03_news/news_banner/SMP/20260420_patchnotes/image.png",
-    "tactical_gear": "Advanced Sonar Device",
-    "tactical_gear_desc": "Periodic scans count enemies and locate those making sound.",
-    "gadget_1": "Throwable Jammer",
-    "gadget_1_desc": "Disruptor slows enemies and interferes with vision, hearing and turning.",
-    "gadget_2": "Delayed Flashbang",
-    "gadget_2_desc": "Timed flash blinds enemies facing the blast.",
-    "trait": "Sonic Sense / Sonic Sitrep",
-    "trait_desc": "Operations improves hearing and roughly marks nearby gunfire. Warfare locates nearby enemy devices for Morse.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · Detonation · Jammer 10m; flash fuse −0.05s, repeat immunity removed.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "N-Two",
-    "name": "Gabriel Mercier",
-    "role": "Engineer",
-    "source_url": "https://deltaforce.garena.com/en/news/all/2MX7J4",
-    "image_url": "https://web.df.garena.com/03_news/news_banner/SMP/20260626_update/image.jfif",
-    "tactical_gear": "Frost Launcher",
-    "tactical_gear_desc": "Fires up to six cryogenic grenades; sustained fire increases firing rate.",
-    "gadget_1": "Cryo-Flask",
-    "gadget_1_desc": "Creates a cold zone that affects enemies and can freeze closed doors.",
-    "gadget_2": "Homing Stun Grenade",
-    "gadget_2_desc": "Tracking grenade damages enemies and disrupts vision.",
-    "trait": "Frostbite / Permafrost",
-    "trait_desc": "Cold progressively slows and freezes enemies. Operations weakens fracture resistance; Warfare impairs vehicle handling.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · All modes · Flask 7s. Operations · Flask 7 HP/0.5s, cooldown 45s; stun 40s. Warfare · Flask 10 HP/0.5s.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Rover",
-    "name": "Rowan Walsh",
-    "role": "Support",
-    "source_url": "https://deltaforce.garena.com/en/news/all/PA6CZD",
-    "image_url": "https://web.df.garena.com/03_news/news_banner/SMP/20260905_update/image1.jpg",
-    "tactical_gear": "Man’s Best Friend",
-    "tactical_gear_desc": "Calls Clover to detect, pursue, tackle and mark enemies.",
-    "gadget_1": "Dart Rifle",
-    "gadget_1_desc": "Mist damages enemies and lowers maximum HP. Operations also heals allied limb injuries.",
-    "gadget_2": "Irritant",
-    "gadget_2_desc": "Smoke makes enemies cough.",
-    "trait": "Guard Drive / Prey Drive",
-    "trait_desc": "Gadget hits assist Clover tracking. Guard Drive extends downed time and clears limb injuries on rescue; Prey Drive provides rescue ammo. The English announcement labels both variants Operations; confirm the in-game mode label.",
-    "reference_date": "21 Nov 2026",
-    "balance_notes": "10 Nov · All modes · Clover detects sound and leaps. Operations · Level 6+ ammo deals 2× damage to Clover. Detonation · Gear 6 points; darts remove 45 max HP; smoke 18s.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/GWPGVY"
-  },
-  {
-    "operator": "Martelo",
-    "name": "Veronica Cardozo",
-    "role": "Assault",
-    "source_url": "https://deltaforce.garena.com/en/news/all/GWPGVY",
-    "image_url": "https://web.df.garena.com/03_news/news_banner/SMP/20261108_patchnotes/image1.png",
-    "release": "10 Nov 2026 · Aurora",
-    "balance_notes": "12 Nov · Smoke Halo sound attenuation reaches 50m, with stronger attenuation beyond 30m. Its camera-turn mechanical sound is audible only to Martelo.",
-    "balance_source": "https://deltaforce.garena.com/en/news/all/XZSNPX",
-    "tactical_gear": "Ariete",
-    "tactical_gear_desc": "Charges with frontal damage reduction. Impact or an early leap triggers an area knockdown.",
-    "gadget_1": "Smoke Halo",
-    "gadget_1_desc": "Shoulder launcher creates surrounding smoke or an aimed smokescreen.",
-    "gadget_2": "High-Explosive Grenade",
-    "gadget_2_desc": "Thrown explosive detonates after a short fuse.",
-    "trait": "Guerreira",
-    "trait_desc": "Knockdowns or low HP briefly boost movement and reload speed.",
-    "reference_date": "21 Nov 2026"
-  }
-];
 
     const OPERATOR_IMAGE_BASES = [
       './assets/img/operators',
@@ -1208,28 +903,6 @@
 
     const PLACEHOLDER_TEXT = 'Description placeholder — to be added later.';
 
-    // Editorial casting reads based on each operator's core kit. These tags
-    // describe utility coverage, rather than predicting results or win rates.
-    const COMP_PROFILES = {
-      'd-wolf': {tags:['entry','mobility','smoke'], job:'sets the entry tempo with Exoskeleton mobility and smoke'},
-      vyron: {tags:['entry','mobility','control'], job:'creates an opening through knockdowns and directional movement'},
-      tempest: {tags:['entry','mobility','control'], job:'threatens cover with Drill Charge and keeps an evasive route available'},
-      nox: {tags:['entry','mobility','control'], job:'pressures a flank with Silent Assault and disruptive throwables'},
-      martelo: {tags:['entry','smoke','control'], job:'breaches with Ariete and screens the approach with Smoke Halo'},
-      shepherd: {tags:['denial','control'], job:'slows an approach with sonic utility and traps'},
-      uluru: {tags:['denial','cover'], job:'creates cover and pressures a held position with explosives'},
-      sineva: {tags:['cover','control','rescue'], job:'absorbs frontal pressure with the shield and retrieves targets with the grapple'},
-      gizmo: {tags:['denial','control','smoke'], job:'controls a lane with deployables and corrosion pressure'},
-      'n-two': {tags:['denial','control'], job:'restricts movement with cryogenic zones and stun utility'},
-      luna: {tags:['info','denial'], job:'scouts exposed opponents with Recon Arrow and pressures space with Volt Arrow'},
-      hackclaw: {tags:['info','control'], job:'tracks electronic signals and disrupts an opponent before the follow-up'},
-      raptor: {tags:['info','control'], job:'builds information with cameras and drone reconnaissance'},
-      morse: {tags:['info','control'], job:'uses sound-based reconnaissance to set up jammer and flash pressure'},
-      stinger: {tags:['healing','rescue','smoke'], job:'supports recovery with healing tools and smoke'},
-      toxik: {tags:['buff','control'], job:'improves allied weapon handling while disrupting opponents'},
-      vlinder: {tags:['healing','rescue','smoke'], job:'keeps recovery tools available through medical and rescue drones'},
-      rover: {tags:['info','healing','control'], job:'applies Clover pressure and uses Dart Rifle mist to disrupt enemies'}
-    };
 
     const TEAM_SIZES = [3, 6];
     // Six slots are always kept, so switching down to 3 does not lose players 4–6.
@@ -1390,10 +1063,9 @@
     }
 
     const emptySquad = (tag, color) => ({tag, color, open:false, players:Array.from({length:3}, () => ({name:'', operator:''}))});
-    const SQUAD_COLORS = ['#d9d9df', '#c9b41f', '#2f86d6', '#9a4fb5', '#27a84a', '#cf2f4a', '#e0782a', '#2bb5b0'];
-    let squads = ['ALL', 'FL', 'FNC', 'IBG', 'RSG', 'SSG'].map((tag,index) => emptySquad(tag, SQUAD_COLORS[index]));
+    let squads = DEFAULT_SQUADS.map((tag,index) => emptySquad(tag, SQUAD_COLORS[index]));
     try {
-      const saved = JSON.parse(localStorage.getItem('df-caster-squads') || 'null');
+      const saved = JSON.parse(localStorage.getItem(SQUAD_KEY) || 'null');
       if (Array.isArray(saved)) squads = saved.map((item,index) => {
         const color = /^#[0-9a-f]{6}$/i.test(item?.color) ? item.color : SQUAD_COLORS[index % SQUAD_COLORS.length];
         const squad = emptySquad(safeText(item?.tag).slice(0,24), color);
@@ -1409,12 +1081,10 @@
     let squadEditing = !squads.some(squad => squad.players.some(player => player.operator));
 
     function saveSquads() {
-      try { localStorage.setItem('df-caster-squads', JSON.stringify(squads)); }
+      try { localStorage.setItem(SQUAD_KEY, JSON.stringify(squads)); }
       catch (error) { console.warn('Squads could not be saved:', error.message); }
     }
 
-    // Wide official artwork needs zooming in on the face: [left-right %, zoom origin %, zoom].
-    const PORTRAIT_FOCUS = {martelo:[55,24,3.4], morse:[55,10,2.8], 'n-two':[64,13,2.8], rover:[45,0,2.1]};
 
     function portraitImg(op, alt = '') {
       const src = operatorImageCandidates(op)[0];
@@ -1424,15 +1094,6 @@
       return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" decoding="async"${style} onload="this.style.visibility=''" onerror="retryPortrait(this)">`;
     }
 
-    // A portrait that fails to load is tried again before the initials are left showing.
-    function retryPortrait(img) {
-      const tries = Number(img.dataset.tries || 0) + 1;
-      img.dataset.tries = tries;
-      img.style.visibility = 'hidden';
-      if (tries > 3) return img.remove();
-      const src = img.src.split('?')[0];
-      setTimeout(() => { img.src = `${src}?retry=${tries}`; }, 600 * tries);
-    }
 
     function squadFace(op, large = false) {
       // The initials sit behind the portrait and show if it cannot load.
@@ -2075,7 +1736,7 @@
       els.refreshBtn.disabled = true;
       state.operatorImageCache.clear();
       state.all = mergeOperatorReference([]);
-      state.selectedId = state.all.find(op => op.imageKey === 'martelo')?.id || state.all[0]?.id;
+      state.selectedId = state.all.find(op => op.imageKey === (new URLSearchParams(location.search).get('op') || 'martelo'))?.id || state.all[0]?.id;
       populateRoleFilter();
       populateTeamBuilder();
       renderSquads();

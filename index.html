@@ -3,242 +3,159 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Delta Force</title>
+  <title>Delta Force — Caster tools</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="workspace.css">
+  <script>
+    // Skip the welcome screen when this browser has already been through it.
+    try { if (localStorage.getItem('df-caster-signed-in')) document.documentElement.classList.add('signed-in'); } catch {}
+  </script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    *{box-sizing:border-box;margin:0}
+    body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:600px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}
+    .field,.select{width:100%;min-height:42px;padding:0 14px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:inherit;font-size:.95rem}
+    .field:focus,.select:focus{outline:2px solid #64f4cf;outline-offset:1px}
+    .summary{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:8px;min-height:0}
+    .panel{display:flex;flex-direction:column;gap:10px;border:1px solid #244047;border-radius:14px;background:#08151b;padding:12px;min-height:0}
+    .panel-head{display:flex;align-items:baseline;gap:10px}
+    .panel-head h2{font-size:1.1rem}
+    .panel-head span{color:#a3bdbf;font-size:.86rem}
+    .panel-head a{margin-left:auto;color:#64f4cf;font-size:.9rem;font-weight:600}
+    .grid{display:grid;gap:8px;overflow:auto;padding:2px;align-content:start}
+    #operators{grid-template-columns:repeat(6,minmax(0,1fr))}
+    #weapons{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+    .grid p{grid-column:1/-1;color:#a3bdbf;padding:8px}
+    .op-tile{padding:0;overflow:hidden;border:1px solid #31515b;border-bottom:3px solid var(--role);border-radius:10px;background:#081418;color:#ecfff9;font:600 .82rem Inter,system-ui,sans-serif;cursor:pointer}
+    .op-tile:hover{background:#10252b;border-color:var(--role)}
+    .op-tile:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}
+    .op-img{position:relative;display:grid;place-items:center;aspect-ratio:3/4;overflow:hidden;color:#a3bdbf;font-size:.75rem;font-weight:600}
+    .op-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+    .op-name{display:block;padding:5px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    dialog{margin:auto;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:1px solid #31515b;border-radius:14px;background:#07161b;color:#ecfff9}
+    dialog::backdrop{background:rgba(0,0,0,.72)}
+    .dialog-actions{display:flex;gap:8px;margin-top:16px}
+    .dialog-actions a,.dialog-actions button,.login-box button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border:1px solid #64f4cf;border-radius:10px;background:#133c3d;color:#ecfff9;font:600 14px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+    .dialog-actions button{border-color:#31515b;background:#0a1c23}
+    .op-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+    .op-head .op-img{width:78px;border-radius:10px;flex:none}
+    .op-head h2{font-size:1.5rem}
+    .op-head p{color:#a3bdbf;margin-top:3px}
+    .op-head strong{color:var(--role)}
+    dt{font-weight:600;margin-top:12px}
+    dt span{display:block;font-size:.78rem;font-weight:500;color:#a3bdbf}
+    dd{margin:2px 0 0;line-height:1.45;color:#d7e6e2}
+    .login-overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(0,0,0,.85)}
+    .signed-in .login-overlay{display:none}
+    .login-box{display:grid;gap:12px;width:min(320px,calc(100vw - 32px));padding:26px;border:1px solid #31515b;border-radius:14px;background:#07161b}
+    @media(max-width:1000px){
+      body{height:auto;padding:10px 8px;display:block}
+      body>*+*{margin-top:8px}
+      .summary{grid-template-columns:minmax(0,1fr)}
+      .grid{overflow:visible;padding:0}
+      #weapons{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
     }
-
-    body {
-      font-family: 'Orbitron', sans-serif;
-      background: url('https://i.imgur.com/TytkDtb.png') no-repeat center center fixed;
-      background-size: cover;
-      color: #00ffc8;
-      overflow: hidden;
-    }
-
-    #preloader {
-      position: fixed;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10000;
-      flex-direction: column;
-    }
-
-    #preloader .loader {
-      border: 6px solid rgba(0, 255, 200, 0.2);
-      border-top: 6px solid #00ffc8;
-      border-radius: 50%;
-      width: 60px;
-      height: 60px;
-      animation: spin 1.2s linear infinite;
-    }
-
-    #preloader p {
-      margin-top: 20px;
-      color: #00ffc8;
-      font-size: 1.2rem;
-      letter-spacing: 2px;
-    }
-
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    .sound-toggle {
-      text-align: center;
-      margin-top: 10px;
-    }
-
-    .sound-toggle button {
-      padding: 8px 16px;
-      background: #00ffc8;
-      color: #000;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    body { min-height: 100dvh; padding: 10px 12px; overflow: auto; }
-
-    .container {
-      max-width: 1200px;
-      min-height: calc(100dvh - 90px);
-      margin: 0 auto;
-      padding: 16px 0;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-content: center;
-      gap: 16px;
-    }
-
-    .card {
-      display: block;
-      min-height: 130px;
-      padding: 22px;
-      color: inherit;
-      text-decoration: none;
-      background: rgba(4, 18, 23, 0.88);
-      border: 1px solid #31515b;
-      border-radius: 14px;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    a.card:hover, a.card:focus-visible { border-color: #64f4cf; background: #133c3d; }
-
-    .card.soon { grid-column: 1 / -1; min-height: 0; padding: 14px 22px; display: flex; align-items: baseline; gap: 16px; opacity: 0.65; }
-    .card.soon h2 { margin: 0; font-size: 1rem; }
-
-    .card h2 {
-      font-size: 1.4rem;
-      margin-bottom: 10px;
-      color: #00ffc8;
-    }
-
-    .card p {
-      font: 400 0.95rem/1.45 Inter, system-ui, sans-serif;
-      color: #bffef3;
-    }
-
-    .login-overlay {
-      position: fixed;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      background: rgba(0, 0, 0, 0.8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-    }
-
-    .login-box {
-      background: rgba(0, 255, 200, 0.05);
-      border: 1px solid #00ffc8;
-      padding: 30px;
-      border-radius: 10px;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 0 30px rgba(0, 255, 200, 0.3);
-      width: 300px;
-      text-align: center;
-    }
-
-    .login-box h2 {
-      color: #00ffc8;
-      margin-bottom: 20px;
-    }
-
-    .login-box input {
-      width: 100%;
-      padding: 10px;
-      margin: 10px 0;
-      background: #000;
-      border: 1px solid #00ffc8;
-      color: #00ffc8;
-      border-radius: 5px;
-    }
-
-    .login-box button {
-      width: 100%;
-      padding: 10px;
-      background: #00ffc8;
-      border: none;
-      color: #000;
-      font-weight: bold;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-
-    @media (max-width: 850px) {
-      body { padding: 10px 8px; }
-      .container { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 8px; padding: 10px 0; }
-      .card { min-height: 0; padding: 16px 14px; }
-      .card h2 { font-size: 1.05rem; }
-      .card p { font-size: 0.86rem; }
-    }
+    @media(max-width:600px){#operators{gap:5px}.op-tile{font-size:.64rem;border-radius:8px}.op-name{padding:4px 0}.panel{padding:8px}}
   </style>
-<link rel="stylesheet" href="workspace.css">
-<style>body{background:linear-gradient(#040c10b0,#040c10e0),url("https://i.imgur.com/TytkDtb.png") center/cover fixed #040c10}</style>
 </head>
 <body>
-
-  <!-- Preloader -->
-  <div id="preloader">
-    <div class="loader"></div>
-    <p>Initializing Protocol...</p>
-  </div>
-
-  <!-- Login Overlay -->
-  <div class="login-overlay" id="loginOverlay">
-    <div class="login-box">
-      <h2>Login</h2>
-      <input type="text" placeholder="Username" id="username">
-      <input type="password" placeholder="Password" id="password">
-      <button onclick="closeLogin()">Enter</button>
-    </div>
-  </div>
-
 <header class="workspace-header">
       <div class="brand"><img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo"><div class="brand-copy"><div class="eyebrow">Caster tools</div><h1>DELTA FORCE</h1></div></div>
-      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html" aria-current="page">Home</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
+      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html" aria-current="page">Home</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
     </header>
+<input class="field" id="search" type="search" placeholder="Search operators and weapons" aria-label="Search operators and weapons">
+<main class="summary">
+  <section class="panel" aria-labelledby="opTitle">
+    <div class="panel-head"><h2 id="opTitle">Operators</h2><span id="opCount"></span><a href="operator.html#operators">Full details</a></div>
+    <div class="grid" id="operators"></div>
+  </section>
+  <section class="panel" aria-labelledby="wpTitle">
+    <div class="panel-head"><h2 id="wpTitle">Weapons</h2><span id="wpCount"></span><a href="weapon.html">All stats</a></div>
+    <div class="chip-row" id="types" role="group" aria-label="Weapon type"></div>
+    <div class="grid" id="weapons"></div>
+  </section>
+</main>
+<p class="data-note" id="source"></p>
+<dialog id="quick" aria-label="Quick details"><div id="quickBody"></div></dialog>
+<div class="login-overlay">
+  <form class="login-box" id="login">
+    <h2>Login</h2>
+    <input class="field" type="text" placeholder="Username" aria-label="Username" autocomplete="username">
+    <input class="field" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+    <button type="submit">Enter</button>
+  </form>
+</div>
+<audio id="hoverSound" src="menu-option-hover.wav" preload="auto"></audio>
+<script src="workspace.js"></script>
+<script src="operators-data.js"></script>
+<script src="weapons-data.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const ROLE_COLORS = {Assault:'#ff3b63', Engineer:'#efcc61', Recon:'#21e6f5', Support:'#23e28f'};
+  const operators = OPERATOR_REFERENCE.map(op => ({...op, key:op.operator.toLowerCase().replace(/[^a-z0-9]+/g, '-')})).sort((a, b) => a.operator.localeCompare(b.operator));
+  let type = 'All';
 
-  <!-- Sound Toggle Button -->
-  <!--
-  <div class="sound-toggle">
-    <button id="soundToggle" onclick="toggleSound()">🔊 Sound: ON</button>
-  </div>
-  -->
-  
-  <!-- Main Cards -->
-  <main class="container">
-    <a class="card" href="operator.html#operators" onmouseover="playHover()"><h2>Operators</h2><p>Every operator with abilities and balance notes.</p></a>
-    <a class="card" href="operator.html#team-builder" onmouseover="playHover()"><h2>Team Builder</h2><p>Build a 3 or 6 operator team and prepare casting notes.</p></a>
-    <a class="card" href="operator.html#squads" onmouseover="playHover()"><h2>Squad Board</h2><p>See every team's operators and open a squad for details.</p></a>
-    <a class="card" href="map.html#map-view" onmouseover="playHover()"><h2>Map Viewer</h2><p>Browse maps with location and objective labels.</p></a>
-    <a class="card" href="map.html#plotter" onmouseover="playHover()"><h2>Rotation Plotter</h2><p>Draw coloured team rotations by map and mode.</p></a>
-    <a class="card" href="weapon.html" onmouseover="playHover()"><h2>Weapons</h2><p>Compare weapon damage, range and handling.</p></a>
-    <div class="card soon"><h2>Vehicles</h2><p>Not available yet.</p></div>
-  </main>
+  function operatorImage(op) {
+    const focus = op.image_url && PORTRAIT_FOCUS[op.key];
+    const style = focus ? `object-position:${focus[0]}% 0;transform-origin:50% ${focus[1]}%;transform:scale(${focus[2]})` : '';
+    return `<span class="op-img">${escapeText(op.operator.slice(0, 3).toUpperCase())}<img src="${escapeText(op.image_url || `assets/img/operators/${op.key}.png`)}" alt="" style="${style}" onload="this.style.visibility=''" onerror="retryPortrait(this)"></span>`;
+  }
 
-  <!-- Hover Sound -->
-  <audio id="hoverSound" src="menu-option-hover.wav" preload="auto"></audio>
+  function render() {
+    const query = $('search').value.trim().toLowerCase();
+    const ops = operators.filter(op => `${op.operator} ${op.name} ${op.role}`.toLowerCase().includes(query));
+    const guns = WEAPONS.filter(w => (type === 'All' || w.type === type) && `${w.full} ${w.ammo}`.toLowerCase().includes(query));
+    $('opCount').textContent = `${ops.length} of ${operators.length}`;
+    $('wpCount').textContent = `${guns.length} of ${WEAPONS.length}`;
+    $('types').innerHTML = ['All', ...Object.keys(WEAPON_TYPES)].map(t => `<button type="button" data-type="${t}" aria-pressed="${t === type}">${t}</button>`).join('');
+    $('operators').innerHTML = ops.map(op => `<button type="button" class="op-tile" data-op="${op.key}" title="${escapeText(op.operator)} · ${escapeText(op.role)}" style="--role:${ROLE_COLORS[op.role]}">${operatorImage(op)}<span class="op-name">${escapeText(op.operator)}</span></button>`).join('') || '<p>No operators match.</p>';
+    $('weapons').innerHTML = guns.map(w => weaponTile(w, false, `${w.ops[0]} dmg`)).join('') || '<p>No weapons match.</p>';
+  }
 
-  <!-- Scripts -->
-  <script>
-    let soundEnabled = true;
+  function show(html, link, label) {
+    $('quickBody').innerHTML = `${html}<div class="dialog-actions"><a href="${link}">${label}</a><button type="button" id="quickClose">Close</button></div>`;
+    $('quick').showModal();
+    $('quick').scrollTop = 0;
+  }
 
-    function playHover() {
-      if (!soundEnabled) return;
-      const snd = document.getElementById('hoverSound');
-      snd.volume = 0.2; // Set volume to 50%
-      snd.currentTime = 0;
-      snd.play();
+  function showOperator(op) {
+    const item = (kind, title, text) => title ? `<dt><span>${kind}</span>${escapeText(title)}</dt><dd>${escapeText(text)}</dd>` : '';
+    show(`<div style="--role:${ROLE_COLORS[op.role]}"><div class="op-head">${operatorImage(op)}<div><h2>${escapeText(op.operator)}</h2><p><strong>${escapeText(op.role)}</strong> · ${escapeText(op.name)}</p></div></div>
+      <dl>${item('Tactical gear', op.tactical_gear, op.tactical_gear_desc)}${item('Gadget', op.gadget_1, op.gadget_1_desc)}${item('Gadget', op.gadget_2, op.gadget_2_desc)}${item('Trait', op.trait, op.trait_desc)}${op.balance_notes ? `<dt><span>Latest balance changes</span></dt><dd>${escapeText(op.balance_notes)}</dd>` : ''}</dl></div>`,
+      `operator.html?op=${op.key}#operators`, 'Open operator page');
+  }
+
+  document.addEventListener('click', event => {
+    const target = event.target.closest('[data-type],[data-op],[data-weapon]');
+    if (event.target === $('quick') || event.target.id === 'quickClose') return $('quick').close();
+    if (!target) return;
+    if (target.dataset.type) {
+      type = target.dataset.type;
+      render();
+      document.querySelector(`[data-type="${type}"]`).focus();
+    } else if (target.dataset.op) showOperator(operators.find(op => op.key === target.dataset.op));
+    else {
+      const weapon = WEAPONS.find(w => w.id === target.dataset.weapon);
+      show(weaponSheet(weapon), `weapon.html?id=${weapon.id}`, 'Open weapons page');
     }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      const btn = document.getElementById('soundToggle');
-      btn.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
-    }
-
-    function closeLogin() {
-      document.getElementById('loginOverlay').style.display = 'none';
-    }
-
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        document.getElementById('preloader').style.display = 'none';
-      }, 1000);
-    });
-  </script>
+  });
+  document.addEventListener('mouseover', event => {
+    const tile = event.target.closest('.op-tile,.weapon-tile');
+    if (!tile || tile.contains(event.relatedTarget)) return;
+    const sound = $('hoverSound');
+    sound.volume = 0.2;
+    sound.currentTime = 0;
+    sound.play().catch(() => {});
+  });
+  $('login').addEventListener('submit', event => {
+    event.preventDefault();
+    // Only remembers that the welcome screen was passed. Nothing typed is checked or stored.
+    try { localStorage.setItem('df-caster-signed-in', '1'); } catch {}
+    event.target.reset();
+    document.documentElement.classList.add('signed-in');
+  });
+  $('search').addEventListener('input', render);
+  $('source').innerHTML = WEAPON_SOURCE;
+  render();
+</script>
 </body>
 </html>

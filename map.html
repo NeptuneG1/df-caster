@@ -51,7 +51,7 @@ body>header.workspace-header{margin:0;padding:0 0 8px;flex-wrap:nowrap;gap:12px}
 @media(max-width:850px){
 body .workspace-header .brand img{width:32px}body .workspace-header .brand h1{font-size:17px}body .workspace-header .eyebrow{margin:0 0 2px;font-size:10px}body>header.workspace-header{gap:8px;padding-bottom:8px}
 .plotter-view .top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.plotter-view .top label{min-width:0}.plotter-view .top select{width:100%}
-.plotter-view .layout{grid-template-columns:minmax(0,1fr)}.plotter-view .map-controls .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.plotter-view .map-controls button{padding:6px 2px;font-size:13px}
+.plotter-view .layout{grid-template-columns:minmax(0,1fr)}.plotter-view .map-controls .map-draw-tools{grid-template-columns:repeat(3,minmax(0,1fr))!important}.plotter-view .map-controls .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.plotter-view .map-controls button{padding:6px 2px;font-size:13px}
 .plotter-view .board{height:62svh}.plotter-view .legend{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:0 0 8px}.plotter-view .legend button{flex:none}.plot-foot .tools{margin:0;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.plot-foot button{padding:8px 4px}
 }
 @media(max-width:850px){.top select{width:100%;min-width:0}.top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.top label{min-width:0}body .toolbar{right:6px;bottom:6px;flex-wrap:nowrap;gap:4px;padding:4px}body .toolbar button{padding:6px 8px;font-size:12px;white-space:nowrap}body .label-toggle{padding:0 4px;gap:4px}.plotter-view.placing-label .label-entry{left:6px;right:6px;top:6px;max-width:none;flex-wrap:nowrap;padding:6px}.label-entry label{font-size:0;gap:0;min-width:0}.label-entry input{width:100%;font-size:16px}.label-entry button{font-size:12px;padding:6px 8px;white-space:nowrap}}
@@ -73,12 +73,12 @@ body.map-view{display:flex;flex-direction:column;gap:8px;height:100dvh;min-heigh
 <div class="side-fields"><label>Session name<input id="sessionName" maxlength="80" placeholder="e.g. Finals · Game 1"></label><label>Casting notes<textarea id="notes" placeholder="Timing, choke points, split routes…"></textarea></label></div>
 <details id="mapOptions"><summary>Use your own map</summary><div class="upload map-options"><label>Replace this map with a screenshot<input id="upload" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="restoreMap">Restore bundled map</button><div class="add-map"><label>Add a new map to the list<input id="newMapName" maxlength="50" placeholder="Map name"></label><button id="addMap">+ Add map</button></div></div><p class="help">Four Operations and fifteen Warfare reference layouts are bundled. Warfare layouts use the PC Attack &amp; Defend map tool. Use a custom screenshot for another variant or Detonation. Add named screenshot maps for any mode. Routes are saved separately for each map and mode on this browser.</p></details>
 <details><summary>Map sources & layouts</summary><p class="help">Zero Dam uses the existing reference asset. Layali Grove, Space City and Brakkesh use <a href="https://www.playdeltaforce.com/act/mapswiki/" target="_blank" rel="noopener">Team Jade / Level Infinite’s map tool</a> imagery. Warfare imagery and objective coordinates come from <a href="https://df.qq.com/cp/a20240729directory/" target="_blank" rel="noopener">Tencent’s official map tool</a>. Location labels use the international Operations tool’s English names; Warfare labels mark objectives A–E. These PC reference layouts may differ from the current region, playlist or season. Upload the match map for exact alignment.</p></details></aside>
-<section class="panel"><div class="plotter-only map-controls"><div class="tools map-draw-tools" aria-label="Drawing tools"><button data-tool="waypoint" class="active">Waypoints</button><button data-tool="trace">Trace</button><button data-tool="pan">Pan</button><button data-tool="label">Place label</button></div><div class="tools map-edit-tools" aria-label="Route editing"><button id="undo">Undo</button><button id="redo">Redo</button><button id="newLeg">New segment</button><button id="clearTeam">Clear route</button></div></div>
+<section class="panel"><div class="plotter-only map-controls"><div class="tools map-draw-tools" aria-label="Drawing tools"><button data-tool="waypoint" class="active">Waypoints</button><button data-tool="trace">Trace</button><button data-tool="label">Place label</button></div><div class="tools map-edit-tools" aria-label="Route editing"><button id="undo">Undo</button><button id="redo">Redo</button><button id="newLeg">New segment</button><button id="clearTeam">Clear route</button></div></div>
 <div id="legend" class="legend" aria-label="Team being plotted"></div>
 <div class="map-stack"><div class="toolbar"><span id="mapTitle"></span><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fill">Fill view</button><button id="fit">Whole map</button><label class="label-toggle"><input id="showLabels" type="checkbox" checked>Labels</label></div>
 <div class="label-entry"><label>Location name<input id="labelText" maxlength="60" placeholder="Type a name, then tap the map"></label><button id="undoLabel">Remove last label</button></div>
 <div id="board" class="board" aria-label="Map rotation drawing area"><div id="stage" class="stage"><img id="image" alt="Selected tactical map" draggable="false"><div id="blank" class="blank">Upload an overhead map screenshot to begin.</div><svg id="locationLabels" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"></svg><svg id="routes" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"></svg></div></div></div><p id="mapCaption" class="help"></p><p class="view-hint">Drag to move the map. Scroll or pinch to zoom. Fill view removes the side gaps; Whole map shows every edge.</p>
-<div class="plot-foot"><p class="help plotter-only" id="instructions">Tap to add numbered waypoints. Use two fingers to pan and pinch-zoom.</p><div id="status" class="status" role="status"></div><div class="tools plotter-only"><button id="exportPng">Save image</button><button id="exportJson">Export routes</button><button id="importBtn">Import routes</button><input id="importJson" type="file" accept="application/json,.json" hidden></div></div></section></main>
+<div class="plot-foot"><p class="help plotter-only" id="instructions">Click to add numbered waypoints. Right-click and drag to move the map. On touch, use two fingers.</p><div id="status" class="status" role="status"></div><div class="tools plotter-only"><button id="exportPng">Save image</button><button id="exportJson">Export routes</button><button id="importBtn">Import routes</button><input id="importJson" type="file" accept="application/json,.json" hidden></div></div></section></main>
 <script src="workspace.js?v=f86487c7"></script>
 <script>
 'use strict';
@@ -152,7 +152,7 @@ $('teams').onclick=e=>{const select=e.target.dataset.select,remove=e.target.data
 $('teams').oninput=e=>{const row=e.target.closest('[data-id]');if(!row)return;const t=doc.teams.find(t=>t.id===row.dataset.id);if(e.target.type==='color'){t.color=e.target.value;saveSquadColor(t.name,t.color)}if(e.target.type==='text')t.name=e.target.value;renderRoutes();persist()};
 $('useSquads').onclick=()=>{checkpoint();matchSquads(true);renderTeams();renderRoutes();persist();tell('Teams and colours match the squad board.')};
 $('addTeam').onclick=()=>{if(doc.teams.length>=24)return;checkpoint();const t=makeTeam(doc.teams.length);doc.teams.push(t);doc.active=t.id;renderTeams();renderRoutes();persist()};
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));document.body.classList.toggle('placing-label',tool==='label');$('board').style.cursor=tool==='pan'?'grab':'crosshair';$('instructions').textContent=tool==='label'?'Enter a location name, then tap the map to place it. Two fingers still pan and zoom.':tool==='trace'?'Drag one finger to trace a route. Use two fingers to pan and pinch-zoom.':tool==='pan'?'Drag to pan. Pinch with two fingers to zoom and pan on iPad.':'Tap to add numbered waypoints. Use two fingers to pan and pinch-zoom.'});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));document.body.classList.toggle('placing-label',tool==='label');$('board').style.cursor='crosshair';$('instructions').textContent=tool==='label'?'Type a name, then click the map to place it. Right-click and drag to move the map. On touch, use two fingers.':tool==='trace'?'Drag to trace a route. Right-click and drag to move the map. On touch, use two fingers.':'Click to add numbered waypoints. Right-click and drag to move the map. On touch, use two fingers.'});
 // Track contacts separately from drawing so a pinch never creates a route.
 const contacts=new Map();let pinch=null,suppressDrawing=false;
 function pinchFrame(){const [a,b]=[...contacts.values()];const r=$('board').getBoundingClientRect();return {x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}}
@@ -162,13 +162,14 @@ function beginPinch(){
  const f=pinchFrame();pinch={...f,zoom,worldX:(f.x-pan.x)/zoom,worldY:(f.y-pan.y)/zoom};
 }
 $('board').onpointerdown=e=>{
- if(e.button!==0)return;e.preventDefault();
+ if(e.button!==0&&e.button!==2)return;e.preventDefault();
+ const use=e.button===2?'pan':tool;
  contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});$('board').setPointerCapture(e.pointerId);
  if(contacts.size>=2){beginPinch();return}
  if(suppressDrawing)return;
- if(tool!=='pan'&&!ready){tell('Upload or load a map before plotting.');return}
- gesture={id:e.pointerId,startX:e.clientX,startY:e.clientY,pan:{...pan},tool};
- if(tool==='trace'){const p=world(e);if(!inside(p)){gesture=null;return}Object.assign(gesture,{before:JSON.stringify(doc),historyBefore:[...history],future:[...future]});checkpoint();team().segments.push([]);drawPoint({...p,trace:true})}
+ if(use!=='pan'&&!ready){tell('Upload or load a map before plotting.');return}
+ gesture={id:e.pointerId,startX:e.clientX,startY:e.clientY,pan:{...pan},tool:use};if(use==='pan')$('board').style.cursor='grabbing';
+ if(use==='trace'){const p=world(e);if(!inside(p)){gesture=null;return}Object.assign(gesture,{before:JSON.stringify(doc),historyBefore:[...history],future:[...future]});checkpoint();team().segments.push([]);drawPoint({...p,trace:true})}
 };
 $('board').onpointermove=e=>{
  if(!contacts.has(e.pointerId))return;e.preventDefault();contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -181,12 +182,13 @@ function end(e,cancel=false){
  if(!contacts.has(e.pointerId))return;contacts.delete(e.pointerId);
  if(suppressDrawing){if(contacts.size>=2)beginPinch();else pinch=null;if(!contacts.size)suppressDrawing=false;return}
  if(!gesture||gesture.id!==e.pointerId)return;const g=gesture;gesture=null;
+ if(g.tool==='pan'){$('board').style.cursor=tool==='pan'?'grab':'crosshair';return}
  if(g.tool==='label'&&!cancel&&Math.hypot(e.clientX-g.startX,e.clientY-g.startY)<10){const p=world(e),text=$('labelText').value.trim();if(!text)tell('Enter a location name first.');else if(inside(p)){checkpoint();doc.labels.push({...p,text:text.slice(0,60)});renderLabels();persist()}}
  if(g.tool==='waypoint'&&!cancel&&Math.hypot(e.clientX-g.startX,e.clientY-g.startY)<10){const p=world(e);if(inside(p)){checkpoint();drawPoint(p)}}
  if(g.tool==='trace'&&cancel&&g.before){doc=JSON.parse(g.before);history=g.historyBefore;future=g.future}
  renderTeams();renderRoutes();persist();
 }
-$('board').onpointerup=e=>end(e);$('board').onpointercancel=e=>end(e,true);$('board').onlostpointercapture=e=>end(e,true);
+$('board').oncontextmenu=e=>e.preventDefault();$('board').onpointerup=e=>end(e);$('board').onpointercancel=e=>end(e,true);$('board').onlostpointercapture=e=>end(e,true);
 function zoomBy(f){const cx=$('board').clientWidth/2,cy=$('board').clientHeight/2,next=Math.max(.08,Math.min(8,zoom*f));pan={x:cx-(cx-pan.x)*next/zoom,y:cy-(cy-pan.y)*next/zoom};zoom=next;transform()}
 $('board').addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.15:1/1.15)},{passive:false});$('zoomIn').onclick=()=>zoomBy(1.3);$('zoomOut').onclick=()=>zoomBy(1/1.3);$('fit').onclick=fit;$('fill').onclick=fill;new ResizeObserver(resizeMap).observe($('board'));
 $('undo').onclick=()=>{if(!history.length)return;future.push(JSON.stringify(doc));doc=JSON.parse(history.pop());renderTeams();renderRoutes();persist()};$('redo').onclick=()=>{if(!future.length)return;history.push(JSON.stringify(doc));doc=JSON.parse(future.pop());renderTeams();renderRoutes();persist()};
@@ -214,7 +216,7 @@ function setMapView(){
  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));
  $('board').style.cursor=plotting?'crosshair':'grab';
  $('board').setAttribute('aria-label',plotting?'Map rotation drawing area':'Tactical map view');
- $('instructions').textContent='Tap to add numbered waypoints. Use two fingers to pan and pinch-zoom.';
+ $('instructions').textContent='Click to add numbered waypoints. Right-click and drag to move the map. On touch, use two fingers.';
  resizeMap();
 }
 window.addEventListener('hashchange',setMapView);

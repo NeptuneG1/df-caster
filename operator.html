@@ -645,7 +645,8 @@
     .squad-op-head p{font-size:.86rem;color:var(--muted);margin-top:3px;}
     .squad-op-head .squad-role{color:var(--role-color);font-weight:600;}
     .squad-job{line-height:1.5;margin-bottom:12px;}
-    .squad-op dt{font-weight:600;margin-top:12px;}
+    .squad-op dl{display:grid;gap:14px;}
+    .squad-op dt{font-weight:600;}
     .squad-op dt span{display:block;font-size:.76rem;font-weight:500;color:var(--muted);}
     .squad-op dd{margin:3px 0 0;font-size:.92rem;line-height:1.45;color:#d7e6e2;}
     @media(max-width:760px){
@@ -777,7 +778,7 @@
       .picker-grid .op-tile{font-size:.76rem;}
     }
 </style>
-<link rel="stylesheet" href="workspace.css?v=a9d717ae">
+<link rel="stylesheet" href="workspace.css?v=9ee0e66c">
 </head>
 <body>
   <div id="preloader">
@@ -839,8 +840,8 @@
     </dialog>
   </main>
 
-  <script src="workspace.js?v=f86487c7"></script>
-  <script src="operators-data.js?v=4f1891bd"></script>
+  <script src="workspace.js?v=e3157823"></script>
+  <script src="operators-data.js?v=114e32e7"></script>
   <script>
     const SUPABASE_URL = 'https://cfocwrjlsuqdpwisvvbm.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmb2N3cmpsc3VxZHB3aXN2dmJtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0Njk5MTQsImV4cCI6MjA5MTA0NTkxNH0._fV9yPZHX26kpcRuvwX56sjo5Jnv-6LQRS4HjMW8ecQ';
@@ -1151,7 +1152,7 @@
         </div></div>`}
         ${job ? `<p class="squad-job">${escapeHtml(job.charAt(0).toUpperCase() + job.slice(1))}.</p>` : ''}
         <dl>
-          ${op.abilities.map(ability => `<dt><span>${escapeHtml(ability.type)}</span>${escapeHtml(ability.title)}</dt><dd>${escapeHtml(ability.desc)}</dd>`).join('')}
+          ${op.abilities.map((ability, index) => `<div class="skill-row">${skillIcon(op.imageKey, skillSlot(op.imageKey, op.abilities, index))}<div><dt><span>${escapeHtml(ability.type)}</span>${escapeHtml(ability.title)}</dt><dd>${escapeHtml(ability.desc)}</dd></div></div>`).join('')}
           ${op.balanceNotes ? `<dt><span>Latest balance changes</span></dt><dd>${escapeHtml(op.balanceNotes)}</dd>` : ''}
         </dl>
       </div>`;
@@ -1653,7 +1654,7 @@
           ` : ''}
 
           <div class="ability-grid">
-            ${op.abilities.map(item => `<div><div class="ability-title"><span>${escapeHtml(item.type)}</span>${escapeHtml(item.title)}</div><div class="ability-desc">${escapeHtml(item.desc)}</div></div>`).join('')}
+            ${op.abilities.map((item, index) => `<div class="skill-row">${skillIcon(op.imageKey, skillSlot(op.imageKey, op.abilities, index))}<div><div class="ability-title"><span>${escapeHtml(item.type)}</span>${escapeHtml(item.title)}</div><div class="ability-desc">${escapeHtml(item.desc)}</div></div></div>`).join('')}
           </div>
 
           <div class="info-block">

@@ -332,3 +332,44 @@ const COMP_PROFILES = {
 
 // Wide official artwork needs zooming in on the face: [left-right %, zoom origin %, zoom].
 const PORTRAIT_FOCUS = {martelo:[55,24,3.4], morse:[55,10,2.8], 'n-two':[64,13,2.8], rover:[45,0,2.1]};
+
+// Official skill icons from df.qq.com, in the order tactical gear, gadget 1, gadget 2, trait.
+const SKILL_ICONS = {
+  'd-wolf': ['6_1', '6_2', '6_3', '6_4'],
+  shepherd: ['7_1', '7_2', '7_3', '7_4'],
+  luna: ['4_1', '4_2', '4_3', '4_4'],
+  stinger: ['5_1', '5_2', '5_3', '5_4'],
+  vyron: ['2_1', '2_2', '2_3', '2_4'],
+  hackclaw: ['1_1', '1_3', '1_2', '1_4'],
+  uluru: ['3_1', '3_2', '3_3', '3_4'],
+  sineva: ['9_2', '9_3', '9_4', '9_1'],
+  toxik: ['8_4', '8_3', '8_2', '8_1'],
+  nox: ['10_4', '10_2', '10_3', '10_1'],
+  tempest: ['11_3', '11_2', '11_4', '11_1'],
+  gizmo: ['13_2', '13_1', '13_4', '13_3'],
+  vlinder: ['14_1', '14_2', '14_3', '14_4'],
+  raptor: ['12_2', '12_3', '12_4', '12_1'],
+  morse: ['15_3', '15_1', '15_2', '15_4'],
+  'n-two': ['16_2', '16_3', '16_4', '16_1'],
+  rover: ['17_2', '17_3', '17_4', '17_1'],
+  martelo: ['18_1', '18_2', '18_3', '18_4']
+};
+
+// slot: 0 tactical gear, 1 and 2 gadgets, 3 trait.
+function skillIcon(key, slot) {
+  const icon = SKILL_ICONS[key]?.[slot];
+  return `<span class="skill-icon" aria-hidden="true">${icon ? `<img src="https://game.gtimg.cn/images/dfm/cp/a20240906main/p4_icon${icon}.png" alt="" loading="lazy" onload="this.style.visibility=''" onerror="retryPortrait(this)">` : ''}</span>`;
+}
+
+// Finds a skill's slot by its name first, then by its type, so icons stay right if the order changes.
+function skillSlot(key, abilities, index) {
+  const clean = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const ref = OPERATOR_REFERENCE.find(op => clean(op.operator) === clean(key));
+  const title = clean(abilities[index].title);
+  const byName = ref ? [ref.tactical_gear, ref.gadget_1, ref.gadget_2, ref.trait].findIndex(name => clean(name) === title) : -1;
+  if (byName >= 0) return byName;
+  const type = abilities[index].type;
+  if (type === 'Tactical Gear') return 0;
+  if (type === 'Trait') return 3;
+  return 1 + abilities.slice(0, index).filter(item => item.type === 'Gadget').length;
+}

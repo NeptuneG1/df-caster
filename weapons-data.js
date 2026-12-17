@@ -78,4 +78,6 @@ const WEAPONS = [
   {"id": "18070000033", "name": "M1911", "full": "M1911", "type": "Pistol", "ammo": ".45 ACP", "modes": "Single", "ops": [40, 30, 373, 7], "war": [35, 20, 373, 7], "feel": [39, 65, 40, 67]},
   {"id": "18150000001", "name": "Compound Bow", "full": "Compound Bow", "type": "Special", "ammo": "", "modes": "Single", "ops": [90, 65, 182, 1], "war": [112, 30, 182, 1], "feel": [32, 66, 55, 57]}
 ];
-const weaponImage = weapon => `https://cdn.th.gl/delta-force/icons/db/item_${weapon.id}.webp`;
+// Pictures come from Tencent's official Delta Force image server. The M3 has no picture there yet.
+const NO_PICTURE = ['18040000020'];
+const weaponImage = (weapon, large = false) => NO_PICTURE.includes(weapon.id) ? '' : `https://playerhub.df.qq.com/playerhub/60004/object/${large ? '' : 'p_'}${weapon.id}.png`;

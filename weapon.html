@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Delta Force — Weapons</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="workspace.css?v=a9d717ae">
+  <link rel="stylesheet" href="workspace.css?v=9ee0e66c">
   <style>
     *{box-sizing:border-box;margin:0}
     body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:560px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}
@@ -15,7 +15,7 @@
     .controls .field{flex:1 1 180px}.controls .select{width:210px}
     .wrapper{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:8px;min-height:0}
     .panel{border:1px solid #244047;border-radius:14px;background:#08151b;padding:12px;overflow:auto;min-height:0}
-    .weapon-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;align-content:start}
+    .weapon-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;align-content:start}
     .weapon-list p{grid-column:1/-1;padding:12px;color:#a3bdbf}
     @media(max-width:1000px){
       body{height:auto;padding:10px 8px;display:block}
@@ -23,9 +23,8 @@
       .controls{flex-wrap:wrap}.controls .chip-row{width:100%;order:3}
       .wrapper{display:flex;flex-direction:column-reverse}
       .panel{overflow:visible}
-      .weapon-list{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+      .weapon-list{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
       .weapon-sheet{grid-template-columns:minmax(0,1fr)}
-      .weapon-sheet-img{height:96px}
     }
   </style>
 </head>
@@ -44,8 +43,8 @@
   <section class="panel" id="weaponDetail" aria-live="polite"></section>
 </main>
 <p class="data-note" id="source"></p>
-<script src="workspace.js?v=f86487c7"></script>
-<script src="weapons-data.js?v=f067c182"></script>
+<script src="workspace.js?v=e3157823"></script>
+<script src="weapons-data.js?v=e4feab5c"></script>
 <script>
   const $ = id => document.getElementById(id);
   let type = 'All';

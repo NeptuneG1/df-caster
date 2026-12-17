@@ -20,18 +20,13 @@ body::before{background:none}
 }
 
 /* Weapon tiles and stat sheet: Home and Weapons pages. */
-.weapon-tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:6px 4px 8px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.weapon-tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:0 0 8px;overflow:hidden;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
 .weapon-tile:hover{border-color:#64f4cf;background:#10252b}
 .weapon-tile.active{background:#133c3d;border-color:#64f4cf}
 .weapon-tile:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}
-.weapon-tile-img{position:relative;width:100%;height:52px;overflow:hidden}
-.weapon-tile-img img,.weapon-sheet-img img{position:absolute;left:50%;top:50%;translate:-50% -50%}
-.weapon-tile-img img{width:84px;height:84px;object-fit:contain}
-.weapon-tile-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.weapon-tile-name{margin-top:6px;padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .weapon-tile small{font-weight:500;font-size:11.5px;color:#a3bdbf}
 .weapon-sheet{display:grid;gap:14px;font-family:Inter,system-ui,sans-serif;color:#ecfff9}
-.weapon-sheet-img{position:relative;height:120px;overflow:hidden;border-radius:10px;background:#0a1c23}
-.weapon-sheet-img img{width:176px;height:176px;object-fit:contain}
 .weapon-sheet h2{font-size:1.5rem;margin:0 0 4px}
 .weapon-sheet p{margin:0;color:#a3bdbf;line-height:1.45}
 .weapon-sheet table{width:100%;border-collapse:collapse;font-size:.95rem}
@@ -50,3 +45,17 @@ body::before{background:none}
 .chip-row button{min-height:38px;padding:0 12px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#b7d6d4;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .chip-row button:hover{border-color:#64f4cf}
 .chip-row button[aria-pressed=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf}
+
+/* Weapon pictures: lighter backing so dark guns stand out, whole gun always in frame. */
+.weapon-img{position:relative;display:block;width:100%;aspect-ratio:2/1;overflow:hidden;background:radial-gradient(ellipse at center,#6f8b92 0,#3c5862 55%,#213b45 100%)}
+.weapon-img img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain}
+.weapon-img span{position:absolute;inset:0;display:grid;place-items:center;color:#d7e6e2;font-size:11px;font-weight:500}
+.weapon-img span[hidden]{display:none}
+.weapon-sheet .weapon-img{border-radius:10px;max-height:230px}
+.weapon-tile.active .weapon-img{background:radial-gradient(ellipse at center,#83aaa5 0,#3f716c 55%,#1c4a48 100%)}
+
+/* Operator skill icons. */
+.skill-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #31515b;border-radius:10px;background:#10262e}
+.skill-icon img{width:34px;height:34px;object-fit:contain}
+.skill-row{display:flex;gap:12px;align-items:flex-start}
+.skill-row>div{min-width:0}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Delta Force — Caster tools</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="workspace.css?v=a9d717ae">
+  <link rel="stylesheet" href="workspace.css?v=9ee0e66c">
   <script>
     // Skip the welcome screen when this browser has already been through it.
     try { if (localStorage.getItem('df-caster-signed-in')) document.documentElement.classList.add('signed-in'); } catch {}
@@ -23,7 +23,7 @@
     .panel-head a{margin-left:auto;color:#64f4cf;font-size:.9rem;font-weight:600}
     .grid{display:grid;gap:8px;overflow:auto;padding:2px;align-content:start}
     #operators{grid-template-columns:repeat(6,minmax(0,1fr))}
-    #weapons{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+    #weapons{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
     .grid p{grid-column:1/-1;color:#a3bdbf;padding:8px}
     .op-tile{padding:0;overflow:hidden;border:1px solid #31515b;border-bottom:3px solid var(--role);border-radius:10px;background:#081418;color:#ecfff9;font:600 .82rem Inter,system-ui,sans-serif;cursor:pointer}
     .op-tile:hover{background:#10252b;border-color:var(--role)}
@@ -41,7 +41,8 @@
     .op-head h2{font-size:1.5rem}
     .op-head p{color:#a3bdbf;margin-top:3px}
     .op-head strong{color:var(--role)}
-    dt{font-weight:600;margin-top:12px}
+    dt{font-weight:600}
+    dl{display:grid;gap:14px}
     dt span{display:block;font-size:.78rem;font-weight:500;color:#a3bdbf}
     dd{margin:2px 0 0;line-height:1.45;color:#d7e6e2}
     .login-overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(0,0,0,.85)}
@@ -52,7 +53,7 @@
       body>*+*{margin-top:8px}
       .summary{grid-template-columns:minmax(0,1fr)}
       .grid{overflow:visible;padding:0}
-      #weapons{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+      #weapons{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
     }
     @media(max-width:600px){#operators{gap:5px}.op-tile{font-size:.64rem;border-radius:8px}.op-name{padding:4px 0}.panel{padding:8px}}
   </style>
@@ -85,9 +86,9 @@
   </form>
 </div>
 <audio id="hoverSound" src="menu-option-hover.wav" preload="auto"></audio>
-<script src="workspace.js?v=f86487c7"></script>
-<script src="operators-data.js?v=4f1891bd"></script>
-<script src="weapons-data.js?v=f067c182"></script>
+<script src="workspace.js?v=e3157823"></script>
+<script src="operators-data.js?v=114e32e7"></script>
+<script src="weapons-data.js?v=e4feab5c"></script>
 <script>
   const $ = id => document.getElementById(id);
   const ROLE_COLORS = {Assault:'#ff3b63', Engineer:'#efcc61', Recon:'#21e6f5', Support:'#23e28f'};
@@ -118,9 +119,9 @@
   }
 
   function showOperator(op) {
-    const item = (kind, title, text) => title ? `<dt><span>${kind}</span>${escapeText(title)}</dt><dd>${escapeText(text)}</dd>` : '';
+    const item = (slot, kind, title, text) => title ? `<div class="skill-row">${skillIcon(op.key, slot)}<div><dt><span>${kind}</span>${escapeText(title)}</dt><dd>${escapeText(text)}</dd></div></div>` : '';
     show(`<div style="--role:${ROLE_COLORS[op.role]}"><div class="op-head">${operatorImage(op)}<div><h2>${escapeText(op.operator)}</h2><p><strong>${escapeText(op.role)}</strong> · ${escapeText(op.name)}</p></div></div>
-      <dl>${item('Tactical gear', op.tactical_gear, op.tactical_gear_desc)}${item('Gadget', op.gadget_1, op.gadget_1_desc)}${item('Gadget', op.gadget_2, op.gadget_2_desc)}${item('Trait', op.trait, op.trait_desc)}${op.balance_notes ? `<dt><span>Latest balance changes</span></dt><dd>${escapeText(op.balance_notes)}</dd>` : ''}</dl></div>`,
+      <dl>${item(0, 'Tactical gear', op.tactical_gear, op.tactical_gear_desc)}${item(1, 'Gadget', op.gadget_1, op.gadget_1_desc)}${item(2, 'Gadget', op.gadget_2, op.gadget_2_desc)}${item(3, 'Trait', op.trait, op.trait_desc)}${op.balance_notes ? `<dt><span>Latest balance changes</span></dt><dd>${escapeText(op.balance_notes)}</dd>` : ''}</dl></div>`,
       `operator.html?op=${op.key}#operators`, 'Open operator page');
   }
 

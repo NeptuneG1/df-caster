@@ -38,8 +38,13 @@ function retryPortrait(img) {
 const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 
 // Weapon tile and stat sheet, used by the Home and Weapons pages (needs weapons-data.js).
+function weaponPicture(weapon, large = false) {
+  const src = weaponImage(weapon, large);
+  return `<span>No picture</span>${src ? `<img src="${src}" alt="${large ? escapeText(weapon.full) : ''}"${large ? '' : ' loading="lazy"'} onload="this.style.visibility='';this.previousElementSibling.hidden=true" onerror="retryPortrait(this)">` : ''}`;
+}
+
 function weaponTile(weapon, active = false, note = '') {
-  return `<button type="button" class="weapon-tile${active ? ' active' : ''}" data-weapon="${weapon.id}" aria-pressed="${active}"><span class="weapon-tile-img"><img src="${weaponImage(weapon)}" alt="" loading="lazy" onload="this.style.visibility=''" onerror="retryPortrait(this)"></span><span class="weapon-tile-name">${escapeText(weapon.name)}</span>${note ? `<small>${escapeText(note)}</small>` : ''}</button>`;
+  return `<button type="button" class="weapon-tile${active ? ' active' : ''}" data-weapon="${weapon.id}" aria-pressed="${active}"><span class="weapon-img">${weaponPicture(weapon)}</span><span class="weapon-tile-name">${escapeText(weapon.name)}</span>${note ? `<small>${escapeText(note)}</small>` : ''}</button>`;
 }
 
 function weaponSheet(weapon) {
@@ -48,7 +53,7 @@ function weaponSheet(weapon) {
   const cell = (value, unit = '') => value === undefined ? '<td class="none">No data</td>' : `<td>${value}${unit}</td>`;
   const row = (label, ops, warfare) => `<tr><th scope="row">${label}</th>${ops}${warfare}</tr>`;
   return `<div class="weapon-sheet">
-    <div class="weapon-sheet-img"><img src="${weaponImage(weapon)}" alt="${escapeText(weapon.full)}" onload="this.style.visibility=''" onerror="retryPortrait(this)"></div>
+    <div class="weapon-img">${weaponPicture(weapon, true)}</div>
     <div><h2>${escapeText(weapon.name)}</h2><p>${WEAPON_TYPES[weapon.type]}${weapon.ammo ? ` · ${escapeText(weapon.ammo)}` : ''} · ${escapeText(weapon.modes)}</p></div>
     <table><thead><tr><td></td><th scope="col">Operations</th><th scope="col">Warfare</th></tr></thead><tbody>
       ${row('Damage' + pellet, cell(weapon.ops[0]), cell(war[0]))}
@@ -61,4 +66,4 @@ function weaponSheet(weapon) {
   </div>`;
 }
 
-const WEAPON_SOURCE = 'Base stats without attachments, checked 18 Dec 2026. Operations: <a href="https://deltaforce.th.gl/db/weapons" target="_blank" rel="noopener">TH.GL database</a>. Warfare and handling: <a href="https://delta-force.fandom.com/wiki/Firearms" target="_blank" rel="noopener">Delta Force Wiki</a>. Check the latest patch before quoting a number on air.';
+const WEAPON_SOURCE = 'Base stats without attachments, checked 18 Dec 2026. Operations: <a href="https://deltaforce.th.gl/db/weapons" target="_blank" rel="noopener">TH.GL database</a>. Warfare and handling: <a href="https://delta-force.fandom.com/wiki/Firearms" target="_blank" rel="noopener">Delta Force Wiki</a>. Pictures and skill icons: <a href="https://df.qq.com/" target="_blank" rel="noopener">official Delta Force site</a>. Check the latest patch before quoting a number on air.';

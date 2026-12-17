@@ -688,14 +688,15 @@
     .op-tile:hover{border-color:var(--role-color,var(--brand));background:#10252b;}
     .op-tile:focus-visible,.op-pick:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
     .op-tile.active{border-color:var(--role-color,var(--brand));box-shadow:0 0 0 2px var(--role-color,var(--brand));}
-    .op-tile-img{position:relative;display:grid;place-items:center;aspect-ratio:3/4;color:var(--muted);font-size:.75rem;}
+    .op-tile-img{position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:3/4;color:var(--muted);font-size:.75rem;}
     .op-tile-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;}
     .op-tile-name{display:block;padding:5px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .operator-list .empty-state{grid-column:1/-1;}
     .detail-wrap{padding:16px 18px;}
     .detail-header{grid-template-columns:72px minmax(0,1fr);gap:14px;margin-bottom:10px;}
     .detail-thumb{width:72px;height:84px;border-radius:12px;}
-    .detail-thumb img{object-position:top;}
+    .detail-thumb{position:relative;}
+    .detail-thumb img{position:absolute;inset:0;object-position:top;}
     .detail-title h2{font-size:clamp(1.5rem,2.2vw,2.3rem);}
     .detail-title .name{font-size:1rem;}
     .detail-bg-art{width:min(40%,360px);max-height:100px;overflow:hidden;opacity:.6;}
@@ -1412,10 +1413,30 @@
       catch (error) { console.warn('Squads could not be saved:', error.message); }
     }
 
+    // Wide official artwork needs zooming in on the face: [left-right %, zoom origin %, zoom].
+    const PORTRAIT_FOCUS = {martelo:[55,24,3.4], morse:[55,10,2.8], 'n-two':[64,13,2.8], rover:[45,0,2.1]};
+
+    function portraitImg(op, alt = '') {
+      const src = operatorImageCandidates(op)[0];
+      if (!src) return '';
+      const focus = op.imageUrl && PORTRAIT_FOCUS[op.imageKey];
+      const style = focus ? ` style="object-position:${focus[0]}% 0;transform-origin:50% ${focus[1]}%;transform:scale(${focus[2]})"` : '';
+      return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" decoding="async"${style} onload="this.style.visibility=''" onerror="retryPortrait(this)">`;
+    }
+
+    // A portrait that fails to load is tried again before the initials are left showing.
+    function retryPortrait(img) {
+      const tries = Number(img.dataset.tries || 0) + 1;
+      img.dataset.tries = tries;
+      img.style.visibility = 'hidden';
+      if (tries > 3) return img.remove();
+      const src = img.src.split('?')[0];
+      setTimeout(() => { img.src = `${src}?retry=${tries}`; }, 600 * tries);
+    }
+
     function squadFace(op, large = false) {
-      const src = op ? operatorImageCandidates(op)[0] : '';
       // The initials sit behind the portrait and show if it cannot load.
-      return `<span class="squad-face${large ? ' large' : ''}" title="${escapeHtml(op ? op.codename : 'No operator selected')}">${op ? escapeHtml(op.codename.slice(0,3).toUpperCase()) : '–'}${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(op.codename)}" onerror="this.remove()">` : ''}</span>`;
+      return `<span class="squad-face${large ? ' large' : ''}" title="${escapeHtml(op ? op.codename : 'No operator selected')}">${op ? escapeHtml(op.codename.slice(0,3).toUpperCase()) : '–'}${op ? portraitImg(op, op.codename) : ''}</span>`;
     }
 
     function operatorPick(key, id, attribute) {
@@ -1901,9 +1922,8 @@
 
     // One portrait tile, used by the Operators grid and the pop-up picker.
     function operatorTile(op, active) {
-      const src = operatorImageCandidates(op)[0];
       return `<button type="button" class="op-tile${active ? ' active' : ''}" data-id="${escapeHtml(op.id)}" data-key="${escapeHtml(op.imageKey)}" aria-pressed="${active}" title="${escapeHtml(op.codename)} · ${escapeHtml(op.role)}" style="${escapeHtml(roleStyleVars(getRoleTheme(op.role)))}">
-        <span class="op-tile-img" aria-hidden="true">${escapeHtml(op.codename.slice(0,3).toUpperCase())}${src ? `<img src="${escapeHtml(src)}" alt="" onerror="this.remove()">` : ''}</span><span class="op-tile-name">${escapeHtml(op.codename)}</span></button>`;
+        <span class="op-tile-img" aria-hidden="true">${escapeHtml(op.codename.slice(0,3).toUpperCase())}${portraitImg(op)}</span><span class="op-tile-name">${escapeHtml(op.codename)}</span></button>`;
     }
 
     let renderRevision = 0;
@@ -1931,7 +1951,6 @@
 
       state.selectedId = op.id;
 
-      const imageSrc = await resolveOperatorImage(op);
       const bgImageSrc = await resolveOperatorBgImage(op);
       const roleImageSrc = await resolveRoleImage(op.role);
       if (revision !== renderRevision) return;
@@ -1955,9 +1974,7 @@
 
           <div class="detail-header">
             <div class="detail-thumb">
-              ${imageSrc
-                ? `<img src="${escapeHtml(imageSrc)}" alt="${escapeHtml(op.codename)}">`
-                : `<div class="thumb-placeholder">${escapeHtml(op.codename)}</div>`}
+              <div class="thumb-placeholder">${escapeHtml(op.codename)}</div>${portraitImg(op, op.codename)}
             </div>
 
             <div class="detail-title">

@@ -30,7 +30,10 @@ function retryPortrait(img) {
   const tries = Number(img.dataset.tries || 0) + 1;
   img.dataset.tries = tries;
   img.style.visibility = 'hidden';
-  if (tries > 3) return img.remove();
+  if (tries > 5) {
+    if (img.previousElementSibling?.textContent === '') img.previousElementSibling.textContent = 'No picture';
+    return img.remove();
+  }
   const src = img.src.split('?')[0];
   setTimeout(() => { img.src = `${src}?retry=${tries}`; }, 600 * tries);
 }
@@ -40,7 +43,7 @@ const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'
 // Weapon tile and stat sheet, used by the Home and Weapons pages (needs weapons-data.js).
 function weaponPicture(weapon, large = false) {
   const src = weaponImage(weapon, large);
-  return `<span>No picture</span>${src ? `<img src="${src}" alt="${large ? escapeText(weapon.full) : ''}"${large ? '' : ' loading="lazy"'} onload="this.style.visibility='';this.previousElementSibling.hidden=true" onerror="retryPortrait(this)">` : ''}`;
+  return `<span>${src ? '' : 'No picture'}</span>${src ? `<img src="${src}" alt="${large ? escapeText(weapon.full) : ''}"${large ? '' : ' loading="lazy"'} onload="this.style.visibility=''" onerror="retryPortrait(this)">` : ''}`;
 }
 
 function weaponTile(weapon, active = false, note = '') {

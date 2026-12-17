@@ -872,9 +872,10 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
         <div id="detailRoot" class="detail-root detail-empty">Waiting for operator data...</div>
       </section>
     </section>
-    <section id="teamBuilder" class="panel team-builder" aria-label="Three-player team builder" hidden>
+    <section id="teamBuilder" class="panel team-builder" aria-label="Team builder" hidden>
       <div class="builder-toolbar">
         <label><span class="builder-label">Team name</span><input id="compTeamName" class="field" maxlength="80" placeholder="Team name (optional)"></label>
+        <label><span class="builder-label">Team size</span><select id="compSize" class="select"><option value="3">3 operators</option><option value="6">6 operators</option></select></label>
         <label><span class="builder-label">Game mode</span><select id="compMode" class="select"><option value="operations">Operations</option><option value="warfare">Warfare</option><option value="detonation">Detonation</option></select></label>
       </div>
       <div class="builder-players" id="builderPlayers"></div>
@@ -1274,13 +1275,20 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       rover: {tags:['info','healing','control'], job:'applies Clover pressure and uses Dart Rifle mist to disrupt enemies'}
     };
 
-    const comp = {teamName:'', mode:'operations', players:Array.from({length:3}, () => ({name:'', operator:''}))};
+    const TEAM_SIZES = [3, 6];
+    // Six slots are always kept, so switching down to 3 does not lose players 4–6.
+    const comp = {teamName:'', mode:'operations', size:3, players:Array.from({length:6}, () => ({name:'', operator:''}))};
+    const activePlayers = () => comp.players.slice(0, comp.size);
     try {
       const saved = JSON.parse(localStorage.getItem('df-caster-team') || 'null');
-      if (saved && Array.isArray(saved.players) && saved.players.length === 3) {
+      if (saved && Array.isArray(saved.players)) {
         comp.teamName = safeText(saved.teamName).slice(0,80);
         comp.mode = ['operations','warfare','detonation'].includes(saved.mode) ? saved.mode : 'operations';
-        comp.players = saved.players.map(player => ({name:safeText(player?.name).slice(0,60), operator:toOperatorSlug(player?.operator)}));
+        comp.size = TEAM_SIZES.includes(saved.size) ? saved.size : 3;
+        comp.players = comp.players.map((_, index) => {
+          const player = saved.players[index];
+          return {name:safeText(player?.name).slice(0,60), operator:player?.operator ? toOperatorSlug(player.operator) : ''};
+        });
       }
     } catch (error) { console.warn('Saved team could not be read:', error.message); }
 
@@ -1301,7 +1309,8 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
     function populateTeamBuilder() {
       document.getElementById('compTeamName').value = comp.teamName;
       document.getElementById('compMode').value = comp.mode;
-      document.getElementById('builderPlayers').innerHTML = comp.players.map((player,index) => `
+      document.getElementById('compSize').value = String(comp.size);
+      document.getElementById('builderPlayers').innerHTML = activePlayers().map((player,index) => `
         <div class="builder-player">
           <label><span class="builder-label">Player ${index+1}</span><input class="field" id="compPlayer${index}" data-player="${index}" maxlength="60" placeholder="Player name (optional)" value="${escapeHtml(player.name)}"></label>
           <label><span class="builder-label">Operator</span><select id="compOperator${index}" class="select" data-operator="${index}">
@@ -1315,7 +1324,7 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
     }
 
     function selectedComposition() {
-      return comp.players.map((player,index) => {
+      return activePlayers().map((player,index) => {
         const op = state.all.find(item => item.imageKey === player.operator);
         if (!op) return null;
         const profile = COMP_PROFILES[op.imageKey] || {tags:[], job:`provides ${op.role.toLowerCase()} utility`};
@@ -1326,6 +1335,8 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
     }
 
     function buildCompositionNotes(picks) {
+      const isTrio = picks.length === 3;
+      const unit = isTrio ? 'trio' : 'team';
       const first = tag => picks.find(pick => pick.tags.includes(tag));
       const name = pick => pick.op.codename;
       const strengths = [];
@@ -1335,34 +1346,49 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       const recovery = first('rescue') || first('healing');
       const smoke = first('smoke');
       const hold = first('denial') || first('cover');
-      if (info) strengths.push(`${name(info)} gives the trio an information tool to check a route before committing.`);
-      if (entry) strengths.push(`${name(entry)} supplies a way to initiate pressure and contest an opening.`);
-      if (recovery) strengths.push(`${name(recovery)} adds ${recovery.tags.includes('rescue') ? 'rescue' : 'limb-recovery'} utility for a reset after a trade.`);
-      if (hold) strengths.push(`${name(hold)} helps secure space with ${hold.tags.includes('cover') ? 'protective cover' : 'area denial'}.`);
-      if (smoke) strengths.push(`${name(smoke)} can obscure sightlines for movement${recovery ? ' or a recovery attempt' : ''}.`);
-      if (first('buff')) strengths.push('Toxik can improve allied weapon handling during a coordinated engagement.');
+      if (!isTrio) {
+        // With six picks, credit every operator who covers a job.
+        const covers = (label, ...tags) => {
+          const names = [...new Set(picks.filter(pick => tags.some(tag => pick.tags.includes(tag))).map(name))];
+          if (names.length) strengths.push(`${label}: ${names.join(', ')}.`);
+        };
+        covers('Information', 'info');
+        covers('Entry pressure', 'entry');
+        covers('Rescue and recovery', 'rescue', 'healing');
+        covers('Cover and area denial', 'denial', 'cover');
+        covers('Smoke', 'smoke');
+        covers('Ally buffs', 'buff');
+      } else {
+        if (info) strengths.push(`${name(info)} gives the trio an information tool to check a route before committing.`);
+        if (entry) strengths.push(`${name(entry)} supplies a way to initiate pressure and contest an opening.`);
+        if (recovery) strengths.push(`${name(recovery)} adds ${recovery.tags.includes('rescue') ? 'rescue' : 'limb-recovery'} utility for a reset after a trade.`);
+        if (hold) strengths.push(`${name(hold)} helps secure space with ${hold.tags.includes('cover') ? 'protective cover' : 'area denial'}.`);
+        if (smoke) strengths.push(`${name(smoke)} can obscure sightlines for movement${recovery ? ' or a recovery attempt' : ''}.`);
+        if (first('buff')) strengths.push('Toxik can improve allied weapon handling during a coordinated engagement.');
+      }
       if (!info) watchpoints.push('Information depends more heavily on sound, sightlines and teammate callouts. Watch the first unscouted corner.');
       if (!recovery) watchpoints.push('The selected kits offer limited dedicated recovery utility. A failed trade can make the reset costly.');
       if (!smoke) watchpoints.push('There is no dedicated smoke tool in these picks. Crossings need cover, timing or suppression.');
-      if (!entry) watchpoints.push('The trio leans toward setup and response. Watch who converts its utility into the first forward move.');
-      if (!hold) watchpoints.push('Once space is won, the trio has fewer cover or area-denial tools to protect it.');
+      if (!entry) watchpoints.push(`The ${unit} leans toward setup and response. Watch who converts its utility into the first forward move.`);
+      if (!hold) watchpoints.push(`Once space is won, the ${unit} has fewer cover or area-denial tools to protect it.`);
       const repeated = [...new Set(picks.filter((pick,index) => picks.findIndex(other => other.op.imageKey === pick.op.imageKey) !== index).map(pick => pick.op.codename))];
       if (repeated.length) watchpoints.push(`Repeated ${repeated.join(' / ')} picks concentrate similar tools. Watch utility overlap and the gaps left elsewhere.`);
       if (!watchpoints.length) watchpoints.push('The kits cover several needs. Watch utility timing and spacing when more than one player is committed to the same fight.');
       const opener = info || hold || picks[0];
       const follow = picks.find(pick => pick !== opener && pick.tags.includes('entry')) || picks.find(pick => pick !== opener);
-      const reserve = picks.find(pick => pick !== opener && pick !== follow);
+      const reserves = picks.filter(pick => pick !== opener && pick !== follow);
+      const many = Math.ceil(picks.length / 2);
       const modeReads = {
         operations:'Preserve a reset route and utility for third-party pressure or extraction.',
         warfare:'Time the push around the objective and the next reinforcement wave.',
         detonation:'Time the utility sequence around the execute or retake.'
       };
-      const plan = `${opener.player} on ${name(opener)} ${opener.job}. ${follow.player} on ${name(follow)} follows with their own utility, while ${reserve.player} on ${name(reserve)} ${reserve.job}. ${modeReads[comp.mode]}`;
+      const plan = `${opener.player} on ${name(opener)} ${opener.job}. ${follow.player} on ${name(follow)} follows with their own utility, while ${reserves.map(pick => `${pick.player} on ${name(pick)} ${pick.job}`).join('; ')}. ${modeReads[comp.mode]}`;
       const identity = info && entry && recovery ? 'information-led pressure with recovery behind it' :
-        picks.filter(pick => pick.tags.includes('entry')).length >= 2 ? 'a tempo-heavy attack' :
-        picks.filter(pick => pick.tags.includes('denial') || pick.tags.includes('cover')).length >= 2 ? 'a controlled hold and counterattack' :
-        picks.filter(pick => pick.tags.includes('rescue') || pick.tags.includes('healing')).length >= 2 ? 'a recovery-focused setup' : 'a utility-led setup';
-      const cast = `${comp.teamName || 'This trio'} brings ${picks.map(name).join(', ')} — ${identity}. ${info && entry ? `Watch ${name(info)} set the read before ${name(entry)} commits.` : `Watch how ${name(opener)} sets the opening for the next player.`} ${watchpoints[0]}`;
+        picks.filter(pick => pick.tags.includes('entry')).length >= many ? 'a tempo-heavy attack' :
+        picks.filter(pick => pick.tags.includes('denial') || pick.tags.includes('cover')).length >= many ? 'a controlled hold and counterattack' :
+        picks.filter(pick => pick.tags.includes('rescue') || pick.tags.includes('healing')).length >= many ? 'a recovery-focused setup' : 'a utility-led setup';
+      const cast = `${comp.teamName || `This ${unit}`} brings ${picks.map(name).join(', ')} — ${identity}. ${info && entry ? `Watch ${name(info)} set the read before ${name(entry)} commits.` : `Watch how ${name(opener)} sets the opening for the next player.`} ${watchpoints[0]}`;
       return {strengths,watchpoints,plan,cast};
     }
 
@@ -1376,24 +1402,26 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       });
       const target = document.getElementById('compSummary');
       if (picks.some(pick => !pick)) {
-        target.innerHTML = '<p>Select all three operators to generate casting notes.</p>';
+        target.innerHTML = `<p>${picks.filter(Boolean).length} of ${comp.size} operators selected. Fill every slot to generate casting notes.</p>`;
         return;
       }
       const notes = buildCompositionNotes(picks);
+      const unit = comp.size === 3 ? 'trio' : 'team';
+      const title = comp.teamName || (comp.size === 3 ? 'Three-player composition' : 'Six-player composition');
       target.innerHTML = `
-        <h2>${escapeHtml(comp.teamName || 'Three-player composition')}</h2>
+        <h2>${escapeHtml(title)}</h2>
         <p>${escapeHtml(comp.mode.charAt(0).toUpperCase()+comp.mode.slice(1))} · ${picks.map(pick => escapeHtml(pick.op.role)).join(' / ')}</p>
         <div class="comp-columns">
           <section><h3>Strengths</h3><ul>${notes.strengths.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul></section>
           <section><h3>Watchpoints</h3><ul>${notes.watchpoints.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul></section>
         </div>
-        <h3>How the trio can play</h3><p>${escapeHtml(notes.plan)}</p>
+        <h3>How the ${unit} can play</h3><p>${escapeHtml(notes.plan)}</p>
         <h3 style="margin-top:20px">Ready to cast</h3><p class="caster-line" id="casterLine">${escapeHtml(notes.cast)}</p>
         <button id="copyComp" class="ghost-btn" type="button">Copy casting notes</button><span class="builder-feedback" id="copyFeedback" role="status"></span>
         <p style="margin-top:14px;color:var(--muted);font-size:.8rem">Casting reads are editorial, based on the selected kits. Confirm tactical gear availability in the match.</p>
       `;
       document.getElementById('copyComp').addEventListener('click', async () => {
-        const text = `${comp.teamName || 'Three-player composition'} (${comp.mode})\n${picks.map(pick => `${pick.player} — ${pick.op.codename}`).join('\n')}\n\nStrengths\n${notes.strengths.join('\n')}\n\nWatchpoints\n${notes.watchpoints.join('\n')}\n\nHow the trio can play\n${notes.plan}\n\nReady to cast\n${notes.cast}`;
+        const text = `${title} (${comp.mode})\n${picks.map(pick => `${pick.player} — ${pick.op.codename}`).join('\n')}\n\nStrengths\n${notes.strengths.join('\n')}\n\nWatchpoints\n${notes.watchpoints.join('\n')}\n\nHow the ${unit} can play\n${notes.plan}\n\nReady to cast\n${notes.cast}`;
         try {
           await navigator.clipboard.writeText(text);
           document.getElementById('copyFeedback').textContent = 'Copied';
@@ -2052,6 +2080,11 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
     els.roleFilter.addEventListener('change', () => renderAll());
     els.refreshBtn.addEventListener('click', loadOperators);
 
+    document.getElementById('compSize').addEventListener('change', event => {
+      comp.size = Number(event.target.value);
+      populateTeamBuilder();
+      saveComposition();
+    });
     document.getElementById('builderPlayers').addEventListener('input', event => {
       if (event.target.dataset.player !== undefined) {
         comp.players[Number(event.target.dataset.player)].name = event.target.value;

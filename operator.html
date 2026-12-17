@@ -672,198 +672,111 @@
       background:rgba(0,255,200,.03);
     }
 
-    @media (max-width:1100px){
-      .shell{
-        padding:16px;
-      }
+    /* Page frame: fixed to the screen on desktop, normal scrolling on small screens. */
+    .shell{max-width:none;padding:10px 12px;gap:8px;}
+    .panel{border-radius:14px;box-shadow:none;}
+    .field,.select,.ghost-btn{min-height:42px;border-radius:10px;box-shadow:none;}
+    .controls{grid-template-columns:minmax(200px,1fr) 200px auto auto auto;gap:8px;align-items:center;}
+    #resultsText{color:var(--muted);font-size:.86rem;white-space:nowrap;padding:0 6px;}
+    .team-builder,.squad-board{padding:12px;}
 
-      .layout{
-        grid-template-columns:1fr;
-        grid-template-rows:minmax(190px, 34dvh) minmax(0,1fr);
-      }
+    /* Operators: portrait grid beside the details. */
+    .layout{grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:8px;}
+    .list-panel{padding:10px;}
+    .operator-list{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:2px;}
+    .op-tile{display:block;width:100%;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-bottom:3px solid var(--role-color,var(--brand));border-radius:10px;background:#081418;color:var(--ink);font:600 .82rem Inter,system-ui,sans-serif;cursor:pointer;text-align:center;}
+    .op-tile:hover{border-color:var(--role-color,var(--brand));background:#10252b;}
+    .op-tile:focus-visible,.op-pick:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+    .op-tile.active{border-color:var(--role-color,var(--brand));box-shadow:0 0 0 2px var(--role-color,var(--brand));}
+    .op-tile-img{position:relative;display:grid;place-items:center;aspect-ratio:3/4;color:var(--muted);font-size:.75rem;}
+    .op-tile-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;}
+    .op-tile-name{display:block;padding:5px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .operator-list .empty-state{grid-column:1/-1;}
+    .detail-wrap{padding:16px 18px;}
+    .detail-header{grid-template-columns:72px minmax(0,1fr);gap:14px;margin-bottom:10px;}
+    .detail-thumb{width:72px;height:84px;border-radius:12px;}
+    .detail-thumb img{object-position:top;}
+    .detail-title h2{font-size:clamp(1.5rem,2.2vw,2.3rem);}
+    .detail-title .name{font-size:1rem;}
+    .detail-bg-art{width:min(40%,360px);max-height:100px;overflow:hidden;opacity:.6;}
+    .separator{margin:10px 0 12px;}
+    .mini-chip-row{margin-bottom:12px;}
+    .ability-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;padding-bottom:14px;}
+    .ability-grid .ability-title{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:1.05rem;margin-bottom:4px;}
+    .ability-grid .ability-title span{display:block;font-size:.76rem;font-weight:500;color:var(--muted);margin-bottom:2px;}
+    .ability-grid + .info-block{border-top:1px solid rgba(255,255,255,.18);padding-top:14px;}
+    .position-row{grid-template-columns:48px minmax(0,1fr);}
+    .position-icon{width:48px;height:48px;border-radius:10px;}
+    .position-icon img{width:34px;height:34px;}
+    .position-title{font-size:1.2rem;}
 
-      .operator-list{
-        grid-template-columns:repeat(2, minmax(0,1fr));
-        gap:10px;
-      }
+    /* Operator slot button and the pop-up portrait grid. */
+    .op-pick{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(0,8,8,.66);color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
+    .op-pick:hover{border-color:var(--brand);background:#0b2026;}
+    .op-pick strong{display:block;}
+    .op-pick small{display:block;font-size:.8rem;color:var(--role-color,var(--muted));margin-top:2px;}
+    .op-pick-action{margin-left:auto;padding-right:6px;font-size:.8rem;font-weight:600;color:var(--brand);}
+    #operatorPicker{margin:auto;width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #31515b;border-radius:14px;background:#07161b;color:var(--ink);}
+    #operatorPicker[open]{display:flex;flex-direction:column;}
+    #operatorPicker::backdrop{background:rgba(0,0,0,.72);}
+    .picker-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #244047;}
+    .picker-head h2{font-size:1.05rem;margin-right:auto;}
+    .picker-roles{display:flex;flex-wrap:wrap;gap:6px;width:100%;}
+    .picker-head button{min-height:40px;padding:0 13px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#b7d6d4;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;}
+    .picker-head button:hover{border-color:#64f4cf;}
+    .picker-head button[aria-pressed=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf;}
+    .picker-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;padding:12px;overflow:auto;grid-auto-rows:max-content;}
 
-      .operator-card{
-        grid-template-columns:1fr;
-        text-align:center;
-        gap:10px;
-        padding:12px 10px;
-        align-content:start;
-      }
+    /* Team builder: shorter player cards so six fit on one screen. */
+    .builder-toolbar{gap:10px;margin-bottom:10px;}
+    .builder-label{margin-bottom:5px;}
+    .builder-players{gap:10px;}
+    .builder-player{padding:12px;border-radius:12px;}
+    .builder-player .field{margin-bottom:10px;}
+    .builder-preview{min-height:42px;margin-top:8px;align-items:flex-start;}
+    .builder-preview p{margin:0;}
+    .comp-summary{margin-top:14px;padding-top:14px;}
 
-      .thumb{
-        width:100%;
-        max-width:106px;
-        height:106px;
-        margin:0 auto;
-      }
+    /* Squad board: portraits sit right beside the tag. */
+    .squad-toolbar{margin-bottom:10px;}
+    .squad-head,.squad-row>summary{grid-template-columns:34px minmax(90px,max-content) minmax(0,1fr) 20px;}
+    .squad-head span:nth-child(2),.squad-tag{width:96px;}
+    .squad-op .op-pick{margin-bottom:10px;}
 
-      .role-chip{
-        margin:0 auto 8px;
-      }
+    @media(max-width:1100px){
+      html,body{height:auto;overflow:visible;}
+      .shell,.shell.builder-view{display:block;height:auto;overflow:visible;}
+      .shell>*+*{margin-top:8px;}
+      .layout{grid-template-columns:minmax(0,1fr);overflow:visible;}
+      .list-panel,.detail-panel,.team-builder,.squad-board{overflow:visible;}
+      .operator-list{grid-template-columns:repeat(9,minmax(0,1fr));overflow:visible;}
+      .detail-root{height:auto;overflow:visible;}
     }
-
-    @media (max-width:760px){
-      .shell{
-        gap:12px;
-        padding:12px;
-      }
-
-      .topbar{
-        gap:12px;
-        padding-bottom:10px;
-      }
-
-      .brand img{
-        width:58px;
-      }
-
-      .brand-copy h1{
-        font-size:1.9rem;
-        letter-spacing:3px;
-      }
-
-      .status-chip{
-        font-size:.76rem;
-        padding:8px 11px;
-      }
-
-      .controls{
-        grid-template-columns:1fr;
-        gap:10px;
-      }
-
-      .layout{
-        grid-template-rows:minmax(180px, 31dvh) minmax(0,1fr);
-      }
-
-      .detail-wrap{
-        padding:18px 16px 20px;
-      }
-
-      .detail-bg-art{
-        width:min(52%, 240px);
-        top:6px;
-        right:6px;
-        max-height:195px;
-        opacity:.58;
-      }
-
-      .detail-header{
-        grid-template-columns:80px minmax(0,1fr);
-        gap:12px;
-      }
-
-      .detail-thumb{
-        width:80px;
-        height:80px;
-      }
-
-      .detail-title h2{
-        font-size:1.8rem;
-      }
-
-      .detail-title .name{
-        font-size:1rem;
-      }
-
-      .position-row{
-        grid-template-columns:1fr;
-      }
-
-      .position-icon{
-        width:66px;
-        height:66px;
-      }
-
-      .position-icon img{
-        width:48px;
-        height:48px;
-      }
-
-      .position-title{
-        font-size:1.45rem;
-      }
-
-      .desc,
-      .info-block a{display:inline-block;margin-top:8px;color:var(--brand-soft);font-size:.8rem;}
-
-    .ability-desc{
-        font-size:.92rem;
-      }
-
-      .ability-title{
-        font-size:1rem;
-      }
+    @media(max-width:850px){
+      .shell{padding:10px 8px;}
+      .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+      #searchInput{grid-column:1/3;}
+      #resultsText{display:none;}
+      .controls .status-chip{grid-column:1/3;border:0;background:none;padding:0 4px;}
+      .detail-wrap{padding:12px;}
+      .picker-grid{grid-template-columns:repeat(6,minmax(0,1fr));}
+      .squad-head span:nth-child(2),.squad-tag{width:76px;}
+      .squad-head,.squad-row>summary{grid-template-columns:18px max-content minmax(0,1fr) 12px;}
     }
-
-    @media (max-width:560px){
-      .operator-list{
-        grid-template-columns:repeat(2, minmax(0,1fr));
-        gap:9px;
-      }
-
-      .operator-card{
-        padding:10px 8px;
-        border-radius:18px;
-      }
-
-      .thumb{
-        max-width:88px;
-        height:88px;
-      }
-
-      .codename{
-        font-size:.84rem;
-      }
-
-      .realname{
-        font-size:.76rem;
-      }
-
-      .role-chip{
-        font-size:.62rem;
-        padding:4px 7px;
-      }
-
-      .detail-bg-art{
-        width:min(45%, 165px);
-        top:4px;
-        right:4px;
-        max-height:135px;
-        opacity:.44;
-      }
+    @media(max-width:600px){
+      .list-panel{padding:8px;}
+      .operator-list{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0;}
+      .op-tile{font-size:.64rem;border-radius:8px;}
+      .op-tile-name{padding:4px 0;}
+      .detail-bg-art{display:none;}
+      .ability-grid{grid-template-columns:1fr;gap:12px;}
+      .builder-toolbar label{min-width:130px;}
+      .builder-toolbar label:first-child{flex-basis:100%;}
+      .picker-grid{grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;}
+      .picker-grid .op-tile{font-size:.76rem;}
     }
-
-    @media (max-width:380px){
-      .operator-list{
-        grid-template-columns:1fr;
-      }
-
-      .layout{
-        grid-template-rows:minmax(170px, 30dvh) minmax(0,1fr);
-      }
-    }
-  
-/* Shared caster workspace navigation and header. */
-body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{background:none}
-.workspace-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:4px 0 14px;border-bottom:1px solid #244047}
-.workspace-header .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.workspace-header .brand img{width:54px;flex:none;filter:drop-shadow(0 0 10px #00ffc833)}
-.workspace-header .brand h1{font-family:Orbitron,Inter,system-ui,sans-serif;font-size:26px;line-height:1.1;letter-spacing:3px;color:#64f4cf;margin:0}
-.workspace-header .eyebrow{font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#a3bdbf;margin:0 0 5px}
-.workspace-nav{display:flex;gap:8px;flex-wrap:wrap;width:100%;align-items:center}
-.workspace-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 15px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#b7d6d4;text-decoration:none;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap}
-.workspace-nav a:hover{border-color:#64f4cf;color:#ecfff9}
-.workspace-nav a[aria-current=page]{background:#133c3d;border-color:#64f4cf;color:#64f4cf}
-.workspace-header .status-chip{font-size:12px;border-color:#31515b;background:#0a1c23;color:#b7d6d4;box-shadow:none}
-@media(max-width:760px){.workspace-header{gap:12px}.workspace-header .brand img{width:42px}.workspace-header .brand h1{font-size:21px}.workspace-nav{gap:6px}.workspace-nav a{flex:1 1 auto;padding:9px 11px;font-size:12px}.workspace-header .status-chip{white-space:normal;max-width:100%}}
-
 </style>
+<link rel="stylesheet" href="workspace.css">
 </head>
 <body>
   <div id="preloader">
@@ -873,21 +786,8 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
 
   <main class="shell">
     <header class="topbar workspace-header">
-      <div class="brand">
-        <img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo">
-        <div class="brand-copy">
-          <div id="workspacePage" class="eyebrow">Operators</div>
-          <h1>DELTA FORCE</h1>
-        </div>
-      </div>
-
-      <div class="status-chip">
-        <span class="status-dot"></span>
-        <span id="dbStatus">Connecting to operator database...</span>
-      </div>
-      <nav class="workspace-nav" aria-label="Caster pages">
-<a href="index.html">Home</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a>
-</nav>
+      <div class="brand"><img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo"><div class="brand-copy"><div id="workspacePage" class="eyebrow">Operators</div><h1>DELTA FORCE</h1></div></div>
+      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html">Home</a><a data-page="operators" href="operator.html#operators" aria-current="page">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
     </header>
 
     <section id="operatorControls" class="controls">
@@ -896,14 +796,12 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
         <option value="all">All roles</option>
       </select>
       <button id="refreshBtn" class="ghost-btn" type="button">Refresh Data</button>
+      <div id="resultsText">Loading operators...</div>
+      <div class="status-chip"><span class="status-dot"></span><span id="dbStatus">Connecting to operator database...</span></div>
     </section>
 
     <section id="operatorLayout" class="layout">
       <aside class="panel list-panel">
-        <div class="results-bar">
-          <div id="resultsText">Loading operators...</div>
-          <div id="resultsHint">All roles</div>
-        </div>
         <div id="operatorList" class="operator-list"></div>
       </aside>
 
@@ -929,6 +827,15 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       <div class="squad-head"><span>No.</span><span>Squad</span><span>Operators</span><span></span></div>
       <div id="squadRows"></div>
     </section>
+    <dialog id="operatorPicker" aria-labelledby="pickerTitle">
+      <div class="picker-head">
+        <h2 id="pickerTitle">Choose an operator</h2>
+        <button id="pickerClear" type="button">Clear slot</button>
+        <button id="pickerClose" type="button">Close</button>
+        <div class="picker-roles" id="pickerRoles"></div>
+      </div>
+      <div class="picker-grid" id="pickerGrid"></div>
+    </dialog>
   </main>
 
   <script>
@@ -1363,10 +1270,7 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       document.getElementById('builderPlayers').innerHTML = activePlayers().map((player,index) => `
         <div class="builder-player">
           <label><span class="builder-label">Player ${index+1}</span><input class="field" id="compPlayer${index}" data-player="${index}" maxlength="60" placeholder="Player name (optional)" value="${escapeHtml(player.name)}"></label>
-          <label><span class="builder-label">Operator</span><select id="compOperator${index}" class="select" data-operator="${index}">
-            <option value="">Select an operator</option>
-            ${state.all.map(op => `<option value="${escapeHtml(op.imageKey)}" ${player.operator === op.imageKey ? 'selected' : ''}>${escapeHtml(op.codename)} · ${escapeHtml(op.role)}</option>`).join('')}
-          </select></label>
+          ${operatorPick(player.operator, `compOperator${index}`, `data-operator="${index}"`)}
           <div class="builder-preview" id="compPreview${index}"></div>
         </div>
       `).join('');
@@ -1445,10 +1349,7 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
     function renderComposition() {
       const picks = selectedComposition();
       picks.forEach((pick,index) => {
-        document.getElementById(`compPreview${index}`).innerHTML = pick ? `
-          <img src="${escapeHtml(operatorImageCandidates(pick.op)[0] || '')}" alt="${escapeHtml(pick.op.codename)}">
-          <div><strong>${escapeHtml(pick.op.role)}</strong><p>${escapeHtml(pick.job)}.</p></div>
-        ` : '<p>Select an operator for this player.</p>';
+        document.getElementById(`compPreview${index}`).innerHTML = pick ? `<p>${escapeHtml(pick.job.charAt(0).toUpperCase() + pick.job.slice(1))}.</p>` : '';
       });
       const target = document.getElementById('compSummary');
       if (picks.some(pick => !pick)) {
@@ -1517,23 +1418,55 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       return `<span class="squad-face${large ? ' large' : ''}" title="${escapeHtml(op ? op.codename : 'No operator selected')}">${op ? escapeHtml(op.codename.slice(0,3).toUpperCase()) : '–'}${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(op.codename)}" onerror="this.remove()">` : ''}</span>`;
     }
 
+    function operatorPick(key, id, attribute) {
+      const op = state.all.find(item => item.imageKey === key);
+      return `<button type="button" class="op-pick" id="${id}" ${attribute} aria-haspopup="dialog" style="${op ? escapeHtml(roleStyleVars(getRoleTheme(op.role))) : ''}">${squadFace(op)}<span><strong>${op ? escapeHtml(op.codename) : 'No operator yet'}</strong>${op ? `<small>${escapeHtml(op.role)}</small>` : ''}</span><span class="op-pick-action">${op ? 'Change' : 'Choose'}</span></button>`;
+    }
+
+    const picker = {el:document.getElementById('operatorPicker'), role:'All', current:'', done:null};
+
+    function renderPicker() {
+      const roles = ['All', ...new Set(state.all.map(op => op.role).filter(Boolean))];
+      if (!roles.includes(picker.role)) picker.role = 'All';
+      document.getElementById('pickerRoles').innerHTML = roles.map(role => `<button type="button" data-role="${escapeHtml(role)}" aria-pressed="${role === picker.role}">${escapeHtml(role)}</button>`).join('');
+      document.getElementById('pickerGrid').innerHTML = state.all.filter(op => picker.role === 'All' || op.role === picker.role).map(op => operatorTile(op, op.imageKey === picker.current)).join('');
+    }
+
+    function openPicker(title, current, done) {
+      Object.assign(picker, {role:'All', current, done});
+      document.getElementById('pickerTitle').textContent = `Choose an operator · ${title}`;
+      document.getElementById('pickerClear').hidden = !current;
+      renderPicker();
+      picker.el.showModal();
+    }
+
+    picker.el.addEventListener('click', event => {
+      const role = event.target.closest('[data-role]');
+      const tile = event.target.closest('.op-tile');
+      if (role) {
+        picker.role = role.dataset.role;
+        renderPicker();
+        [...document.querySelectorAll('#pickerRoles button')].find(button => button.dataset.role === picker.role).focus();
+      } else if (tile || event.target.id === 'pickerClear') {
+        picker.el.close();
+        picker.done(tile ? tile.dataset.key : '');
+      } else if (event.target === picker.el || event.target.id === 'pickerClose') picker.el.close();
+    });
+
     function squadOperator(player, row, slot) {
       const op = state.all.find(item => item.imageKey === player.operator);
       const controls = squadEditing ? `
         <label><span class="builder-label">Player ${slot+1}</span><input class="field" id="squadName-${row}-${slot}" data-squad-name="${slot}" maxlength="60" placeholder="Player name (optional)" value="${escapeHtml(player.name)}"></label>
-        <label><span class="builder-label">Operator</span><select class="select" id="squadOp-${row}-${slot}" data-squad-op="${slot}">
-          <option value="">Select an operator</option>
-          ${state.all.map(item => `<option value="${escapeHtml(item.imageKey)}" ${item === op ? 'selected' : ''}>${escapeHtml(item.codename)} · ${escapeHtml(item.role)}</option>`).join('')}
-        </select></label>` : '';
+        ${operatorPick(player.operator, `squadOp-${row}-${slot}`, `data-squad-op="${slot}"`)}` : '';
       if (!op) return `<div class="squad-op">${controls || '<p class="builder-label">No operator selected.</p>'}</div>`;
       const job = COMP_PROFILES[op.imageKey]?.job;
       return `<div class="squad-op" style="${escapeHtml(roleStyleVars(getRoleTheme(op.role)))}">${controls}
-        <div class="squad-op-head">${squadFace(op, true)}<div>
+        ${squadEditing ? (op.realName ? `<p class="builder-label">${escapeHtml(op.realName)}</p>` : '') : `<div class="squad-op-head">${squadFace(op, true)}<div>
           <h3>${escapeHtml(op.codename)}</h3>
           <p class="squad-role">${escapeHtml(op.role)}</p>
           ${op.realName ? `<p>${escapeHtml(op.realName)}</p>` : ''}
-          ${player.name && !squadEditing ? `<p>Played by ${escapeHtml(player.name)}</p>` : ''}
-        </div></div>
+          ${player.name ? `<p>Played by ${escapeHtml(player.name)}</p>` : ''}
+        </div></div>`}
         ${job ? `<p class="squad-job">${escapeHtml(job.charAt(0).toUpperCase() + job.slice(1))}.</p>` : ''}
         <dl>
           ${op.abilities.map(ability => `<dt><span>${escapeHtml(ability.type)}</span>${escapeHtml(ability.title)}</dt><dd>${escapeHtml(ability.desc)}</dd>`).join('')}
@@ -1583,7 +1516,6 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       roleFilter: document.getElementById('roleFilter'),
       refreshBtn: document.getElementById('refreshBtn'),
       resultsText: document.getElementById('resultsText'),
-      resultsHint: document.getElementById('resultsHint'),
       operatorList: document.getElementById('operatorList'),
       detailRoot: document.getElementById('detailRoot')
     };
@@ -1965,60 +1897,23 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       }
 
       els.resultsText.textContent = `${state.filtered.length} operator${state.filtered.length === 1 ? '' : 's'}`;
-      els.resultsHint.textContent = role === 'all' ? 'All roles' : role;
     }
 
-    function renderThumb(imageSrc, label) {
-      if (imageSrc) {
-        return `
-          <div class="thumb">
-            <img src="${escapeHtml(imageSrc)}" alt="${escapeHtml(label)}">
-          </div>
-        `;
-      }
-
-      return `
-        <div class="thumb">
-          <div class="thumb-placeholder">${escapeHtml(label)}</div>
-        </div>
-      `;
+    // One portrait tile, used by the Operators grid and the pop-up picker.
+    function operatorTile(op, active) {
+      const src = operatorImageCandidates(op)[0];
+      return `<button type="button" class="op-tile${active ? ' active' : ''}" data-id="${escapeHtml(op.id)}" data-key="${escapeHtml(op.imageKey)}" aria-pressed="${active}" title="${escapeHtml(op.codename)} · ${escapeHtml(op.role)}" style="${escapeHtml(roleStyleVars(getRoleTheme(op.role)))}">
+        <span class="op-tile-img" aria-hidden="true">${escapeHtml(op.codename.slice(0,3).toUpperCase())}${src ? `<img src="${escapeHtml(src)}" alt="" onerror="this.remove()">` : ''}</span><span class="op-tile-name">${escapeHtml(op.codename)}</span></button>`;
     }
 
     let renderRevision = 0;
 
-    async function renderOperatorList(revision) {
-      if (!state.filtered.length) {
-        els.operatorList.innerHTML = `<div class="empty-state">No operators matched your current filters.</div>`;
-        return;
-      }
-
-      const cards = await Promise.all(
-        state.filtered.map(async op => {
-          const imageSrc = await resolveOperatorImage(op);
-          const theme = getRoleTheme(op.role);
-
-          return `
-            <article class="operator-card ${op.id === state.selectedId ? 'active' : ''}" data-id="${escapeHtml(op.id)}" style="${escapeHtml(roleStyleVars(theme))}">
-              ${renderThumb(imageSrc, op.codename)}
-              <div class="card-copy">
-                ${op.role ? `<div class="role-chip">${escapeHtml(op.role)}</div>` : ''}
-                <div class="codename">${escapeHtml(op.codename)}</div>
-                ${op.realName ? `<div class="realname">${escapeHtml(op.realName)}</div>` : ''}
-              </div>
-            </article>
-          `;
-        })
-      );
-
-      if (revision !== renderRevision) return;
-      els.operatorList.innerHTML = cards.join('');
-
-      els.operatorList.querySelectorAll('.operator-card').forEach(card => {
-        card.addEventListener('click', () => {
-          state.selectedId = card.dataset.id;
-          renderAll();
-        });
-      });
+    function renderOperatorList() {
+      const hadFocus = els.operatorList.contains(document.activeElement);
+      els.operatorList.innerHTML = state.filtered.length
+        ? state.filtered.map(op => operatorTile(op, op.id === state.selectedId)).join('')
+        : '<div class="empty-state">No operators matched your current filters.</div>';
+      if (hadFocus) els.operatorList.querySelector('.active')?.focus();
     }
 
     async function renderDetail(revision) {
@@ -2079,6 +1974,10 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
             </div>
           ` : ''}
 
+          <div class="ability-grid">
+            ${op.abilities.map(item => `<div><div class="ability-title"><span>${escapeHtml(item.type)}</span>${escapeHtml(item.title)}</div><div class="ability-desc">${escapeHtml(item.desc)}</div></div>`).join('')}
+          </div>
+
           <div class="info-block">
             <div class="position-row">
               <div class="position-icon">
@@ -2102,12 +2001,6 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
             </div>
           ` : ''}
 
-          ${op.abilities.map(item => `
-            <div class="info-block">
-              <div class="ability-title">${escapeHtml(item.type)} - ${escapeHtml(item.title)}</div>
-              <div class="ability-desc">${escapeHtml(item.desc)}</div>
-            </div>
-          `).join('')}
           ${op.sourceUrl ? `
             <div class="info-block">
               <div class="ability-desc">Reference checked ${escapeHtml(op.referenceDate)}. Ability summaries cover core mechanics; mode-specific values appear above.</div>
@@ -2121,8 +2014,7 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
     async function renderAll() {
       const revision = ++renderRevision;
       applyFilters();
-      await renderOperatorList(revision);
-      if (revision !== renderRevision) return;
+      renderOperatorList();
       await renderDetail(revision);
     }
 
@@ -2211,6 +2103,12 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
     els.searchInput.addEventListener('input', () => renderAll());
     els.roleFilter.addEventListener('change', () => renderAll());
     els.refreshBtn.addEventListener('click', loadOperators);
+    els.operatorList.addEventListener('click', event => {
+      const tile = event.target.closest('.op-tile');
+      if (!tile) return;
+      state.selectedId = tile.dataset.id;
+      renderAll();
+    });
 
     document.getElementById('compSize').addEventListener('change', event => {
       comp.size = Number(event.target.value);
@@ -2223,11 +2121,16 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
         saveComposition();
       }
     });
-    document.getElementById('builderPlayers').addEventListener('change', event => {
-      if (event.target.dataset.operator !== undefined) {
-        comp.players[Number(event.target.dataset.operator)].operator = event.target.value;
+    document.getElementById('builderPlayers').addEventListener('click', event => {
+      const button = event.target.closest('[data-operator]');
+      if (!button) return;
+      const player = comp.players[Number(button.dataset.operator)];
+      openPicker(player.name || `Player ${Number(button.dataset.operator) + 1}`, player.operator, key => {
+        player.operator = key;
         saveComposition();
-      }
+        populateTeamBuilder();
+        document.getElementById(button.id).focus();
+      });
     });
     document.getElementById('compTeamName').addEventListener('input', event => {
       comp.teamName = event.target.value;
@@ -2259,16 +2162,23 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       } else return;
       saveSquads();
     });
-    squadRows.addEventListener('change', event => {
-      if (event.target.dataset.squadOp === undefined) return;
-      squadOf(event.target).players[Number(event.target.dataset.squadOp)].operator = event.target.value;
-      saveSquads();
-      renderSquads();
-    });
     squadRows.addEventListener('click', event => {
       // The toggle event arrives late, so record the new state right away.
       const summary = event.target.closest('summary');
       if (summary) squadOf(summary).open = !summary.parentElement.open;
+      const pick = event.target.closest('[data-squad-op]');
+      if (pick) {
+        const squad = squadOf(pick);
+        const slot = Number(pick.dataset.squadOp);
+        const player = squad.players[slot];
+        openPicker(`${squad.tag || 'Squad'} · ${player.name || `Player ${slot+1}`}`, player.operator, key => {
+          player.operator = key;
+          saveSquads();
+          renderSquads();
+          document.getElementById(pick.id)?.focus();
+        });
+        return;
+      }
       if (!event.target.closest('[data-squad-remove]')) return;
       squads.splice(squads.indexOf(squadOf(event.target)), 1);
       saveSquads();

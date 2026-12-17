@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Delta Force — Caster tools</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="workspace.css?v=9ee0e66c">
+  <link rel="stylesheet" href="workspace.css?v=685e97bd">
   <script>
     // Skip the welcome screen when this browser has already been through it.
     try { if (localStorage.getItem('df-caster-signed-in')) document.documentElement.classList.add('signed-in'); } catch {}
@@ -86,8 +86,8 @@
   </form>
 </div>
 <audio id="hoverSound" src="menu-option-hover.wav" preload="auto"></audio>
-<script src="workspace.js?v=9483c01f"></script>
-<script src="operators-data.js?v=114e32e7"></script>
+<script src="workspace.js?v=d15e9437"></script>
+<script src="operators-data.js?v=b6e880b5"></script>
 <script src="weapons-data.js?v=e4feab5c"></script>
 <script>
   const $ = id => document.getElementById(id);
@@ -98,7 +98,7 @@
   function operatorImage(op) {
     const focus = op.image_url && PORTRAIT_FOCUS[op.key];
     const style = focus ? `object-position:${focus[0]}% 0;transform-origin:50% ${focus[1]}%;transform:scale(${focus[2]})` : '';
-    return `<span class="op-img">${escapeText(op.operator.slice(0, 3).toUpperCase())}<img src="${escapeText(op.image_url || `assets/img/operators/${op.key}.png`)}" alt="" style="${style}" onload="this.style.visibility=''" onerror="retryPortrait(this)"></span>`;
+    return `<span class="op-img">${escapeText(op.operator.slice(0, 3).toUpperCase())}<img src="${escapeText(op.image_url || `assets/img/operators/${op.key}.png`)}" alt="" style="${style}" onload="this.style.visibility=''" onerror="retryPortrait(this)">${focus ? roleMark(op.role) : ''}</span>`;
   }
 
   function render() {

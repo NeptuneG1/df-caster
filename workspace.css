@@ -59,3 +59,5 @@ body::before{background:none}
 .skill-icon img{width:34px;height:34px;object-fit:contain}
 .skill-row{display:flex;gap:12px;align-items:flex-start}
 .skill-row>div{min-width:0}
+
+.role-mark{position:absolute;right:5%;bottom:4%;width:22%;aspect-ratio:1;background:center/contain no-repeat;filter:brightness(0) invert(1) drop-shadow(0 0 2px #000)}

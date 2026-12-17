@@ -43,7 +43,7 @@ const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'
 // Weapon tile and stat sheet, used by the Home and Weapons pages (needs weapons-data.js).
 function weaponPicture(weapon, large = false) {
   const src = weaponImage(weapon, large);
-  return `<span>${src ? '' : 'No picture'}</span>${src ? `<img src="${src}" alt="${large ? escapeText(weapon.full) : ''}"${large ? '' : ' loading="lazy"'} onload="this.style.visibility=''" onerror="retryPortrait(this)">` : ''}`;
+  return `<span>${src ? '' : 'No picture'}</span>${src ? `<img src="${src}" alt="${large ? escapeText(weapon.full) : ''}" onload="this.style.visibility=''" onerror="retryPortrait(this)">` : ''}`;
 }
 
 function weaponTile(weapon, active = false, note = '') {

@@ -778,7 +778,7 @@
       .picker-grid .op-tile{font-size:.76rem;}
     }
 </style>
-<link rel="stylesheet" href="workspace.css?v=9ee0e66c">
+<link rel="stylesheet" href="workspace.css?v=685e97bd">
 </head>
 <body>
   <div id="preloader">
@@ -840,8 +840,8 @@
     </dialog>
   </main>
 
-  <script src="workspace.js?v=9483c01f"></script>
-  <script src="operators-data.js?v=114e32e7"></script>
+  <script src="workspace.js?v=d15e9437"></script>
+  <script src="operators-data.js?v=b6e880b5"></script>
   <script>
     const SUPABASE_URL = 'https://cfocwrjlsuqdpwisvvbm.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmb2N3cmpsc3VxZHB3aXN2dmJtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0Njk5MTQsImV4cCI6MjA5MTA0NTkxNH0._fV9yPZHX26kpcRuvwX56sjo5Jnv-6LQRS4HjMW8ecQ';
@@ -1092,7 +1092,7 @@
       if (!src) return '';
       const focus = op.imageUrl && PORTRAIT_FOCUS[op.imageKey];
       const style = focus ? ` style="object-position:${focus[0]}% 0;transform-origin:50% ${focus[1]}%;transform:scale(${focus[2]})"` : '';
-      return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" decoding="async"${style} onload="this.style.visibility=''" onerror="retryPortrait(this)">`;
+      return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" decoding="async"${style} onload="this.style.visibility=''" onerror="retryPortrait(this)">${focus ? roleMark(op.role) : ''}`;
     }
 
 

@@ -237,7 +237,7 @@ const OPERATOR_REFERENCE = [
 "name": "Luke Everley",
 "role": "Recon",
 "source_url": "https://deltaforce.garena.com/en/news/all/YVRATP",
-"image_url": "https://web.df.garena.com/03_news/news_banner/SMP/20260420_patchnotes/image.png",
+"image_url": "https://game.gtimg.cn/images/dfm/cp/a20240906main/p4_m15.jpg",
 "tactical_gear": "Advanced Sonar Device",
 "tactical_gear_desc": "Periodic scans count enemies and locate those making sound.",
 "gadget_1": "Throwable Jammer",
@@ -255,7 +255,7 @@ const OPERATOR_REFERENCE = [
 "name": "Gabriel Mercier",
 "role": "Engineer",
 "source_url": "https://deltaforce.garena.com/en/news/all/2MX7J4",
-"image_url": "https://web.df.garena.com/03_news/news_banner/SMP/20260626_update/image.jfif",
+"image_url": "https://game.gtimg.cn/images/dfm/cp/a20240906main/p4_m16.jpg",
 "tactical_gear": "Frost Launcher",
 "tactical_gear_desc": "Fires up to six cryogenic grenades; sustained fire increases firing rate.",
 "gadget_1": "Cryo-Flask",
@@ -273,7 +273,7 @@ const OPERATOR_REFERENCE = [
 "name": "Rowan Walsh",
 "role": "Support",
 "source_url": "https://deltaforce.garena.com/en/news/all/PA6CZD",
-"image_url": "https://web.df.garena.com/03_news/news_banner/SMP/20260905_update/image1.jpg",
+"image_url": "https://game.gtimg.cn/images/dfm/cp/a20240906main/p4_m17.jpg",
 "tactical_gear": "Man’s Best Friend",
 "tactical_gear_desc": "Calls Clover to detect, pursue, tackle and mark enemies.",
 "gadget_1": "Dart Rifle",
@@ -291,7 +291,7 @@ const OPERATOR_REFERENCE = [
 "name": "Veronica Cardozo",
 "role": "Assault",
 "source_url": "https://deltaforce.garena.com/en/news/all/GWPGVY",
-"image_url": "https://web.df.garena.com/03_news/news_banner/SMP/20261108_patchnotes/image1.png",
+"image_url": "https://game.gtimg.cn/images/dfm/cp/a20240906main/p4_m18.jpg",
 "release": "10 Nov 2026 · Aurora",
 "balance_notes": "12 Nov · Smoke Halo sound attenuation reaches 50m, with stronger attenuation beyond 30m. Its camera-turn mechanical sound is audible only to Martelo.",
 "balance_source": "https://deltaforce.garena.com/en/news/all/XZSNPX",
@@ -330,8 +330,11 @@ const COMP_PROFILES = {
   rover: {tags:['info','healing','control'], job:'applies Clover pressure and uses Dart Rifle mist to disrupt enemies'}
 };
 
-// Wide official artwork needs zooming in on the face: [left-right %, zoom origin %, zoom].
-const PORTRAIT_FOCUS = {martelo:[55,24,3.4], morse:[55,10,2.8], 'n-two':[64,13,2.8], rover:[45,0,2.1]};
+// Official portrait cards are wide, so they are framed on the face: [left-right %, zoom origin %, zoom].
+const PORTRAIT_FOCUS = {martelo:[30,45,1.1], morse:[30,45,1.1], 'n-two':[30,45,1.1], rover:[30,45,1.1]};
+
+// Those cards are cropped, so the role icon the other portraits have is added back in the corner.
+const roleMark = role => `<span class="role-mark" style="background-image:url(assets/img/role/${role.toLowerCase()}.png)"></span>`;
 
 // Official skill icons from df.qq.com, in the order tactical gear, gadget 1, gadget 2, trait.
 const SKILL_ICONS = {
@@ -358,7 +361,7 @@ const SKILL_ICONS = {
 // slot: 0 tactical gear, 1 and 2 gadgets, 3 trait.
 function skillIcon(key, slot) {
   const icon = SKILL_ICONS[key]?.[slot];
-  return `<span class="skill-icon" aria-hidden="true">${icon ? `<img src="https://game.gtimg.cn/images/dfm/cp/a20240906main/p4_icon${icon}.png" alt="" loading="lazy" onload="this.style.visibility=''" onerror="retryPortrait(this)">` : ''}</span>`;
+  return `<span class="skill-icon" aria-hidden="true">${icon ? `<img src="https://game.gtimg.cn/images/dfm/cp/a20240906main/p4_icon${icon}.png" alt="" onload="this.style.visibility=''" onerror="retryPortrait(this)">` : ''}</span>`;
 }
 
 // Finds a skill's slot by its name first, then by its type, so icons stay right if the order changes.

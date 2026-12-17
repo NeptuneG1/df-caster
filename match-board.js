@@ -67,7 +67,7 @@ function renderMatch() {
     <div class="mb-detail-head" style="--role:${MATCH_ROLES[op.role]}"><div><h2>${escapeText(op.name)}</h2><p><b>${escapeText(op.role)}</b>${player.name ? ` · ${escapeText(player.name)}` : ''} · ${escapeText(squad.name)}</p></div><button type="button" id="mbChange">Change</button></div>
     ${job ? `<p class="mb-job">${escapeText(job.charAt(0).toUpperCase() + job.slice(1))}.</p>` : ''}
     ${op.abilities.map((ability, index) => `<div class="mb-skill">${skillIcon(op.key, skillSlot(op.key, op.abilities, index))}<div><strong>${escapeText(ability.title)}</strong><span>${escapeText(ability.type)}</span><p>${escapeText(ability.desc)}</p></div></div>`).join('')}
-    ${op.notes ? `<details class="mb-notes"><summary>Latest balance changes</summary><p>${escapeText(op.notes)}</p></details>` : ''}`;
+    ${op.notes ? `<details class="mb-notes"><summary>Latest balance changes</summary><p>${balanceHtml(op.notes)}</p></details>` : ''}`;
   if (focusId?.startsWith('mb')) document.getElementById(focusId)?.focus();
 }
 

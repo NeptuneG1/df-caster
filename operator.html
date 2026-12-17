@@ -741,7 +741,13 @@
 
     /* Squad board: portraits sit right beside the tag. */
     .squad-toolbar{margin-bottom:10px;}
-    .squad-head,.squad-row>summary{grid-template-columns:34px minmax(90px,max-content) minmax(0,1fr) 20px;}
+    .squad-head,.squad-row>summary{grid-template-columns:34px minmax(90px,max-content) max-content minmax(0,1fr) 20px;}
+    .squad-clear{justify-self:start;}
+    .squad-clear{min-height:36px;padding:0 12px;border:1px solid #31515b;border-radius:8px;background:#0a1c23;color:#b7d6d4;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;}
+    .squad-clear:hover{border-color:#64f4cf;color:#ecfff9;}
+    .squad-clear:focus-visible{outline:2px solid #64f4cf;outline-offset:2px;}
+    #squadClearAll:disabled{opacity:.45;cursor:default;}
+    .squad-cleared{display:inline-flex;align-items:center;gap:10px;font-size:.9rem;color:#d7e6e2;}
     .squad-head span:nth-child(2),.squad-tag{width:96px;}
     .squad-op .op-pick{margin-bottom:10px;}
 
@@ -763,7 +769,8 @@
       .detail-wrap{padding:12px;}
       .picker-grid{grid-template-columns:repeat(6,minmax(0,1fr));}
       .squad-head span:nth-child(2),.squad-tag{width:76px;}
-      .squad-head,.squad-row>summary{grid-template-columns:18px max-content minmax(0,1fr) 12px;}
+      .squad-head,.squad-row>summary{grid-template-columns:18px max-content max-content minmax(0,1fr) 12px;gap:8px;}
+      .squad-clear{padding:0 8px;font-size:12px;}
     }
     @media(max-width:600px){
       .list-panel{padding:8px;}
@@ -826,8 +833,10 @@
         <button id="squadEdit" class="ghost-btn" type="button">Edit squads</button>
         <button id="squadToggle" class="ghost-btn" type="button">Open all</button>
         <button id="squadAdd" class="ghost-btn" type="button" hidden>Add squad</button>
+        <button id="squadClearAll" class="ghost-btn" type="button">Clear all operators</button>
+        <span id="squadCleared" class="squad-cleared" role="status" hidden><span></span><button id="squadUndo" class="ghost-btn" type="button">Undo</button></span>
       </div>
-      <div class="squad-head"><span>No.</span><span>Squad</span><span>Operators</span><span></span></div>
+      <div class="squad-head"><span>No.</span><span>Squad</span><span>Operators</span><span></span><span></span></div>
       <div id="squadRows"></div>
     </section>
     <dialog id="operatorPicker" aria-labelledby="pickerTitle">
@@ -842,7 +851,7 @@
   </main>
 
   <script src="workspace.js?v=d15e9437"></script>
-  <script src="operators-data.js?v=b6e880b5"></script>
+  <script src="operators-data.js?v=e46601c4"></script>
   <script src="comp-read.js?v=c6971ced"></script>
   <script>
     const SUPABASE_URL = 'https://cfocwrjlsuqdpwisvvbm.supabase.co';
@@ -1162,12 +1171,24 @@
         ${job ? `<p class="squad-job">${escapeHtml(job.charAt(0).toUpperCase() + job.slice(1))}.</p>` : ''}
         <dl>
           ${op.abilities.map((ability, index) => `<div class="skill-row">${skillIcon(op.imageKey, skillSlot(op.imageKey, op.abilities, index))}<div><dt><span>${escapeHtml(ability.type)}</span>${escapeHtml(ability.title)}</dt><dd>${escapeHtml(ability.desc)}</dd></div></div>`).join('')}
-          ${op.balanceNotes ? `<dt><span>Latest balance changes</span></dt><dd>${escapeHtml(op.balanceNotes)}</dd>` : ''}
+          ${op.balanceNotes ? `<dt><span>Latest balance changes</span></dt><dd>${balanceHtml(op.balanceNotes)}</dd>` : ''}
         </dl>
       </div>`;
     }
 
     const squadRead = (squad, row) => compReadHtml(squad, squads, squad.readOpen, `squadRead-${row}`);
+
+    const hasOperators = squad => squad.players.some(player => player.operator);
+    let lastCleared = null;
+
+    // Removes operators only. Tags, colours and player names stay, and one Undo brings them back.
+    function clearOperators(list, label) {
+      lastCleared = {label, squads:list.filter(hasOperators).map(squad => ({squad, operators:squad.players.map(player => player.operator)}))};
+      lastCleared.squads.forEach(({squad}) => squad.players.forEach(player => { player.operator = ''; }));
+      saveSquads();
+      renderSquads();
+      document.getElementById('squadUndo').focus();
+    }
 
     function updateSquadToggle() {
       document.getElementById('squadToggle').textContent = squads.length && squads.every(squad => squad.open) ? 'Close all' : 'Open all';
@@ -1177,10 +1198,13 @@
       const focusId = document.activeElement?.id;
       document.getElementById('squadEdit').textContent = squadEditing ? 'Done editing' : 'Edit squads';
       document.getElementById('squadAdd').hidden = !squadEditing;
+      document.getElementById('squadClearAll').disabled = !squads.some(hasOperators);
+      document.getElementById('squadCleared').hidden = !lastCleared;
+      if (lastCleared) document.getElementById('squadCleared').firstElementChild.textContent = `${lastCleared.label} cleared.`;
       document.getElementById('squadRows').innerHTML = squads.map((squad,row) => `
         <details class="squad-row" data-row="${row}" style="--team:${squad.color}" ${squad.open ? 'open' : ''}>
           <summary id="squadSummary-${row}"><span class="squad-no">${row+1}</span><span class="squad-tag">${escapeHtml(squad.tag || `Squad ${row+1}`)}</span>
-            <span class="squad-faces">${squad.players.map(player => squadFace(state.all.find(op => op.imageKey === player.operator))).join('')}</span></summary>
+            <span class="squad-faces">${squad.players.map(player => squadFace(state.all.find(op => op.imageKey === player.operator))).join('')}</span>${hasOperators(squad) ? `<button type="button" class="squad-clear" id="squadClear-${row}" data-squad-clear aria-label="Clear ${escapeHtml(squad.tag || `Squad ${row+1}`)} operators">Clear</button>` : '<span></span>'}</summary>
           <div class="squad-info">
             ${squadEditing ? `<div class="squad-edit">
               <label><span class="builder-label">Squad tag</span><input class="field" id="squadTag-${row}" data-squad-tag maxlength="24" value="${escapeHtml(squad.tag)}"></label>
@@ -1547,7 +1571,7 @@
         imageUrl: safeText(flat.image_url),
         sourceUrl: safeText(flat.source_url),
         referenceDate: safeText(flat.reference_date),
-        balanceNotes: safeText(flat.balance_notes),
+        balanceNotes: String(flat.balance_notes || '').trim(),
         balanceSource: safeText(flat.balance_source),
         release: safeText(flat.release),
         abilities: buildAbilities(flat)
@@ -1687,7 +1711,7 @@
           ${op.balanceNotes ? `
             <div class="info-block">
               <div class="ability-title">Latest balance changes</div>
-              <div class="ability-desc">${escapeHtml(op.balanceNotes)}</div>
+              <div class="ability-desc">${balanceHtml(op.balanceNotes)}</div>
               <a href="${escapeHtml(op.balanceSource)}" target="_blank" rel="noopener noreferrer">Official patch notes</a>
             </div>
           ` : ''}
@@ -1718,9 +1742,7 @@
       for (const row of OPERATOR_REFERENCE) {
         const reference = normalizeOperator(row);
         const existing = merged.get(reference.imageKey);
-        // Keep database identity and richer legacy descriptions. Fully sourced
-        // recent additions override stale or incomplete database ability fields.
-        const useReference = ['morse', 'n-two', 'rover', 'martelo'].includes(reference.imageKey);
+        // The checked reference is newer than the database, so its details win.
         const op = existing ? {
           ...existing,
           sourceUrl: reference.sourceUrl,
@@ -1729,17 +1751,10 @@
           balanceSource: reference.balanceSource,
           imageUrl: reference.imageUrl || existing.imageUrl,
           release: reference.release,
-          ...(useReference ? {
-            realName: reference.realName,
-            role: reference.role,
-            abilities: reference.abilities
-          } : {})
+          realName: reference.realName,
+          role: reference.role,
+          abilities: reference.abilities
         } : reference;
-        if (reference.imageKey === 'nox') {
-          op.abilities = op.abilities.map(ability => ability.type === 'Trait'
-            ? { ...ability, title: 'Deep Trauma / Revenant', desc: reference.abilities.find(item => item.type === 'Trait').desc }
-            : ability);
-        }
         merged.set(reference.imageKey, op);
       }
       return [...merged.values()].sort(operatorSort);
@@ -1755,7 +1770,7 @@
       renderSquads();
       els.preloader.classList.add('hidden');
       await renderAll();
-      els.dbStatus.textContent = '21 Nov 2026 reference · checking database…';
+      els.dbStatus.textContent = 'Operators checked 18 Dec 2026 · checking database…';
 
       try {
         const response = await fetch(REST_URL, {
@@ -1782,10 +1797,10 @@
           els.roleFilter.value = selectedRole;
         }
         await renderAll();
-        els.dbStatus.textContent = `Live database + 21 Nov reference · ${state.all.length} operators`;
+        els.dbStatus.textContent = `Live database · checked 18 Dec 2026 · ${state.all.length} operators`;
       } catch (error) {
         console.warn('Using saved operator reference:', error.message);
-        els.dbStatus.textContent = '21 Nov 2026 reference · database unavailable';
+        els.dbStatus.textContent = 'Operators checked 18 Dec 2026';
       } finally {
         els.refreshBtn.disabled = false;
       }
@@ -1857,6 +1872,13 @@
       saveSquads();
     });
     squadRows.addEventListener('click', event => {
+      const clear = event.target.closest('[data-squad-clear]');
+      if (clear) {
+        event.preventDefault();
+        const squad = squadOf(clear);
+        clearOperators([squad], squad.tag || `Squad ${squads.indexOf(squad)+1}`);
+        return;
+      }
       // The toggle event arrives late, so record the new state right away.
       const summary = event.target.closest('summary');
       if (summary) squadOf(summary)[summary.parentElement.matches('.comp-read') ? 'readOpen' : 'open'] = !summary.parentElement.open;
@@ -1872,6 +1894,7 @@
         const player = squad.players[slot];
         openPicker(`${squad.tag || 'Squad'} · ${player.name || `Player ${slot+1}`}`, player.operator, key => {
           player.operator = key;
+          lastCleared = null;
           saveSquads();
           renderSquads();
           document.getElementById(pick.id)?.focus();
@@ -1880,8 +1903,17 @@
       }
       if (!event.target.closest('[data-squad-remove]')) return;
       squads.splice(squads.indexOf(squadOf(event.target)), 1);
+      lastCleared = null;
       saveSquads();
       renderSquads();
+    });
+    document.getElementById('squadClearAll').addEventListener('click', () => clearOperators(squads, 'All operators'));
+    document.getElementById('squadUndo').addEventListener('click', () => {
+      lastCleared?.squads.forEach(({squad, operators}) => squad.players.forEach((player, slot) => { player.operator = operators[slot]; }));
+      lastCleared = null;
+      saveSquads();
+      renderSquads();
+      document.getElementById('squadClearAll').focus();
     });
     document.getElementById('squadEdit').addEventListener('click', () => { squadEditing = !squadEditing; renderSquads(); });
     document.getElementById('squadToggle').addEventListener('click', () => {

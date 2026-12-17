@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delta Force — Mechanics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="workspace.css?v=685e97bd">
+  <style>
+    *{box-sizing:border-box;margin:0}
+    body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:600px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}
+    .panel{border:1px solid #244047;border-radius:14px;background:#08151b;padding:16px;overflow:auto;min-height:0}
+    main{min-height:0;display:grid;gap:8px}
+    main.map-mode{grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
+    .map-panel{padding:8px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+    .map-panel svg{flex:1;min-height:0;width:100%;border-radius:10px;background:#02090c}
+    .map-panel image{filter:brightness(1.9)}
+    .map-panel text{font:700 1px Inter,system-ui,sans-serif;text-anchor:middle}
+    .chip-row i{display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:3px;vertical-align:-2px}
+    h2{font-size:1.35rem;margin-bottom:8px}
+    h3{font-size:1.02rem;margin:22px 0 8px;color:#64f4cf}
+    p,li,td,th{font-size:.97rem;line-height:1.5}
+    .lead{color:#d7e6e2;max-width:70ch}
+    ul,ol{padding-left:20px;max-width:75ch}
+    li+li{margin-top:6px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px 10px 8px 0;text-align:left;vertical-align:top;border-bottom:1px solid #1d3a43}
+    thead th{font-size:.85rem;color:#a3bdbf;font-weight:600}
+    td:first-child{font-weight:600}
+    .time td:first-child{width:64px;color:#64f4cf;font-variant-numeric:tabular-nums}
+    .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start}
+    .check{margin-top:22px;padding:14px 16px;border-radius:10px;background:#2b2410;color:#ffe9a8}
+    .check h3{margin:0 0 8px;color:#ffd45c}
+    .check li{font-size:.94rem}
+    .lines dt{margin-top:18px;font-size:.88rem;font-weight:600;color:#a3bdbf}
+    .lines dd{margin:4px 0 0;font-size:1.12rem;line-height:1.45;max-width:65ch}
+    @media(max-width:1000px){
+      body{height:auto;padding:10px 8px;display:block}
+      body>*+*{margin-top:8px}
+      main,main.map-mode{display:block}
+      .panel{overflow:visible;padding:12px}
+      .panel+.panel{margin-top:8px}
+      .map-panel{padding:6px}
+      .cols{grid-template-columns:minmax(0,1fr)}
+    }
+  </style>
+</head>
+<body>
+<header class="topbar workspace-header">
+      <div class="brand"><img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo"><div class="brand-copy"><div class="eyebrow">Mechanics</div><h1>DELTA FORCE</h1></div></div>
+      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html">Home</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="mechanics" aria-current="page" href="mechanics.html">Mechanics</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
+    </header>
+<nav class="chip-row" id="tabs" aria-label="Mechanics sections"></nav>
+<main id="view"></main>
+<p class="data-note">Based on the official <a href="https://drive.google.com/file/d/1np-P_X74PAlJGvnsDmYNBzXPKyixSDs7/view" target="_blank" rel="noopener">RISE Series Season 2 rulebook</a>, version 2.0.6, 7 October 2026. Marker positions were redrawn from its maps. Other events can use different settings.</p>
+<script>
+  const $ = id => document.getElementById(id);
+  const POINTS = {"zero": {"spawn": [["T1", 0.4088, 0.258], ["T1", 0.6525, 0.3601], ["T2", 0.2761, 0.2377], ["T2", 0.7635, 0.4679], ["T3", 0.3503, 0.4085], ["T3", 0.5666, 0.4902]], "air1": [[0.5508, 0.2311], [0.4641, 0.4111], [0.6017, 0.4861]], "air2": [[0.4524, 0.2442], [0.6042, 0.3332], [0.5267, 0.4245]]}, "brakkesh": {"spawn": [["T1", 0.5238, 0.3898], ["T1", 0.4175, 0.5163], ["T2", 0.4636, 0.6558], ["T2", 0.5688, 0.6558], ["T3", 0.3241, 0.3], ["T3", 0.6184, 0.3071]], "air1": [[0.4947, 0.322], [0.4122, 0.4018], [0.594, 0.47]], "air2": [[0.4676, 0.3868], [0.5491, 0.4193], [0.4299, 0.5083]], "brick": [[0.4955, 0.4903]], "station": [["1", 0.5262, 0.3721, "Market", -1], ["2", 0.629, 0.3898, "Ahsarah Camp", -1], ["3", 0.6137, 0.6132, "Reservoir", 1], ["4", 0.4009, 0.4667, "Athanya Ruins", -1], ["5", 0.4813, 0.4631, "Museum", -1]]}, "space": {"spawn": [["T1", 0.5787, 0.3386], ["T1", 0.2912, 0.4395], ["T2", 0.4698, 0.246], ["T2", 0.6701, 0.5092], ["T3", 0.6499, 0.2391], ["T3", 0.2898, 0.3011]], "brick": [[0.496, 0.4571]], "station": [["1", 0.4538, 0.4448, "Centrifuge", -1], ["2", 0.5429, 0.4656, "Black Chamber", 1], ["4", 0.5798, 0.2859, "Sand yard", -1], ["5", 0.3456, 0.3473, "Dormitory", -1], ["6", 0.5605, 0.5953, "Green belt", -1]]}};
+  const LAYERS = {brick:['Mandelbrick', '#ffd633'], station:['Decoding stations', '#59f28c'], air1:['First airdrop', '#ff801f'], air2:['Second airdrop', '#33d9f2'], spawn:['Spawns', '#b7c7ca']};
+  const TIERS = {T1:'#ed4047', T2:'#facc40', T3:'#5c9eff'};
+
+  const time = rows => `<table class="time"><tbody>${rows.map(([t, what]) => `<tr><td>${t}</td><td>${what}</td></tr>`).join('')}</tbody></table>`;
+  const exits = rows => `<table><thead><tr><th>Way out</th><th>Opens</th><th>Catch</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const list = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+
+  const MAPS = {
+    zero: {name:'Zero Dam', file:'zero-dam', crop:[.22,.17,.60,.39], marker:0.0165, html:`<h2>Zero Dam</h2>
+      <p class="lead">Round 1. No Mandelbrick. Squads build money and fight for the first sniper.</p>
+      <h3>What happens when</h3>${time([['0:00','Switch exit can be pulled'],['2:00','Operation Wall Breaker begins. It drops a Lucky Wood Sculpture'],['3:00','First airdrop: AWM or M82 with 5 rounds'],['5:00','Paid, bagless and Dam Crest exits open'],['6:00','Second airdrop: high-value loot and a Lucky Wood Sculpture'],['18:00','Round ends. One page of the rulebook says 15:00'] ])}
+      <h3>Where airdrops can land</h3>${list(['<strong>First:</strong> Administrative Area, the riverbank east of the bridge, or the compound south of the Major Substation','<strong>Second:</strong> west end of the Administrative Area, the road north of the Major Substation, or just southwest of it'])}
+      <h3>Extraction</h3>${exits([['Switch','0:00','One pull, 3-minute wait'],['Paid','5:00','20,000 task earnings, 3 seats'],['Bagless','5:00','East side squads, no backpack, 1 seat'],['Dam Crest','5:00','West side squads, under 30 kg, 1 seat']])}
+      <h3>Boss</h3><p>Saeed, the Guard Captain. Always present.</p>`},
+    brakkesh: {name:'Brakkesh', file:'brakkesh', crop:[.29,.25,.39,.46], marker:0.026, html:`<h2>Brakkesh</h2>
+      <p class="lead">Rounds 2 and 3, and possibly 7 to 10. The only map with both a Mandelbrick and airdrops. The brick spawns on the west side of the fountain pool, just south of the Museum.</p>
+      <div class="check"><h3>Positions may have changed</h3><p>Brakkesh was reworked on 10 November, after this rulebook came out. Check the map in the lobby before you name a spot on air.</p></div>
+      <h3>What happens when</h3>${time([['0:00','Switch exit can be pulled'],['1:00','Mandelbrick unlocks'],['5:00','First airdrop: AWM or M82 with 5 rounds'],['6:00','Operation Asylum exit opens (escort the doctor)'],['8:00','Bagless and Tower exits open'],['9:00','Second airdrop: high-value loot'],['18:00','Round ends']])}
+      <h3>Where airdrops can land</h3>${list(['<strong>First:</strong> south of the Grand Hammam, beside the Blue River Hotel, or southeast of the Museum','<strong>Second:</strong> near the Parking Lot, northeast of the Museum, or southwest of the Museum'])}
+      <h3>Extraction</h3>${exits([['Switch','0:00','One pull, 4-minute wait'],['Escort the doctor','6:00','Finish Operation Asylum'],['Bagless','8:00','No backpack, 1 seat'],['Tower top floor','8:00','Hand in 2 operator name cards, 1 seat']])}
+      <h3>Boss</h3><p>Armed Helicopter. Always present, and it drops a Lucky Wood Sculpture.</p>`},
+    space: {name:'Space City', file:'space-city', crop:[.25,.20,.47,.45], marker:0.022, html:`<h2>Space City</h2>
+      <p class="lead">Rounds 4 to 6, and possibly 7 to 10. Mandelbrick only, no airdrops. The brick spawns in the middle of the Core Area, between stations 1 and 2.</p>
+      <h3>What happens when</h3>${time([['0:00','Switch exit can be pulled'],['1:00','Mandelbrick unlocks'],['8:00','Bagless exit opens'],['9:20','Operation Ascended exit opens'],['18:00','Round ends']])}
+      <h3>Decoding stations</h3>${list(['<strong>1</strong> Centrifuge','<strong>2</strong> Black Chamber','<strong>4</strong> Sand yard, east of Central Command','<strong>5</strong> Dormitory','<strong>6</strong> Green belt, by the Horizontal Test Track'])}<p style="margin-top:8px;color:#a3bdbf">There is no station 3. The one in the Blue Room was removed for tournaments.</p>
+      <h3>Extraction</h3>${exits([['Switches','0:00','Two pulls, 4-minute wait'],['Bagless','8:00','No backpack, 1 seat'],['Operation Ascended','9:20','Finish the mission']])}
+      <h3>Boss and events</h3><p>Desmoulins always spawns, in either the Core Area or the Launch Area. Broken Bridge and Operation Ascended are always on.</p>`}
+  };
+
+  const PAGES = {
+    rules: ['Match rules', `<h2>How a match is won</h2>
+      <p class="lead">Six squads of three play up to seven rounds. Reach 40 points by the end of a round to unlock match point, then decode one Mandelbrick in a later round to win on the spot.</p>
+      <div class="check"><h3>Confirm with your event first</h3>${list(['Match point at 40, or the older format where the first squad to decode two bricks wins?','Brick reset timer: 4 minutes here, 5 in the Chinese league and the in-game challenge mode.','Space City brick unlock: 1 minute here, 2 in the in-game mode.','Airdrop times: the in-game mode runs later, at 6:00 and 9:00 on Zero Dam.','Zero Dam length: 18 or 15 minutes. The rulebook says both.'])}</div>
+      <div class="cols"><div>
+      <h3>Rounds</h3><table><thead><tr><th>Round</th><th>Map</th><th>In play</th><th>Brick points</th></tr></thead><tbody>
+      <tr><td>1</td><td>Zero Dam</td><td>Airdrops</td><td>None</td></tr><tr><td>2</td><td>Brakkesh</td><td>Brick and airdrops</td><td>12</td></tr><tr><td>3</td><td>Brakkesh</td><td>Brick and airdrops</td><td>13</td></tr><tr><td>4</td><td>Space City</td><td>Brick</td><td>14</td></tr><tr><td>5</td><td>Space City</td><td>Brick</td><td>15</td></tr><tr><td>6</td><td>Space City</td><td>Brick</td><td>16</td></tr><tr><td>7 to 10</td><td>Coin toss: Space City or Brakkesh</td><td>Brick, plus airdrops on Brakkesh</td><td>20</td></tr></tbody></table>
+      <p style="margin-top:8px;color:#a3bdbf">Rounds 8 to 10 are overtime, used only in Survivor matches and the Finals.</p>
+      <h3>Points</h3>${list(['Kill: 1 point. A player who is already out earns nothing if their knock dies later.','Assets: 1 point for every full 2 million. 3.9M is 1 point, 4.1M is 2.','Brick: see the table above.'])}
+      <h3>Tie-breakers</h3><p>Total points, then total kills, then who got their kills earlier, then assets.</p>
+      <h3>Match point</h3>${list(['It only unlocks after a round ends, never during one.','Once unlocked, it stays for the rest of the match.','When that squad picks up or decodes a brick, every other squad gets a red warning.','When they finish the decode, a 20-second countdown extracts everyone still in the map. Red-down players get out. Yellow-down players do not.'])}
+      </div><div>
+      <h3>What the shop sells</h3><table><thead><tr><th>When</th><th>Unlocks</th></tr></thead><tbody><tr><td>Round 1</td><td>Level 3 ammo, Level 4 armor</td></tr><tr><td>After round 1</td><td>Level 4 ammo</td></tr><tr><td>After round 3</td><td>Level 5 ammo (240 rounds), one Level 5 helmet pack and vest pack per player</td></tr><tr><td>Never</td><td>Level 6 armor, AWM or M82 ammo</td></tr></tbody></table>
+      <h3>Money per player</h3>${list(['Each kill: 0.8M','After every round: 0.7M','Decoding a brick: 0.5M in round 2, up to 1.3M from round 6','Failing to extract: 0.2M to 0.4M as a losing streak bonus'])}
+      <h3>Spawns and operators</h3>${list(['Every map has six fixed spawns in three tiers. A squad never gets the same tier two rounds in a row.','From round 7, squads choose their tier. Most kill points picks first.','Each squad can use an operator twice per match. The count resets before round 7.'])}
+      
+      </div></div>`],
+    brick: ['Mandelbrick', `<h2>Mandelbrick</h2>
+      <p class="lead">One brick per brick round, always in the same place, with five stations to decode it at. Pick it up, plant it, hold the station.</p>
+      <div class="cols"><div>
+      <h3>From pickup to points</h3><ol><li>The brick shows gray on the map with a countdown, and unlocks 1 minute into the round.</li><li>Picking it up starts a 4-minute reset timer that every squad can see.</li><li>Plant it at any of the five stations before the timer ends.</li><li>Hold the station for 4 minutes. Rivals can see the decode timer.</li><li>The decode counts if at least one squad member is still alive at the end.</li></ol>
+      <h3>If the reset timer runs out</h3>${list(['The brick disappears and respawns at its spawn point.','Dropping it in water does the same.','Dropping it or stealing it does not restart the timer.'])}
+      <h3>In normal matches</h3>${list(['The brick only appears in some matches.','The carrier shows up on everyone\'s map.','Decoding usually takes 4 minutes. On Layali Grove it ranges from 1:40 to 6:00 depending on the station.'])}
+      </div><div>
+      <h3>Every takeover shortens the decode</h3><table><thead><tr><th>Takeovers</th><th>Decode time</th></tr></thead><tbody><tr><td>0</td><td>4:00</td></tr><tr><td>1</td><td>3:30</td></tr><tr><td>2</td><td>3:00</td></tr><tr><td>3</td><td>2:30</td></tr><tr><td>4</td><td>2:00</td></tr><tr><td>5 or more</td><td>1:30</td></tr></tbody></table>
+      <h3>Takeovers</h3>${list(['It takes a 2.5-second interaction at the station.','It still counts if it starts with 1 second left. The clock holds at 0 until it finishes.','If the decoding squad is wiped, the clock pauses. Another squad can continue from there.'])}
+      <h3>Airdrops and the AWM</h3>${list(['The first airdrop holds a ready-to-use AWM or M82 with 5 rounds. The second holds high-value loot.','Drops land within 90 seconds, with a voice call and a countdown on the map.','AWM and M82 ammo cannot be bought or kept in the Safe Box.','Lucky Wood Sculptures go toward Level 5 armor: 1 for a helmet, 2 for a vest, plus vouchers.'])}
+      </div></div>`],
+    lines: ['Caster lines', `<h2>Lines for the big moments</h2><p class="lead">Written for this page, so use or change them freely.</p><dl class="lines">${[['Brick unlocks','The brick is live, and the whole lobby knows it.'],['Reset timer running low','It is not about who has it. It is about who can plant it in time.'],['Brick is planted','Four minutes on the clock, and five squads now know exactly where to go.'],['Station is taken over','Stolen! And that is thirty seconds off the decode for the new owners.'],['Squad wiped mid-decode','The clock is frozen. That decode is sitting there for anyone brave enough.'],['First airdrop','Five bullets in that box. Five chances to change the round.'],['Match point squad grabs the brick','Red alert on every screen. If this one decodes, we are done here.'],['Takeover in the last second','Zero on the clock, and it is still not over!']].map(([when, line]) => `<dt>${when}</dt><dd>${line}</dd>`).join('')}</dl>`]
+  };
+  const ORDER = [['rules',PAGES.rules[0]],['brick',PAGES.brick[0]],['zero','Zero Dam'],['brakkesh','Brakkesh'],['space','Space City'],['lines',PAGES.lines[0]]];
+  const hidden = new Set();
+
+  function mapSvg(key) {
+    const map = MAPS[key], S = 2048, [cx, cy, cw, ch] = map.crop.map(v => v * S), r = cw * map.marker, pts = POINTS[key];
+    const label = (x, y, text, size, fill = '#fff') => `<text x="${x}" y="${y}" style="font-size:${size}px;fill:${fill};stroke:#061017;stroke-width:${size * .26}px;paint-order:stroke;stroke-linejoin:round">${text}</text>`;
+    const inner = (x, y, text) => `<text x="${x}" y="${y + r * .36}" style="font-size:${r}px;fill:#061017">${text}</text>`;
+    const shape = (tag, attrs, color) => `<${tag} ${attrs} fill="${color}" stroke="#061017" stroke-width="${r * .16}"/>`;
+    const poly = (x, y, n, size, turn) => Array.from({length:n}, (_, i) => `${x + size * Math.cos(turn + i * 2 * Math.PI / n)},${y + size * Math.sin(turn + i * 2 * Math.PI / n)}`).join(' ');
+    const layers = {
+      spawn: () => pts.spawn.map(([t, x, y]) => { x *= S; y *= S; return `<g><title>Spawn tier ${t[1]}</title>${shape('rect', `x="${x - r}" y="${y - r * .8}" width="${r * 2}" height="${r * 1.6}" rx="${r * .2}"`, TIERS[t])}${inner(x, y, t)}</g>`; }),
+      air1: () => pts.air1.map(([x, y]) => `<g><title>First airdrop, one of three spots</title>${shape('circle', `cx="${x * S}" cy="${y * S}" r="${r}"`, LAYERS.air1[1])}${inner(x * S, y * S, '1st')}</g>`),
+      air2: () => pts.air2.map(([x, y]) => `<g><title>Second airdrop, one of three spots</title>${shape('circle', `cx="${x * S}" cy="${y * S}" r="${r}"`, LAYERS.air2[1])}${inner(x * S, y * S, '2nd')}</g>`),
+      station: () => pts.station.map(([n, x, y, name, side]) => { x *= S; y *= S; return `<g><title>Decoding station ${n}: ${name}</title>${shape('polygon', `points="${poly(x, y, 6, r * 1.15, 0)}"`, LAYERS.station[1])}${inner(x, y, n)}${label(x, side < 0 ? y - r * 1.45 : y + r * 2.15, name, r * .95)}</g>`; }),
+      brick: () => pts.brick.map(([x, y]) => `<g><title>Mandelbrick spawn</title>${shape('polygon', `points="${poly(x * S, y * S, 4, r * 1.4, -Math.PI / 2)}"`, LAYERS.brick[1])}${inner(x * S, y * S, 'M')}${label(x * S, y * S + r * 2.4, 'Mandelbrick', r * .95, '#ffe58a')}</g>`)
+    };
+    return `<svg viewBox="${cx} ${cy} ${cw} ${ch}" role="img" aria-label="${map.name} with tournament markers"><image href="assets/img/map/op/${map.file}.webp" width="${S}" height="${S}"/>${['spawn','air2','air1','station','brick'].filter(k => pts[k] && !hidden.has(k)).map(k => layers[k]().join('')).join('')}</svg>`;
+  }
+
+  function render() {
+    const key = ORDER.some(([k]) => k === location.hash.slice(1)) ? location.hash.slice(1) : 'rules';
+    $('tabs').innerHTML = ORDER.map(([k, name]) => `<button type="button" data-tab="${k}" aria-pressed="${k === key}">${name}</button>`).join('');
+    const map = MAPS[key];
+    $('view').className = map ? 'map-mode' : '';
+    $('view').innerHTML = map
+      ? `<section class="panel map-panel"><div class="chip-row" role="group" aria-label="Show on map">${Object.keys(LAYERS).filter(k => POINTS[key][k]).map(k => `<button type="button" data-layer="${k}" aria-pressed="${!hidden.has(k)}">${k === 'spawn' ? '' : `<i style="background:${LAYERS[k][1]}"></i>`}${LAYERS[k][0]}</button>`).join('')}</div>${mapSvg(key)}</section><section class="panel">${map.html}</section>`
+      : `<section class="panel">${PAGES[key][1]}</section>`;
+  }
+
+  document.addEventListener('click', event => {
+    const tab = event.target.closest('[data-tab]'), layer = event.target.closest('[data-layer]');
+    if (tab) { location.hash = tab.dataset.tab; }
+    if (layer) {
+      const key = layer.dataset.layer;
+      hidden.has(key) ? hidden.delete(key) : hidden.add(key);
+      render();
+      document.querySelector(`[data-layer="${key}"]`).focus();
+    }
+  });
+  window.addEventListener('hashchange', () => { const focused = document.activeElement?.dataset?.tab; render(); if (focused) document.querySelector(`[data-tab="${focused}"]`)?.focus(); });
+  render();
+</script>
+</body>
+</html>

@@ -64,12 +64,31 @@ body.map-view{display:flex;flex-direction:column;gap:8px;height:100dvh;min-heigh
 .map-view .layout{flex:1;min-height:0;padding:0;grid-template-rows:minmax(0,1fr)}.map-view .layout>section.panel{min-height:0}.map-view .map-stack{flex:1;min-height:0}.map-view .board{height:100%;min-height:0}
 }
 @media(max-width:850px){.map-view .board{height:calc(100svh - 330px);min-height:360px}}
+
+/* Match board: squads and operators beside the plotter. */
+#matchPanel{display:none}.match-view #matchPanel{display:block}.match-view #matchPanel~.side-head,.match-view #teams,.match-view #useSquads{display:none}
+#matchPanel .side-head a{font-size:13px;font-weight:600}
+.mb-row{display:grid;grid-template-columns:22px minmax(0,1fr) repeat(3,42px);gap:5px;align-items:center;margin-bottom:5px;padding:4px 5px 4px 4px;border:1px solid #29454f;border-radius:9px;background:#0a1c23}
+.mb-row.selected{border-color:var(--team);box-shadow:inset 0 0 0 1px var(--team);background:#10282f}.mb-row.other{grid-template-columns:minmax(0,1fr);border-left:6px solid var(--team)}
+.mb-row input[type=color]{width:22px;height:46px;min-height:0;padding:0;border:0;border-radius:5px;background:var(--team);cursor:pointer;overflow:hidden}.mb-row input[type=color]::-webkit-color-swatch-wrapper{padding:0}.mb-row input[type=color]::-webkit-color-swatch{border:0}
+.mb-tag{min-height:46px;padding:2px 6px;border:0;background:none;text-align:left;min-width:0}.mb-tag:hover{background:#133c3d}.mb-tag strong,.mb-tag small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mb-tag strong{font-size:17px}.mb-tag small{font-size:11.5px;color:#a3bdbf}
+.mb-op{min-height:0;height:48px;padding:0;overflow:hidden;border:0;border-bottom:3px solid var(--role);border-radius:6px;background:#15242a}.mb-op[aria-pressed=true]{outline:2px solid #64f4cf;outline-offset:1px}
+.mb-face,.mb-tile-img{position:relative;display:grid;place-items:center;overflow:hidden;width:100%;height:100%;color:#a3bdbf;font-size:11px;font-weight:600}.mb-face img,.mb-tile-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.role-mark{position:absolute;right:5%;bottom:4%;width:22%;aspect-ratio:1;background:center/contain no-repeat;filter:brightness(0) invert(1) drop-shadow(0 0 2px #000)}
+#matchDetail{margin-top:10px;padding-top:10px;border-top:1px solid #244047}.mb-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.mb-detail-head h2{font-size:20px;margin:0}.mb-detail-head p{margin:0;font-size:13px;color:#a3bdbf}.mb-detail-head b{color:var(--role)}.mb-detail-head button{min-height:38px;padding:6px 12px}
+.mb-job{margin:8px 0 10px;font-size:14px;line-height:1.4}.mb-skill{display:flex;gap:10px;align-items:flex-start;margin-top:8px}.mb-skill>div{min-width:0}.mb-skill strong{font-size:14px;margin-right:7px}.mb-skill div>span{font-size:11.5px;color:#a3bdbf}.mb-skill p{margin:1px 0 0;font-size:13px;line-height:1.35;color:#d7e6e2}.mb-notes{font-size:13px}.mb-notes p{margin:6px 0 0;color:#d7e6e2}
+.skill-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid #31515b;border-radius:9px;background:#10262e}.skill-icon img{width:29px;height:29px;object-fit:contain}
+#matchPicker{margin:auto;width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #31515b;border-radius:14px;background:#07161b;color:#ecfff9}#matchPicker[open]{display:flex;flex-direction:column}#matchPicker::backdrop{background:#000000b8}
+.mb-picker-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #244047}.mb-picker-head h2{margin:0 auto 0 0}#matchPickerRoles{display:flex;flex-wrap:wrap;gap:6px;width:100%}.mb-picker-head button{min-height:40px;padding:6px 13px;font-size:13px;font-weight:600}#matchPickerRoles [aria-pressed=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf}
+#matchPickerGrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;padding:12px;overflow:auto;grid-auto-rows:max-content}.mb-tile{min-height:0;padding:0;overflow:hidden;border-bottom:3px solid var(--role);background:#081418;font-size:13px;font-weight:600;text-align:center}.mb-tile[aria-pressed=true]{box-shadow:0 0 0 2px var(--role)}.mb-tile-img{height:auto;aspect-ratio:3/4}.mb-tile>span:last-child{display:block;padding:5px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:851px){body.match-view{grid-template-columns:clamp(330px,27vw,420px) minmax(0,1fr)}}
+@media(max-width:850px){#matchPickerGrid{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:600px){#matchPickerGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style></head><body class="map-view">
 <header class="workspace-header"><div class="brand"><img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo"><div><div class="eyebrow" id="pageTitle">Map viewer</div><h1>DELTA FORCE</h1></div></div><nav class="workspace-nav" aria-label="Caster pages">
-<a href="index.html">Home</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="mechanics" href="mechanics.html">Mechanics</a><a data-page="weapons" href="weapon.html">Weapons</a>
+<a href="index.html">Home</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="match" href="map.html#match">Match board</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="mechanics" href="mechanics.html">Mechanics</a><a data-page="weapons" href="weapon.html">Weapons</a>
 </nav></header>
 <section class="top"><label>Game mode<select id="mode"><option value="operations">Operations</option><option value="warfare">Warfare</option><option value="detonation">Detonation</option></select></label><label>Map<select id="map"></select></label></section>
-<main class="layout"><aside class="panel plotter-only"><div class="side-head"><h2>Teams</h2><button id="addTeam">+ Add team</button></div><div id="teams" class="teams"></div><button id="useSquads" style="width:100%;margin-top:8px">Match squad board</button>
+<main class="layout"><aside class="panel plotter-only"><div id="matchPanel"><div class="side-head"><h2>Squads</h2><a href="operator.html#squads">Edit squads</a></div><div id="matchSquads"></div><div id="matchDetail"></div></div><div class="side-head"><h2>Teams</h2><button id="addTeam">+ Add team</button></div><div id="teams" class="teams"></div><button id="useSquads" style="width:100%;margin-top:8px">Match squad board</button>
 <div class="side-fields"><label>Session name<input id="sessionName" maxlength="80" placeholder="e.g. Finals · Game 1"></label><label>Casting notes<textarea id="notes" placeholder="Timing, choke points, split routes…"></textarea></label></div>
 <details id="mapOptions"><summary>Use your own map</summary><div class="upload map-options"><label>Replace this map with a screenshot<input id="upload" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="restoreMap">Restore bundled map</button><div class="add-map"><label>Add a new map to the list<input id="newMapName" maxlength="50" placeholder="Map name"></label><button id="addMap">+ Add map</button></div></div><p class="help">Four Operations and fifteen Warfare reference layouts are bundled. Warfare layouts use the PC Attack &amp; Defend map tool. Use a custom screenshot for another variant or Detonation. Add named screenshot maps for any mode. Routes are saved separately for each map and mode on this browser.</p></details>
 <details><summary>Map sources & layouts</summary><p class="help">Zero Dam uses the existing reference asset. Layali Grove, Space City and Brakkesh use <a href="https://www.playdeltaforce.com/act/mapswiki/" target="_blank" rel="noopener">Team Jade / Level Infinite’s map tool</a> imagery. Warfare imagery and objective coordinates come from <a href="https://df.qq.com/cp/a20240729directory/" target="_blank" rel="noopener">Tencent’s official map tool</a>. Location labels use the international Operations tool’s English names; Warfare labels mark objectives A–E. These PC reference layouts may differ from the current region, playlist or season. Upload the match map for exact alignment.</p></details></aside>
@@ -79,6 +98,8 @@ body.map-view{display:flex;flex-direction:column;gap:8px;height:100dvh;min-heigh
 <div class="label-entry"><label>Location name<input id="labelText" maxlength="60" placeholder="Type a name, then tap the map"></label><button id="undoLabel">Remove last label</button></div>
 <div id="board" class="board" aria-label="Map rotation drawing area"><div id="stage" class="stage"><img id="image" alt="Selected tactical map" draggable="false"><div id="blank" class="blank">Upload an overhead map screenshot to begin.</div><svg id="locationLabels" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"></svg><svg id="routes" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"></svg></div></div></div><p id="mapCaption" class="help"></p><p class="view-hint">Drag to move the map. Scroll or pinch to zoom. Fill view removes the side gaps; Whole map shows every edge.</p>
 <div class="plot-foot"><p class="help plotter-only" id="instructions">Click to add numbered waypoints. Right-click and drag to move the map. On touch, use two fingers.</p><div id="status" class="status" role="status"></div><div class="tools plotter-only"><button id="exportPng">Save image</button><button id="exportJson">Export routes</button><button id="importBtn">Import routes</button><input id="importJson" type="file" accept="application/json,.json" hidden></div></div></section></main>
+<dialog id="matchPicker" aria-labelledby="matchPickerTitle"><div class="mb-picker-head"><h2 id="matchPickerTitle">Choose an operator</h2><button type="button" id="matchPickerClear">Clear slot</button><button type="button" id="matchPickerClose">Close</button><div id="matchPickerRoles"></div></div><div id="matchPickerGrid"></div></dialog>
+<script src="operators-data.js?v=b6e880b5"></script>
 <script src="workspace.js?v=d15e9437"></script>
 <script>
 'use strict';
@@ -105,7 +126,7 @@ function tell(s){$('status').textContent=s}
 function persist(){saved[key()]=doc;try{localStorage.setItem(KEY,JSON.stringify(saved));tell('Saved on this browser')}catch{tell('Browser storage is full. Export routes to keep this session.')}}
 function checkpoint(){history.push(JSON.stringify(doc));if(history.length>60)history.shift();future=[]}
 function buttons(){$('undo').disabled=!history.length;$('redo').disabled=!future.length;$('addTeam').disabled=doc.teams.length>=24;$('newLeg').disabled=!team().segments.length;$('restoreMap').disabled=customMap()||!doc.customImage}
-function renderTeams(){ $('teams').innerHTML=doc.teams.map(t=>`<div class="team ${t.id===doc.active?'selected':''}" data-id="${t.id}"><input type="color" aria-label="${esc(t.name)} route color" value="${t.color}"><input type="text" aria-label="Team name" maxlength="40" value="${esc(t.name)}"><small title="Points plotted">${t.segments.reduce((n,s)=>n+s.length,0)}</small><button data-select="${t.id}" title="Plot this team" aria-label="Plot ${esc(t.name)}" aria-pressed="${t.id===doc.active}">${t.id===doc.active?'✓':'○'}</button><button data-remove="${t.id}" title="Remove team" aria-label="Remove ${esc(t.name)}">×</button></div>`).join('');buttons()}
+function renderTeams(){ $('teams').innerHTML=doc.teams.map(t=>`<div class="team ${t.id===doc.active?'selected':''}" data-id="${t.id}"><input type="color" aria-label="${esc(t.name)} route color" value="${t.color}"><input type="text" aria-label="Team name" maxlength="40" value="${esc(t.name)}"><small title="Points plotted">${t.segments.reduce((n,s)=>n+s.length,0)}</small><button data-select="${t.id}" title="Plot this team" aria-label="Plot ${esc(t.name)}" aria-pressed="${t.id===doc.active}">${t.id===doc.active?'✓':'○'}</button><button data-remove="${t.id}" title="Remove team" aria-label="Remove ${esc(t.name)}">×</button></div>`).join('');buttons();renderMatch()}
 function renderRoutes(){
  if(doc)renderLabels();
  $('routes').setAttribute('viewBox',`0 0 1000 ${height}`);
@@ -136,10 +157,10 @@ let viewSizing='fill';
 function sizeMap(sizing=viewSizing){viewSizing=sizing;const ratios=[$('board').clientWidth/1000,$('board').clientHeight/height];zoom=(sizing==='fill'?Math.max(...ratios):Math.min(...ratios));pan={x:($('board').clientWidth-1000*zoom)/2,y:($('board').clientHeight-height*zoom)/2};transform()}
 function fit(){sizeMap('fit')}
 function fill(){sizeMap('fill')}
-function resizeMap(){sizeMap()}
+function resizeMap(){if(doc)sizeMap()}
 
 function loadImage(){ready=false;const src=doc.customImage||(customMap()?'':`assets/img/map/${mode==='warfare'?'warfare-'+map:'op/'+map}.webp`);$('image').hidden=!src;$('blank').hidden=!!src;height=1000;$('stage').style.height='1000px';renderRoutes();resizeMap();if(!src){$('mapOptions').open=true;tell('Upload a map screenshot to start plotting.');return}const image=$('image');image.onload=()=>{ready=true;height=1000*image.naturalHeight/image.naturalWidth;$('stage').style.height=height+'px';renderRoutes();resizeMap()};image.onerror=()=>{ready=false;image.hidden=true;$('blank').hidden=false;tell('Map image unavailable. Upload an overhead screenshot.')};image.src=src;}
-function load(){doc=saved[key()]||fresh();doc.labels=doc.labels||[];matchSquads(false);$('mapCaption').textContent=mode==='warfare'?'PC Attack & Defend reference · Objective labels from the official map tool. Positions can vary by playlist and region.':mode==='operations'?'English location labels from the official map tool · reference layout.':'';history=[];future=[];$('sessionName').value=doc.title;$('notes').value=doc.notes;$('mapTitle').textContent=`${$('mode').selectedOptions[0].text} · ${$('map').selectedOptions[0].text}`;renderTeams();loadImage()}
+function load(){doc=saved[key()]||fresh();doc.labels=doc.labels||[];matchSquads(false);if(document.body.classList.contains('match-view'))startMatch();$('mapCaption').textContent=mode==='warfare'?'PC Attack & Defend reference · Objective labels from the official map tool. Positions can vary by playlist and region.':mode==='operations'?'English location labels from the official map tool · reference layout.':'';history=[];future=[];$('sessionName').value=doc.title;$('notes').value=doc.notes;$('mapTitle').textContent=`${$('mode').selectedOptions[0].text} · ${$('map').selectedOptions[0].text}`;renderTeams();loadImage()}
 function populateMaps(){const extras=Object.keys(saved).filter(k=>k.startsWith(mode+'/custom-')).map(k=>[k.split('/')[1],saved[k].mapName||'Screenshot map']);const list=[...mapPool(),...extras,['custom','Custom map / screenshot']];$('map').innerHTML=list.map(([id,n])=>`<option value="${id}">${n}</option>`).join('');map=list[0][0];load()}
 function world(e){const r=$('board').getBoundingClientRect();return {x:(e.clientX-r.left-pan.x)/zoom/1000,y:(e.clientY-r.top-pan.y)/zoom/height}}
 function inside(p){return p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1}
@@ -203,13 +224,14 @@ function validate(v){if(v.version!==1||!['operations','warfare','detonation'].in
 $('importJson').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>8000000)throw Error('File too large');const v=validate(JSON.parse(await f.text()));persist();mode=v.mode;$('mode').value=mode;saved[mode+'/'+v.map]=v.doc;populateMaps();map=v.map;$('map').value=map;saved[key()]=v.doc;load();persist();tell('Routes imported.')}catch(err){tell(`Import failed: ${err.message}`)}e.target.value=''};
 $('exportPng').onclick=async()=>{if(!ready){tell('Load a map before saving an image.');return}try{const c=document.createElement('canvas');c.width=1600;c.height=Math.round(height*1.6)+100;const ctx=c.getContext('2d');ctx.fillStyle='#061017';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage($('image'),0,0,1600,height*1.6);const svg=$('routes').cloneNode(true);if($('showLabels').checked){const group=document.createElementNS('http://www.w3.org/2000/svg','g');group.innerHTML=$('locationLabels').innerHTML;svg.insertBefore(group,svg.firstChild)}svg.setAttribute('width','1600');svg.setAttribute('height',String(height*1.6));const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));const overlay=new Image();try{await new Promise((r,j)=>{overlay.onload=r;overlay.onerror=j;overlay.src=url});ctx.drawImage(overlay,0,0,1600,height*1.6)}finally{URL.revokeObjectURL(url)}ctx.fillStyle='#dffff5';ctx.font='bold 24px sans-serif';ctx.fillText(`${doc.title||$('mapTitle').textContent}`.slice(0,90),20,height*1.6+32);ctx.font='18px sans-serif';doc.teams.forEach((t,i)=>{if(i<8){ctx.fillStyle=t.color;ctx.fillText(t.name.slice(0,20),20+(i%4)*390,height*1.6+60+Math.floor(i/4)*25)}});c.toBlob(b=>{if(b)download(b,`df-${mode}-${map}-rotation.png`);else tell('Image export failed.')})}catch{tell('Could not export this image. Export routes instead.')}};
 function setMapView(){
- const plotting=location.hash==='#plotter';
+ const match=location.hash==='#match',plotting=match||location.hash==='#plotter',page=match?'match':plotting?'plotter':'maps',title={match:'Match board',plotter:'Rotation plotter',maps:'Map viewer'}[page];
  document.body.classList.toggle('map-view',!plotting);
  document.body.classList.toggle('plotter-view',plotting);
- $('pageTitle').textContent=plotting?'Rotation plotter':'Map viewer';
- document.title=plotting?'Delta Force — Rotation Plotter':'Delta Force — Maps';
+ document.body.classList.toggle('match-view',match);
+ $('pageTitle').textContent=title;
+ document.title=`Delta Force — ${title}`;
  document.querySelectorAll('.workspace-nav [data-page]').forEach(link=>{
-  if(link.dataset.page===(plotting?'plotter':'maps'))link.setAttribute('aria-current','page');
+  if(link.dataset.page===page)link.setAttribute('aria-current','page');
   else link.removeAttribute('aria-current');
  });
  tool=plotting?'waypoint':'pan';document.body.classList.remove('placing-label');
@@ -217,8 +239,10 @@ function setMapView(){
  $('board').style.cursor=plotting?'crosshair':'grab';
  $('board').setAttribute('aria-label',plotting?'Map rotation drawing area':'Tactical map view');
  $('instructions').textContent='Click to add numbered waypoints. Right-click and drag to move the map. On touch, use two fingers.';
+ if(match)startMatch();
  resizeMap();
 }
 window.addEventListener('hashchange',setMapView);
-populateMaps();setMapView();
-</script></body></html>
+</script>
+<script src="match-board.js?v=73130931"></script>
+<script>populateMaps();setMapView();</script></body></html>

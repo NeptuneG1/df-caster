@@ -617,6 +617,45 @@
       .view-link{min-height:40px;}
     }
 
+    .squad-board{overflow:auto;padding:22px;}
+    .squad-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+    .squad-head,.squad-row>summary{display:grid;grid-template-columns:34px minmax(0,1fr) auto 20px;align-items:center;gap:14px;padding:0 16px 0 12px;}
+    .squad-head{background:#12543d;color:#c6f0dd;font-weight:600;font-size:.9rem;min-height:40px;border-left:8px solid transparent;}
+    .squad-row{border-bottom:1px solid rgba(255,255,255,.16);background:rgba(8,14,17,.8);border-left:8px solid var(--team);}
+    .squad-row>summary{min-height:66px;cursor:pointer;list-style:none;}
+    .squad-row>summary::-webkit-details-marker{display:none;}
+    .squad-row>summary:hover{background:rgba(255,255,255,.05);}
+    .squad-row>summary:focus-visible{outline:2px solid var(--brand);outline-offset:-2px;}
+    .squad-row>summary::after{content:"";width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);}
+    .squad-row[open]>summary::after{transform:rotate(225deg);}
+    .squad-no{color:var(--muted);}
+    .squad-tag{font-size:1.25rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .squad-faces{display:flex;gap:10px;}
+    .squad-face{width:46px;height:54px;border-radius:6px;overflow:hidden;background:#15242a;display:grid;place-items:center;color:var(--muted);font-size:.7rem;font-weight:600;position:relative;flex-shrink:0;}
+    .squad-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;}
+    .squad-face.large{width:74px;height:86px;border-radius:10px;font-size:.85rem;}
+    .squad-info{padding:6px 16px 20px;}
+    .squad-edit{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px;}
+    .squad-edit label{min-width:130px;}
+    .squad-edit input[type=color]{width:64px;height:46px;padding:4px;background:#061013;border:1px solid var(--line);border-radius:12px;cursor:pointer;}
+    .squad-ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
+    .squad-op .field,.squad-op .select{margin-bottom:10px;}
+    .squad-op-head{display:flex;gap:12px;align-items:center;margin:6px 0 12px;}
+    .squad-op-head h3{font-size:1.15rem;}
+    .squad-op-head p{font-size:.86rem;color:var(--muted);margin-top:3px;}
+    .squad-op-head .squad-role{color:var(--role-color);font-weight:600;}
+    .squad-job{line-height:1.5;margin-bottom:12px;}
+    .squad-op dt{font-weight:600;margin-top:12px;}
+    .squad-op dt span{display:block;font-size:.76rem;font-weight:500;color:var(--muted);}
+    .squad-op dd{margin:3px 0 0;font-size:.92rem;line-height:1.45;color:#d7e6e2;}
+    @media(max-width:760px){
+      .squad-board{padding:12px;}
+      .squad-ops{grid-template-columns:1fr;}
+      .squad-head,.squad-row>summary{grid-template-columns:18px minmax(0,1fr) auto 12px;gap:10px;padding:0 12px 0 8px;}
+      .squad-face{width:40px;height:48px;}
+      .squad-faces{gap:6px;}
+    }
+
     .ability-desc{
       color:#f2f2f2;
       font-size:.98rem;
@@ -847,7 +886,7 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
         <span id="dbStatus">Connecting to operator database...</span>
       </div>
       <nav class="workspace-nav" aria-label="Caster pages">
-<a href="index.html">Home</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a>
+<a href="index.html">Home</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a>
 </nav>
     </header>
 
@@ -880,6 +919,15 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       </div>
       <div class="builder-players" id="builderPlayers"></div>
       <div id="compSummary" class="comp-summary" aria-live="polite"></div>
+    </section>
+    <section id="squadBoard" class="panel squad-board" aria-label="Squad board" hidden>
+      <div class="squad-toolbar">
+        <button id="squadEdit" class="ghost-btn" type="button">Edit squads</button>
+        <button id="squadToggle" class="ghost-btn" type="button">Open all</button>
+        <button id="squadAdd" class="ghost-btn" type="button" hidden>Add squad</button>
+      </div>
+      <div class="squad-head"><span>No.</span><span>Squad</span><span>Operators</span><span></span></div>
+      <div id="squadRows"></div>
     </section>
   </main>
 
@@ -1293,15 +1341,17 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
     } catch (error) { console.warn('Saved team could not be read:', error.message); }
 
     function setBuilderView() {
-      const active = location.hash === '#team-builder';
-      document.querySelector('.shell').classList.toggle('builder-view', active);
-      document.getElementById('operatorControls').hidden = active;
-      document.getElementById('operatorLayout').hidden = active;
-      document.getElementById('teamBuilder').hidden = !active;
-      document.getElementById('workspacePage').textContent = active ? 'Team builder' : 'Operators';
-      document.title = active ? 'Delta Force — Team builder' : 'Delta Force — Operators';
+      const page = {'#team-builder':'builder', '#squads':'squads'}[location.hash] || 'operators';
+      const title = {builder:'Team builder', squads:'Squad board', operators:'Operators'}[page];
+      document.querySelector('.shell').classList.toggle('builder-view', page !== 'operators');
+      document.getElementById('operatorControls').hidden = page !== 'operators';
+      document.getElementById('operatorLayout').hidden = page !== 'operators';
+      document.getElementById('teamBuilder').hidden = page !== 'builder';
+      document.getElementById('squadBoard').hidden = page !== 'squads';
+      document.getElementById('workspacePage').textContent = title;
+      document.title = `Delta Force — ${title}`;
       document.querySelectorAll('.workspace-nav [data-page]').forEach(link => {
-        if(link.dataset.page === (active ? 'builder' : 'operators')) link.setAttribute('aria-current','page');
+        if(link.dataset.page === page) link.setAttribute('aria-current','page');
         else link.removeAttribute('aria-current');
       });
     }
@@ -1435,6 +1485,86 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       try { localStorage.setItem('df-caster-team', JSON.stringify(comp)); }
       catch (error) { console.warn('Team could not be saved:', error.message); }
       renderComposition();
+    }
+
+    const emptySquad = (tag, color) => ({tag, color, open:false, players:Array.from({length:3}, () => ({name:'', operator:''}))});
+    const SQUAD_COLORS = ['#d9d9df', '#c9b41f', '#2f86d6', '#9a4fb5', '#27a84a', '#cf2f4a', '#e0782a', '#2bb5b0'];
+    let squads = ['ALL', 'FL', 'FNC', 'IBG', 'RSG', 'SSG'].map((tag,index) => emptySquad(tag, SQUAD_COLORS[index]));
+    try {
+      const saved = JSON.parse(localStorage.getItem('df-caster-squads') || 'null');
+      if (Array.isArray(saved)) squads = saved.map((item,index) => {
+        const color = /^#[0-9a-f]{6}$/i.test(item?.color) ? item.color : SQUAD_COLORS[index % SQUAD_COLORS.length];
+        const squad = emptySquad(safeText(item?.tag).slice(0,24), color);
+        squad.open = item?.open === true;
+        squad.players = squad.players.map((_, slot) => {
+          const player = item?.players?.[slot];
+          return {name:safeText(player?.name).slice(0,60), operator:player?.operator ? toOperatorSlug(player.operator) : ''};
+        });
+        return squad;
+      });
+    } catch (error) { console.warn('Saved squads could not be read:', error.message); }
+    // Start in edit mode until at least one operator has been chosen.
+    let squadEditing = !squads.some(squad => squad.players.some(player => player.operator));
+
+    function saveSquads() {
+      try { localStorage.setItem('df-caster-squads', JSON.stringify(squads)); }
+      catch (error) { console.warn('Squads could not be saved:', error.message); }
+    }
+
+    function squadFace(op, large = false) {
+      const src = op ? operatorImageCandidates(op)[0] : '';
+      // The initials sit behind the portrait and show if it cannot load.
+      return `<span class="squad-face${large ? ' large' : ''}" title="${escapeHtml(op ? op.codename : 'No operator selected')}">${op ? escapeHtml(op.codename.slice(0,3).toUpperCase()) : '–'}${src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(op.codename)}" onerror="this.remove()">` : ''}</span>`;
+    }
+
+    function squadOperator(player, row, slot) {
+      const op = state.all.find(item => item.imageKey === player.operator);
+      const controls = squadEditing ? `
+        <label><span class="builder-label">Player ${slot+1}</span><input class="field" id="squadName-${row}-${slot}" data-squad-name="${slot}" maxlength="60" placeholder="Player name (optional)" value="${escapeHtml(player.name)}"></label>
+        <label><span class="builder-label">Operator</span><select class="select" id="squadOp-${row}-${slot}" data-squad-op="${slot}">
+          <option value="">Select an operator</option>
+          ${state.all.map(item => `<option value="${escapeHtml(item.imageKey)}" ${item === op ? 'selected' : ''}>${escapeHtml(item.codename)} · ${escapeHtml(item.role)}</option>`).join('')}
+        </select></label>` : '';
+      if (!op) return `<div class="squad-op">${controls || '<p class="builder-label">No operator selected.</p>'}</div>`;
+      const job = COMP_PROFILES[op.imageKey]?.job;
+      return `<div class="squad-op" style="${escapeHtml(roleStyleVars(getRoleTheme(op.role)))}">${controls}
+        <div class="squad-op-head">${squadFace(op, true)}<div>
+          <h3>${escapeHtml(op.codename)}</h3>
+          <p class="squad-role">${escapeHtml(op.role)}</p>
+          ${op.realName ? `<p>${escapeHtml(op.realName)}</p>` : ''}
+          ${player.name && !squadEditing ? `<p>Played by ${escapeHtml(player.name)}</p>` : ''}
+        </div></div>
+        ${job ? `<p class="squad-job">${escapeHtml(job.charAt(0).toUpperCase() + job.slice(1))}.</p>` : ''}
+        <dl>
+          ${op.abilities.map(ability => `<dt><span>${escapeHtml(ability.type)}</span>${escapeHtml(ability.title)}</dt><dd>${escapeHtml(ability.desc)}</dd>`).join('')}
+          ${op.balanceNotes ? `<dt><span>Latest balance changes</span></dt><dd>${escapeHtml(op.balanceNotes)}</dd>` : ''}
+        </dl>
+      </div>`;
+    }
+
+    function updateSquadToggle() {
+      document.getElementById('squadToggle').textContent = squads.length && squads.every(squad => squad.open) ? 'Close all' : 'Open all';
+    }
+
+    function renderSquads() {
+      const focusId = document.activeElement?.id;
+      document.getElementById('squadEdit').textContent = squadEditing ? 'Done editing' : 'Edit squads';
+      document.getElementById('squadAdd').hidden = !squadEditing;
+      document.getElementById('squadRows').innerHTML = squads.map((squad,row) => `
+        <details class="squad-row" data-row="${row}" style="--team:${squad.color}" ${squad.open ? 'open' : ''}>
+          <summary id="squadSummary-${row}"><span class="squad-no">${row+1}</span><span class="squad-tag">${escapeHtml(squad.tag || `Squad ${row+1}`)}</span>
+            <span class="squad-faces">${squad.players.map(player => squadFace(state.all.find(op => op.imageKey === player.operator))).join('')}</span></summary>
+          <div class="squad-info">
+            ${squadEditing ? `<div class="squad-edit">
+              <label><span class="builder-label">Squad tag</span><input class="field" id="squadTag-${row}" data-squad-tag maxlength="24" value="${escapeHtml(squad.tag)}"></label>
+              <label><span class="builder-label">Colour</span><input type="color" id="squadColor-${row}" data-squad-color value="${squad.color}"></label>
+              <button class="ghost-btn" type="button" data-squad-remove>Remove squad</button>
+            </div>` : ''}
+            <div class="squad-ops">${squad.players.map((player,slot) => squadOperator(player,row,slot)).join('')}</div>
+          </div>
+        </details>`).join('');
+      updateSquadToggle();
+      if (focusId && focusId.startsWith('squad')) document.getElementById(focusId)?.focus();
     }
 
     const state = {
@@ -2039,6 +2169,7 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
       state.selectedId = state.all.find(op => op.imageKey === 'martelo')?.id || state.all[0]?.id;
       populateRoleFilter();
       populateTeamBuilder();
+      renderSquads();
       els.preloader.classList.add('hidden');
       await renderAll();
       els.dbStatus.textContent = '21 Nov 2026 reference · checking database…';
@@ -2063,6 +2194,7 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
         state.selectedId = state.all.find(op => op.imageKey === selectedKey)?.id || state.all[0]?.id;
         populateRoleFilter();
         populateTeamBuilder();
+        renderSquads();
         if ([...els.roleFilter.options].some(option => option.value === selectedRole)) {
           els.roleFilter.value = selectedRole;
         }
@@ -2104,6 +2236,58 @@ body{background:#040c10;font-family:Inter,system-ui,sans-serif}body::before{back
     document.getElementById('compMode').addEventListener('change', event => {
       comp.mode = event.target.value;
       saveComposition();
+    });
+    const squadRows = document.getElementById('squadRows');
+    const squadOf = target => squads[Number(target.closest('.squad-row').dataset.row)];
+    squadRows.addEventListener('toggle', event => {
+      if (!event.target.isConnected) return;
+      squadOf(event.target).open = event.target.open;
+      updateSquadToggle();
+      saveSquads();
+    }, true);
+    squadRows.addEventListener('input', event => {
+      const target = event.target;
+      const squad = squadOf(target);
+      if (target.dataset.squadTag !== undefined) {
+        squad.tag = target.value;
+        target.closest('.squad-row').querySelector('.squad-tag').textContent = squad.tag || `Squad ${squads.indexOf(squad)+1}`;
+      } else if (target.dataset.squadColor !== undefined) {
+        squad.color = target.value;
+        target.closest('.squad-row').style.setProperty('--team', squad.color);
+      } else if (target.dataset.squadName !== undefined) {
+        squad.players[Number(target.dataset.squadName)].name = target.value;
+      } else return;
+      saveSquads();
+    });
+    squadRows.addEventListener('change', event => {
+      if (event.target.dataset.squadOp === undefined) return;
+      squadOf(event.target).players[Number(event.target.dataset.squadOp)].operator = event.target.value;
+      saveSquads();
+      renderSquads();
+    });
+    squadRows.addEventListener('click', event => {
+      // The toggle event arrives late, so record the new state right away.
+      const summary = event.target.closest('summary');
+      if (summary) squadOf(summary).open = !summary.parentElement.open;
+      if (!event.target.closest('[data-squad-remove]')) return;
+      squads.splice(squads.indexOf(squadOf(event.target)), 1);
+      saveSquads();
+      renderSquads();
+    });
+    document.getElementById('squadEdit').addEventListener('click', () => { squadEditing = !squadEditing; renderSquads(); });
+    document.getElementById('squadToggle').addEventListener('click', () => {
+      const open = !squads.every(squad => squad.open);
+      squads.forEach(squad => { squad.open = open; });
+      saveSquads();
+      renderSquads();
+    });
+    document.getElementById('squadAdd').addEventListener('click', () => {
+      const squad = emptySquad('', SQUAD_COLORS[squads.length % SQUAD_COLORS.length]);
+      squad.open = true;
+      squads.push(squad);
+      saveSquads();
+      renderSquads();
+      document.getElementById(`squadTag-${squads.length-1}`).focus();
     });
     window.addEventListener('hashchange', setBuilderView);
     setBuilderView();

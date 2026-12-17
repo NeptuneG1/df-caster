@@ -729,25 +729,6 @@
     .picker-head button[aria-pressed=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf;}
     .picker-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;padding:12px;overflow:auto;grid-auto-rows:max-content;}
 
-    /* Comp read inside an open squad. */
-    .squad-read{margin:4px 0 18px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;}
-    .squad-read>summary{display:flex;align-items:center;gap:4px 12px;min-height:46px;padding:8px 14px;cursor:pointer;list-style:none;border-radius:10px;}
-    .squad-read>summary::-webkit-details-marker{display:none;}
-    .squad-read>summary:hover{background:#10282f;}
-    .squad-read>summary:focus-visible{outline:2px solid var(--brand);outline-offset:-2px;}
-    .squad-read>summary strong{white-space:nowrap;color:#64f4cf;}
-    .squad-read>summary span{font-size:.92rem;color:#d7e6e2;}
-    .squad-read>summary::after{content:"";flex:none;margin:0 4px 0 auto;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);}
-    .squad-read[open]>summary::after{transform:rotate(225deg);}
-    .squad-read-body{padding:4px 14px 14px;line-height:1.55;}
-    .squad-read-body .comp-columns{margin:8px 0 16px;}
-    .squad-read-body h3{font-size:1rem;color:#64f4cf;margin-bottom:6px;}
-    .squad-read-body ul{padding-left:20px;}
-    .squad-read-body li+li{margin-top:6px;}
-    .squad-read-body>p{max-width:95ch;}
-    .squad-read-note{margin-top:12px;color:var(--muted);font-size:.8rem;}
-    .squad-read-empty{margin:4px 0 16px;color:var(--muted);font-size:.9rem;}
-
     /* Team builder: shorter player cards so six fit on one screen. */
     .builder-toolbar{gap:10px;margin-bottom:10px;}
     .builder-label{margin-bottom:5px;}
@@ -797,6 +778,7 @@
       .picker-grid .op-tile{font-size:.76rem;}
     }
 </style>
+<link rel="stylesheet" href="comp-read.css?v=a8623b7c">
 <link rel="stylesheet" href="workspace.css?v=685e97bd">
 </head>
 <body>
@@ -861,6 +843,7 @@
 
   <script src="workspace.js?v=d15e9437"></script>
   <script src="operators-data.js?v=b6e880b5"></script>
+  <script src="comp-read.js?v=c6971ced"></script>
   <script>
     const SUPABASE_URL = 'https://cfocwrjlsuqdpwisvvbm.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmb2N3cmpsc3VxZHB3aXN2dmJtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0Njk5MTQsImV4cCI6MjA5MTA0NTkxNH0._fV9yPZHX26kpcRuvwX56sjo5Jnv-6LQRS4HjMW8ecQ';
@@ -971,18 +954,18 @@
       renderComposition();
     }
 
-    function selectedComposition(players = activePlayers(), mode = comp.mode) {
-      return players.map((player,index) => {
+    function selectedComposition() {
+      return activePlayers().map((player,index) => {
         const op = state.all.find(item => item.imageKey === player.operator);
         if (!op) return null;
         const profile = COMP_PROFILES[op.imageKey] || {tags:[], job:`provides ${op.role.toLowerCase()} utility`};
         // Rover's darts heal limb injuries only in Operations.
-        const tags = profile.tags.filter(tag => !(op.imageKey === 'rover' && tag === 'healing' && mode !== 'operations'));
+        const tags = profile.tags.filter(tag => !(op.imageKey === 'rover' && tag === 'healing' && comp.mode !== 'operations'));
         return {op, tags, job:profile.job, player:player.name || `Player ${index+1}`};
       });
     }
 
-    function buildCompositionNotes(picks, mode = comp.mode, teamName = comp.teamName) {
+    function buildCompositionNotes(picks) {
       const isTrio = picks.length === 3;
       const unit = isTrio ? 'trio' : 'team';
       const first = tag => picks.find(pick => pick.tags.includes(tag));
@@ -1031,16 +1014,13 @@
         warfare:'Time the push around the objective and the next reinforcement wave.',
         detonation:'Time the utility sequence around the execute or retake.'
       };
-      const plan = `${opener.player} on ${name(opener)} ${opener.job}. ${follow.player} on ${name(follow)} follows with their own utility, while ${reserves.map(pick => `${pick.player} on ${name(pick)} ${pick.job}`).join('; ')}. ${modeReads[mode]}`;
-      const identity = info && entry && recovery ? 'information-led pressure with recovery behind it' :
-        picks.filter(pick => pick.tags.includes('entry')).length >= many ? 'a tempo-heavy attack' :
-        picks.filter(pick => pick.tags.includes('denial') || pick.tags.includes('cover')).length >= many ? 'a controlled hold and counterattack' :
-        picks.filter(pick => pick.tags.includes('rescue') || pick.tags.includes('healing')).length >= many ? 'a recovery-focused setup' : 'a utility-led setup';
-      const cast = `${teamName || `This ${unit}`} brings ${picks.map(name).join(', ')} — ${identity}. ${info && entry ? `Watch ${name(info)} set the read before ${name(entry)} commits.` : `Watch how ${name(opener)} sets the opening for the next player.`} ${watchpoints[0]}`;
-      return {strengths,watchpoints,plan,cast,identity};
+      const plan = `${opener.player} on ${name(opener)} ${opener.job}. ${follow.player} on ${name(follow)} follows with their own utility, while ${reserves.map(pick => `${pick.player} on ${name(pick)} ${pick.job}`).join('; ')}. ${modeReads[comp.mode]}`;
+      const identity = compIdentity(picks.map(pick => pick.tags));
+      const cast = `${comp.teamName || `This ${unit}`} brings ${picks.map(name).join(', ')} — ${identity}. ${info && entry ? `Watch ${name(info)} set the read before ${name(entry)} commits.` : `Watch how ${name(opener)} sets the opening for the next player.`} ${watchpoints[0]}`;
+      return {strengths,watchpoints,plan,cast};
     }
 
-    // The read itself, shared by the Team builder and the Squad board.
+    // The Team builder's full read. The Squad and Match boards use comp-read.js.
     function compositionReadHtml(notes, unit) {
       return `<div class="comp-columns">
           <section><h3>Strengths</h3><ul>${notes.strengths.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul></section>
@@ -1187,19 +1167,7 @@
       </div>`;
     }
 
-    // Squads play Operations in threes, so their read always uses that mode.
-    function squadRead(squad, row) {
-      const picks = selectedComposition(squad.players, 'operations');
-      const missing = picks.filter(pick => !pick).length;
-      if (missing) return `<p class="squad-read-empty">Comp read: choose ${missing} more operator${missing === 1 ? '' : 's'} to see it.</p>`;
-      const notes = buildCompositionNotes(picks, 'operations', squad.tag);
-      return `<details class="squad-read" ${squad.readOpen ? 'open' : ''}>
-        <summary id="squadRead-${row}"><strong>Comp read</strong><span>${escapeHtml(notes.identity.charAt(0).toUpperCase() + notes.identity.slice(1))}</span></summary>
-        <div class="squad-read-body">${compositionReadHtml(notes, 'trio')}
-          <button class="ghost-btn" type="button" data-copy-read>Copy casting notes</button><span class="builder-feedback" role="status"></span>
-          <p class="squad-read-note">Casting reads are editorial, based on the selected kits. Confirm tactical gear availability in the match.</p></div>
-      </details>`;
-    }
+    const squadRead = (squad, row) => compReadHtml(squad, squads, squad.readOpen, `squadRead-${row}`);
 
     function updateSquadToggle() {
       document.getElementById('squadToggle').textContent = squads.length && squads.every(squad => squad.open) ? 'Close all' : 'Open all';
@@ -1867,7 +1835,7 @@
     const squadOf = target => squads[Number(target.closest('.squad-row').dataset.row)];
     squadRows.addEventListener('toggle', event => {
       if (!event.target.isConnected) return;
-      if (event.target.matches('.squad-read')) squadOf(event.target).readOpen = event.target.open;
+      if (event.target.matches('.comp-read')) squadOf(event.target).readOpen = event.target.open;
       else squadOf(event.target).open = event.target.open;
       updateSquadToggle();
       saveSquads();
@@ -1885,19 +1853,16 @@
         squad.players[Number(target.dataset.squadName)].name = target.value;
       } else return;
       // Names and tags appear in the read, so keep it in step while typing.
-      if (target.dataset.squadColor === undefined) target.closest('.squad-row').querySelector('.squad-read-slot').innerHTML = squadRead(squad, squads.indexOf(squad));
+      if (target.dataset.squadColor === undefined) squadRows.querySelectorAll('.squad-read-slot').forEach((slot, row) => { slot.innerHTML = squadRead(squads[row], row); });
       saveSquads();
     });
     squadRows.addEventListener('click', event => {
       // The toggle event arrives late, so record the new state right away.
       const summary = event.target.closest('summary');
-      if (summary) squadOf(summary)[summary.parentElement.matches('.squad-read') ? 'readOpen' : 'open'] = !summary.parentElement.open;
+      if (summary) squadOf(summary)[summary.parentElement.matches('.comp-read') ? 'readOpen' : 'open'] = !summary.parentElement.open;
       const copy = event.target.closest('[data-copy-read]');
       if (copy) {
-        const squad = squadOf(copy);
-        const picks = selectedComposition(squad.players, 'operations');
-        const text = compositionReadText(squad.tag || `Squad ${squads.indexOf(squad)+1}`, 'operations', picks, buildCompositionNotes(picks, 'operations', squad.tag), 'trio');
-        navigator.clipboard.writeText(text).then(() => 'Copied', () => 'Select and copy the notes above.').then(message => { copy.nextElementSibling.textContent = message; });
+        copyCompRead(copy, squadOf(copy), squads);
         return;
       }
       const pick = event.target.closest('[data-squad-op]');

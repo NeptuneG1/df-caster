@@ -1,10 +1,6 @@
 // Match board: the Squad board and the Rotation plotter on one page (map.html#match).
 // Squads come from the same saved list as the Squad board, routes from the same saved maps as the plotter.
 const MATCH_ROLES = {Assault:'#ff3b63', Engineer:'#efcc61', Recon:'#21e6f5', Support:'#23e28f'};
-const operatorKey = value => {
-  const compact = String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  return Object.keys(COMP_PROFILES).find(key => key.replace(/-/g, '') === compact) || '';
-};
 const MATCH_OPS = OPERATOR_REFERENCE.map(ref => ({
   key: operatorKey(ref.operator), name: ref.operator, role: ref.role, image: ref.image_url, notes: ref.balance_notes,
   abilities: [['Tactical Gear', 'tactical_gear'], ['Gadget', 'gadget_1'], ['Gadget', 'gadget_2'], ['Trait', 'trait']]
@@ -13,6 +9,10 @@ const MATCH_OPS = OPERATOR_REFERENCE.map(ref => ({
 const matchOp = value => MATCH_OPS.find(op => op.key === operatorKey(value));
 let matchSlot = 0;
 let matchPick = null;
+// Stays open or closed while moving between squads.
+const MATCH_READ_KEY = 'df-caster-match-read';
+let matchReadOpen = false;
+try { matchReadOpen = localStorage.getItem(MATCH_READ_KEY) === 'open'; } catch {}
 
 function readMatchSquads() {
   let saved = null;
@@ -61,6 +61,7 @@ function renderMatch() {
   const player = squad?.players[matchSlot];
   const op = matchOp(player?.operator);
   const job = op && COMP_PROFILES[op.key]?.job;
+  $('matchRead').innerHTML = squad ? compReadHtml(squad, squads, matchReadOpen, 'mbRead', true) : '';
   $('matchDetail').innerHTML = !squad ? '<p class="help">Choose a squad to see its operators.</p>' : !op ? `
     <p class="help">${escapeText(squad.name)} has no operator in slot ${matchSlot + 1} yet.</p><button type="button" id="mbChange">Choose operator</button>` : `
     <div class="mb-detail-head" style="--role:${MATCH_ROLES[op.role]}"><div><h2>${escapeText(op.name)}</h2><p><b>${escapeText(op.role)}</b>${player.name ? ` · ${escapeText(player.name)}` : ''} · ${escapeText(squad.name)}</p></div><button type="button" id="mbChange">Change</button></div>
@@ -139,6 +140,16 @@ $('matchSquads').addEventListener('input', event => {
 });
 $('matchDetail').addEventListener('click', event => {
   if (event.target.id === 'mbChange') openMatchPicker(readMatchSquads().findIndex(squad => sameName(squad.name, team().name)), matchSlot);
+});
+$('matchRead').addEventListener('click', event => {
+  if (event.target.closest('summary')) {
+    matchReadOpen = !$('matchRead').querySelector('details').open;
+    try { localStorage.setItem(MATCH_READ_KEY, matchReadOpen ? 'open' : 'closed'); } catch {}
+  }
+  const copy = event.target.closest('[data-copy-read]');
+  if (!copy) return;
+  const squads = readMatchSquads();
+  copyCompRead(copy, squads.find(squad => sameName(squad.name, team().name)), squads);
 });
 $('matchPicker').addEventListener('click', event => {
   const role = event.target.closest('[data-role]');

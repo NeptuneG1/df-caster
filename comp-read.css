@@ -1,0 +1,26 @@
+/* Compact comp read: Squad board and Match board. Lays itself out by the width it is given. */
+.comp-read{container-type:inline-size;margin:0 0 12px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font-family:Inter,system-ui,sans-serif}
+.comp-read>summary{display:flex;align-items:center;gap:2px 12px;min-height:42px;padding:6px 12px;border-radius:10px;cursor:pointer;list-style:none}
+.comp-read>summary::-webkit-details-marker{display:none}
+.comp-read>summary:hover{background:#10282f}
+.comp-read>summary:focus-visible{outline:2px solid #64f4cf;outline-offset:-2px}
+.comp-read>summary strong{flex:none;color:#64f4cf;font-size:14px}
+.comp-read>summary span{min-width:0;font-size:13px;line-height:1.3;color:#d7e6e2}
+.comp-read>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 auto;border:solid #a3bdbf;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.comp-read[open]>summary::after{margin-top:4px;transform:rotate(225deg)}
+.comp-read-body{padding:8px 12px 12px}
+.comp-read dl,.comp-read dd,.comp-read p{margin:0}
+.comp-cover{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;padding-bottom:10px;border-bottom:1px solid #244047}
+.comp-read dt{font-size:12px;font-weight:500;color:#a3bdbf}
+.comp-cover dd{font-size:13px;font-weight:600;line-height:1.3}
+.comp-cover .none dd{color:#ffd45c}
+.comp-rows{display:grid;gap:7px 28px;padding:10px 0}
+.comp-rows>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px}
+.comp-rows dt{padding-top:1px;color:#64f4cf;font-weight:600}
+.comp-rows dd{font-size:13px;line-height:1.4;color:#e3f0ec}
+.comp-say{display:flex;align-items:center;gap:12px;padding:9px 10px 9px 12px;border-radius:8px;background:#12343a}
+.comp-say p{flex:1;min-width:0;font-size:13.5px;line-height:1.4}
+.comp-say button{flex:none;min-height:36px;min-width:66px;padding:4px 10px;border:1px solid #31515b;border-radius:8px;background:#0a1c23;color:#64f4cf;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.comp-say button:hover{border-color:#64f4cf}
+.comp-read-empty{margin:0 0 12px;font-size:13px;color:#a3bdbf}
+@container(min-width:760px){.comp-cover{grid-template-columns:repeat(6,minmax(0,1fr))}.comp-rows{grid-template-columns:repeat(2,minmax(0,1fr))}.comp-rows dd,.comp-cover dd{font-size:14px}}

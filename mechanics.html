@@ -39,6 +39,7 @@
     .topics{display:grid;gap:6px;position:sticky;top:0}.topics button{min-height:44px;padding:6px 13px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:600 14px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
     .topics button:hover{border-color:#64f4cf}.topics button:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}.topics [aria-current=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf}
     .topic{max-width:900px}.topic>h2{margin-bottom:16px;font-size:1.65rem;line-height:1.25}.topic p,.topic li,.topic td{font-size:1.06rem}.topic td:first-child{width:170px}.topic .small{font-size:.95rem}.steps li+li{margin-top:10px}
+    .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ways section{padding:14px 16px;border:1px solid #31515b;border-radius:10px;background:#0a1c23}.ways small{color:#a3bdbf;font-size:.9rem}.ways h3{margin:2px 0 6px;font-size:1.15rem}
     .check p{font-size:.97rem}.check a{color:#ffd45c}
     .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
     .photos figure{margin:0;min-width:0}.photos img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:8px;background:#10262e}.photos figcaption{margin-top:4px;font-size:.86rem;line-height:1.35}.photos b{color:#59f28c}
@@ -56,7 +57,7 @@
       .panel+.panel{margin-top:8px}
       .map-panel{padding:6px}
       .cols{grid-template-columns:minmax(0,1fr)}
-      .rules{display:block}.topics{position:static;display:flex;flex-wrap:wrap;margin-bottom:18px}.topic td:first-child{width:auto}
+      .ways{grid-template-columns:minmax(0,1fr)}.rules{display:block}.topics{position:static;display:flex;flex-wrap:wrap;margin-bottom:18px}.topic td:first-child{width:auto}
     }
   </style>
 </head>
@@ -130,11 +131,16 @@
   };
   // Match rules, one topic at a time: [key, button, answer in one line, details].
   const RULES = [
-    ['win', 'How to win', 'Reach 40 points, then decode one brick in a later round.', `
-      <ol class="steps"><li><strong>Get to 40 points.</strong> Points are added after the round ends, so match point never starts in the middle of a round.</li><li><strong>Decode one brick in a later round.</strong> The first match point squad to do it wins, and the remaining rounds are cancelled.</li><li><strong>If nobody does it by round 9,</strong> the squad with the most points wins.</li></ol>
-      <h3>How to get points</h3><table><tbody><tr><td>One elimination</td><td>1 point</td></tr><tr><td>Every full 2M in stash</td><td>1 point. 1.9M is 0, 3.9M is 1</td></tr><tr><td>One brick decoded</td><td>15 points</td></tr></tbody></table>
-      <h3>If squads are tied</h3><p>Compare in this order: total points, elimination points, earliest elimination, asset points, total stash value.</p>
+    ['win', 'How to win', 'There are three ways to win.', `
+      <div class="ways"><section><small>Rounds 2 to 7</small><h3>Match point decode</h3><p>Finish a round with 40 points or more, then decode one brick in a later round. The match ends right there.</p></section><section><small>Rounds 8 and 9</small><h3>Overtime decode</h3><p>No winner after round 7? The same rule carries on. The first match point squad to decode wins.</p></section><section><small>After round 9</small><h3>Most points</h3><p>If no match point squad has decoded by the end of round 9, the squad with the most points wins.</p></section></div>
+      <div class="cols"><div><h3>This does not win the match</h3>${list(['<strong>Reaching 40.</strong> It only opens the door.','<strong>Decoding in the same round you reach 40.</strong> Points are added after the round, so it has to be a later one.','<strong>Decoding without match point.</strong> It gives 15 points, and the match goes on.','<strong>Having the most points</strong> when another squad gets the winning decode.'])}</div>
+      <div><h3>If two squads are on match point</h3><p>The first one to finish a decode wins. At least one of its players must be alive when it finishes.</p>
+      <h3>If points are tied after round 9</h3><p>Compare in this order: elimination points, earliest elimination, asset points, total stash value.</p></div></div>
       <h3>When a match point squad goes for the brick</h3>${list(['Every player gets a red warning when they pick it up or start decoding.','After the winning decode, everyone still alive is extracted after 20 seconds. Red-down players get out. Yellow-down and eliminated players do not.'])}`],
+    ['points', 'Points', 'A decode is worth 15 eliminations.', `
+      <table><tbody><tr><td>One elimination</td><td>1 point</td></tr><tr><td>Every full 2M in stash</td><td>1 point. 1.9M is 0, 3.9M is 1</td></tr><tr><td>One brick decoded</td><td>15 points, from round 2</td></tr></tbody></table>
+      <p class="small">Points are added after each round ends.</p>
+      <h3>Ways to reach 40</h3>${list(['Two decodes (30), plus 10 from eliminations and stash.','One decode (15), plus 25 from eliminations and stash.','No decodes, with 40 from eliminations and stash.'])}`],
     ['rounds', 'Rounds and maps', 'Seven rounds, plus up to two in overtime.', `
       <table><thead><tr><th>Round</th><th>Map</th><th>Brick</th><th>Airdrops</th></tr></thead><tbody><tr><td>1</td><td>Zero Dam</td><td>No</td><td>Yes</td></tr><tr><td>2 and 3</td><td>Brakkesh</td><td>Yes</td><td>Yes</td></tr><tr><td>4 to 6</td><td>Space City</td><td>Yes</td><td>No</td></tr><tr><td>7</td><td>Random: Brakkesh or Space City</td><td>Yes</td><td>Only on Brakkesh</td></tr><tr><td>8, overtime</td><td>The map round 7 did not use</td><td>Yes</td><td>Not confirmed for Brakkesh</td></tr><tr><td>9, overtime</td><td>Random: Brakkesh or Space City</td><td>Yes</td><td>Not confirmed for Brakkesh</td></tr></tbody></table>
       <h3>When overtime happens</h3><p>Only if no match point squad has decoded a brick by the end of round 7. Round 9 is always the last.</p>`],

@@ -2,6 +2,7 @@
 const TALK_SLIDES = [
  {
   "id": "prize-pool",
+  "size": [1600, 899],
   "no": "1",
   "title": "Prize pool",
   "script": "Alright, let's talk about what these squads are actually playing for. Ten thousand US dollars in the cash prize pool, and half of that goes to one team. Five thousand dollars for the champions, and they're taking home AOC monitors on top of it.\n\nSecond place gets twenty-five hundred. So the difference between lifting the trophy and watching somebody else lift it? Half the money. That's one fight. Maybe one bad decision.\n\n[CUT HERE IF SHORT]\n\nBut here's the part I want you to watch tonight. Look at third, and then look at fourth. Third place gets fifteen hundred. Fourth drops all the way down to five hundred. That is a painful step to miss.\n\nSo even when a squad is out of the race for first, they are not done. They still have every reason to fight for that last kill, protect that last bag of loot, and get out alive.\n\nAll six squads here get paid something tonight. They earned that by making it this far. But nobody in this lobby came to the Grand Final for sixth place. They came for the one at the very top.",
@@ -17,6 +18,7 @@ const TALK_SLIDES = [
  },
  {
   "id": "level-5-early-exchange",
+  "size": [1600, 899],
   "no": "2",
   "title": "Level 5 early exchange",
   "script": "Let's start with something sneaky. Normally, level five armor only goes on sale after round three. But what if you don't want to wait? Well, there's another way in, and it starts with these little guys right here. The lucky wood sculptures.\n\nAfter round one, squads can trade them in. One sculpture and three helmet vouchers gets you a level five helmet. Two sculptures and four vest vouchers gets you the vest. So you could be wearing the good stuff two rounds before it hits the shop.\n\n[CUT HERE IF SHORT]\n\nSo where do you find them? They come from the bosses and the operations inside the match. And that means somebody has to go and do the dirty work.\n\nSo if you see a squad going after a boss early, and you're thinking, why are they over there, the fight is on the other side of the map? That's why. They're not lost. They're shopping.\n\nBut here's the catch. You can't hide a sculpture in your safe box. If you go down, you could lose it. So finding one is only half the job. You still have to walk out of there with it, while other squads would love to take it from you.\n\nBig risk, but imagine being the only player in the lobby with level five armor. That's a good day at work.",
@@ -33,6 +35,7 @@ const TALK_SLIDES = [
  },
  {
   "id": "gear-purchase",
+  "size": [1600, 899],
   "no": "3",
   "title": "Gear purchase",
   "script": "So that's the shortcut. Now here's the regular shop, and just like real life, the good stuff is not available right away.\n\nBefore the match, squads can buy level three ammo and level four armor. That's enough to fight, but nobody is walking around feeling invincible. After round one, level four ammo opens up, and you'll notice the fights start ending faster.\n\nThen after round three, the big one. Level five ammo, level five helmets, level five vests. That's the moment this match gets serious.\n\n[CUT HERE IF SHORT]\n\nBut there's a limit. One level five helmet pack and one vest pack for each player, for the entire match. So when do you buy? If you use it early and lose it, that's it. You have to live with that.\n\nAnd if you're dreaming about level six armor, keep dreaming. The shop won't sell it to you at any point tonight.\n\nNow for our sniper fans. The AWM and the M82 are still here, but you can't buy the ammo. It only comes from airdrops, and you can't keep it in your safe box either. So if you see somebody holding one of those big snipers, every single bullet matters. Make it count, because you don't know when you're getting more.",
@@ -49,6 +52,7 @@ const TALK_SLIDES = [
  },
  {
   "id": "match-point-system",
+  "size": [1600, 899],
   "no": "4",
   "title": "Match point system",
   "script": "Okay, if you're new to this format, stay with me, because this is the most important thing you'll hear all night. Points do not win you this tournament. Points give you the chance to win it.\n\nHere's how it works. Every operator you eliminate is one point. Every two million in your stash is another point. And if you decode a MandelBrick, that's fifteen points in one go.\n\nGet to forty by the end of a round, and you are on match point. Then, in a later round, you have to decode one more brick. Do that, and it's over. You're the champions.\n\n[CUT HERE IF SHORT]\n\nNow think about what that does to the lobby. The moment a squad hits match point, everybody knows it. And when that squad picks up a brick, the whole server gets a red alert. So there's no sneaking your way to this title. You have to win it while everyone is running straight at you.\n\nAnd what if nobody on match point can finish the job? Then we go to squad points. So every kill, every bit of loot, all of it still counts.\n\nSo that's the question for tonight. Getting to forty is hard enough. Who can take that last step when everybody is trying to stop them?",
@@ -65,6 +69,7 @@ const TALK_SLIDES = [
  },
  {
   "id": "operators-and-spawns",
+  "size": [1600, 899],
   "no": "5–6",
   "title": "Operators and spawns",
   "script": "Now let's talk about who they can actually bring into the match. In a normal game, you find your favorite operator and you never let go. Not tonight. Each squad can only use the same operator twice, and then that operator is gone until the reset in round seven.\n\nSo you can't just lean on one comfortable lineup. With three players on the field for six rounds, a squad needs at least nine different operators to get through it.\n\n[CUT HERE IF SHORT]\n\nAnd that gives us a great little mind game. Do you bring your best lineup early and build a lead? Or do you save it for later, when somebody is on match point and the title is on the line? Keep an eye on that, because you'll see some teams run out of good options before others do.\n\nOne name you will not see at all is N-Two. Banned. Don't even ask.\n\nAs for where they start, every map has six fixed spawns, split into three tiers. The good news is that no squad gets the same tier two rounds in a row. So if your favorite team gets a rough start, relax. They'll get a different one next round. If they get a good one, they'd better use it, because it isn't staying.",
@@ -81,6 +86,7 @@ const TALK_SLIDES = [
  },
  {
   "id": "overtime-grand-final-only",
+  "size": [1600, 899],
   "no": "7",
   "title": "Overtime (Grand Final only)",
   "script": "So we have seven rounds to find a champion. But what if we get to the end of round seven, and nobody on match point has decoded that brick? Then we go to overtime.\n\nWe play round eight, and if we need it, round nine. The rule stays the same. If you're on match point, decode a MandelBrick and you are the champion. But after round nine, there's no more waiting. If nobody has done it, we go to squad points, and that decides everything.\n\n[CUT HERE IF SHORT]\n\nThere's a nice twist here too. In overtime, squads get to choose their spawn tier, and the order starts with total kills. Not who's leading. Who has been fighting the most. So if you've been aggressive all night, this is where it pays you back. You pick first.\n\nThe operator limits reset, so everybody can bring their favorites again. If we get there, expect to see the best lineups these teams have.\n\nBut the level five gear does not reset. If you spent it all earlier, you don't get more. And that's going to hurt somebody. The decisions you make early tonight can follow you all the way into overtime.\n\nSo we might not need these rounds at all. But if we do, clear your schedule, because nobody is going to bed early.",
@@ -97,6 +103,7 @@ const TALK_SLIDES = [
  },
  {
   "id": "maps",
+  "size": [1600, 899],
   "no": "8",
   "title": "Maps",
   "script": "So now you know the rules. Let's look at where all of this is going to happen, because every map asks these squads a different question.\n\nWe open on Zero Dam. There's no brick to decode here, so round one is all about the setup. Get your kills, get your loot, catch that airdrop, and get out with something to build on.\n\nThen we go to Brakkesh for two rounds, and this is where it gets messy. Now you have an airdrop and a MandelBrick on the same map. You probably can't have everything, so what do you want more?\n\n[CUT HERE IF SHORT]\n\nAfter that, three straight rounds in Space City. Remember that level five gear? It opens up right as we get there. And there are no airdrops, so there's no fresh sniper ammo coming in. The brick is the main event. And if somebody is already on match point, any one of these rounds could end the whole tournament.\n\nIf we're still playing in round seven, the map is a random draw. Brakkesh or Space City, nobody gets to choose. You'd better be ready for both.\n\nSo that's the road. Six squads, one trophy, and it all starts at the Dam.",
@@ -113,6 +120,7 @@ const TALK_SLIDES = [
  },
  {
   "id": "lower-third-overtime",
+  "size": [439, 113],
   "no": "9",
   "title": "Lower third: overtime",
   "script": "So let me tell you where we are. If nobody on match point decodes a brick by the end of round seven, we go to overtime. Round eight, and then round nine if we need it.\n\n[CUT HERE IF SHORT]\n\nAnd round nine is the end of the road. If we still don't have a winning decode, we stop and we count the points. So for the squads on match point, time is running out. And for the squad leading on points? They might be very happy to make sure nobody touches that brick.",
@@ -127,6 +135,7 @@ const TALK_SLIDES = [
  },
  {
   "id": "lower-third-match-point",
+  "size": [439, 113],
   "no": "10",
   "title": "Lower third: match point",
   "script": "And there it is! We have a squad on match point! Forty points on the board, and the door is now open.\n\nBut they haven't won anything yet. From the next round, they need to decode one MandelBrick, and this tournament is theirs.\n\n[CUT HERE IF SHORT]\n\nNow put yourself in the shoes of the other teams. You know exactly what they want. You know they have to go to that brick. So do you race them to it, or do you wait for them at the station? Because if you let them decode in peace, we all go home.",

@@ -25,17 +25,19 @@
     .group{display:flex;gap:6px}
     #body{overflow:auto;padding:20px 24px 32px}
     #body h2{font-size:1.5rem;margin-bottom:12px}
-    .columns{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+    .columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);grid-template-rows:auto 1fr;column-gap:32px;align-items:start}#slide{grid-area:1/2}#script{grid-area:1/1/span 2}aside{grid-area:2/2}
     #script p{max-width:60ch;margin-bottom:.85em;font-size:var(--size);line-height:1.5}
     #script .cut{display:flex;align-items:center;gap:12px;max-width:none;color:#efcc61;font-size:14px;font-weight:600}#script .cut::before,#script .cut::after{content:"";flex:1;height:1px;background:#efcc61}
     aside h3{margin:0 0 8px;font-size:1rem;color:#64f4cf}aside section+section{margin-top:22px}
     aside p,aside li{font-size:15px;line-height:1.5;color:#d7e6e2}aside p+p{margin-top:8px}aside ul{padding-left:18px}aside li+li{margin-top:6px}
+    #slide{display:block;width:100%;padding:0;margin-bottom:20px;overflow:hidden;border-radius:10px}#slide img{display:block;width:100%;height:auto}#slide span{display:block;padding:7px;color:#a3bdbf;font-size:14px}
+    dialog{margin:auto;padding:0;border:0;background:none;max-width:none;max-height:none}dialog::backdrop{background:rgba(0,0,0,.88)}dialog img{display:block;width:min(96vw,calc((100dvh - 80px) * 1.78));height:auto}#close{display:block;margin:10px auto 0;min-width:120px}
     textarea{width:100%;min-height:55vh;padding:14px;border:1px solid #31515b;border-radius:10px;background:#061013;color:#ecfff9;font:400 17px/1.5 Inter,system-ui,sans-serif;resize:vertical}textarea:focus{outline:2px solid #64f4cf}
     .edit-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.help{margin:0 0 10px;color:#a3bdbf;font-size:14px;line-height:1.5}
     dl{display:grid;gap:18px}dt{color:#a3bdbf;font-size:15px}dd{margin:3px 0 0;font-size:var(--size);font-weight:600;line-height:1.35}
     #champs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:20px}#champs button{min-height:52px;border-bottom:4px solid var(--team);font-size:17px}#body .story{font-weight:400;line-height:1.5}.story p{max-width:60ch}.story p+p{margin-top:.6em}
     @media(max-width:600px){#champs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(max-width:1150px){.columns{grid-template-columns:minmax(0,1fr)}aside{padding-top:18px;border-top:1px solid #244047}}
+    @media(max-width:1150px){.columns{display:block}aside{padding-top:18px;border-top:1px solid #244047}#slide{max-width:640px}}
     @media(max-width:850px){
       body{display:block;height:auto;padding:10px 8px}main{display:block;margin-top:8px}
       #list{flex-direction:row;overflow-x:auto;margin-bottom:8px}#list button{white-space:nowrap}#list b{width:auto}
@@ -60,8 +62,9 @@
     <div id="body" tabindex="0"></div>
   </section>
 </main>
+<dialog id="viewer" aria-label="Slide"><img alt=""><button type="button" id="close">Close</button></dialog>
 <script src="workspace.js?v=29226bb6"></script>
-<script src="talk-data.js?v=ddc8007c"></script>
+<script src="talk-data.js?v=3a1bac13"></script>
 <script>
   const $ = id => document.getElementById(id);
   const VIEW_KEY = 'df-caster-talk-view', EDIT_KEY = 'df-caster-talk-edits', CUT = '[CUT HERE IF SHORT]';
@@ -106,7 +109,7 @@
         <p class="help">Leave an empty line between paragraphs. The short version stops at ${CUT}. Your changes save only on this browser.</p>
         <textarea id="text" aria-label="Script for ${escapeText(page.title)}"></textarea>
         <div class="edit-actions"><button type="button" id="save">Save</button><button type="button" id="cancel">Cancel</button>${text !== page.script ? '<button type="button" id="original">Use the original script</button>' : ''}</div>` : `
-        <div class="columns"><div id="script">${paragraphs(short)}${long.trim() && view.length === 'full' ? `<p class="cut">Short version stops here</p>${paragraphs(long)}` : ''}</div>
+        <div class="columns"><button type="button" id="slide" aria-label="Open the ${escapeText(page.title)} slide full size"><img src="assets/img/slides/${page.id}.webp" width="${page.size[0]}" height="${page.size[1]}" alt=""><span>Tap to enlarge</span></button><div id="script">${paragraphs(short)}${long.trim() && view.length === 'full' ? `<p class="cut">Short version stops here</p>${paragraphs(long)}` : ''}</div>
         <aside><section><h3>One-liner</h3>${page.lines.map(line => `<p>${escapeText(line)}</p>`).join('')}</section><section><h3>Talking points</h3><ul>${page.points.map(point => `<li>${escapeText(point)}</li>`).join('')}</ul></section><section><h3>Rule check</h3><p>${escapeText(page.check)}</p></section></aside></div>`);
       if (editing) { $('text').value = text; $('text').focus(); $('text').setSelectionRange(0, 0); }
     }
@@ -144,14 +147,17 @@
       document.documentElement.style.setProperty('--size', `${view.size}px`);
       if (editing) write(VIEW_KEY, view); else render(false);
     } else if (by) step(Number(by));
+    else if (button.id === 'slide') { const image = $('viewer').querySelector('img'), page = PAGES[current()]; image.src = `assets/img/slides/${page.id}.webp`; image.alt = `${page.title} slide`; $('viewer').showModal(); }
+    else if (button.id === 'close') $('viewer').close();
     else if (button.id === 'edit') { editing = true; render(); }
     else if (button.id === 'cancel') { editing = false; render(); }
     else if (button.id === 'save') saveScript($('text').value);
     else if (button.id === 'original') saveScript(null);
   });
+  $('viewer').addEventListener('click', event => { if (event.target.id !== 'close') $('viewer').close(); });
   // Left and right arrows change slide.
   document.addEventListener('keydown', event => {
-    if (editing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (editing || $('viewer').open || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'ArrowRight') step(1);
     if (event.key === 'ArrowLeft') step(-1);
   });

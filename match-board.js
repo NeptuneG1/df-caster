@@ -56,7 +56,7 @@ function renderMatch() {
     <div class="mb-row${row === current ? ' selected' : ''}" data-row="${row}" style="--team:${squad.color}">
       <input type="color" id="mbColor-${row}" value="${squad.color}" aria-label="${escapeText(squad.name)} colour" title="Change colour">
       <button type="button" class="mb-tag" id="mbTag-${row}" data-squad aria-pressed="${row === current}"><strong>${escapeText(squad.name)}</strong><small>${matchPoints(matchTeam(squad)) || 'No'} point${matchPoints(matchTeam(squad)) === 1 ? '' : 's'}</small></button>
-      ${squad.players.map((player, slot) => { const op = matchOp(player.operator); return `<button type="button" class="mb-op" id="mbOp-${row}-${slot}" data-slot="${slot}" aria-pressed="${row === current && slot === matchSlot}" title="${escapeText(op ? `${op.name} · double-click to change` : 'Choose an operator')}" aria-label="${escapeText(`${squad.name}, ${op ? op.name : `choose operator ${slot + 1}`}`)}" style="--role:${MATCH_ROLES[op?.role] || '#31515b'}">${matchFace(op)}</button>`; }).join('')}
+      ${squad.players.map((player, slot) => { const op = matchOp(player.operator); return `<div class="mb-slot"><button type="button" class="mb-op" id="mbOp-${row}-${slot}" data-slot="${slot}" aria-pressed="${row === current && slot === matchSlot}" title="${escapeText(op ? `${op.name} · double-click to change` : 'Choose an operator')}" aria-label="${escapeText(`${squad.name}, ${op ? op.name : `choose operator ${slot + 1}`}`)}" style="--role:${MATCH_ROLES[op?.role] || '#31515b'}">${matchFace(op)}</button><input class="mb-name" id="mbName-${row}-${slot}" data-name="${slot}" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Player ${slot + 1}" title="${escapeText(player.name || 'Type the player name')}" aria-label="${escapeText(`${squad.name}, player ${slot + 1} name`)}" value="${escapeText(player.name)}"></div>`; }).join('')}
       ${squad.players.some(player => matchOp(player.operator)) ? `<button type="button" class="mb-clear" id="mbClear-${row}" data-clear title="Clear operators" aria-label="Clear ${escapeText(squad.name)} operators">×</button>` : ''}
     </div>`).join('') + others.map(item => `
     <div class="mb-row other${item.id === doc.active ? ' selected' : ''}" style="--team:${item.color}"><button type="button" class="mb-tag" data-other="${escapeText(item.id)}" aria-pressed="${item.id === doc.active}"><strong>${escapeText(item.name)}</strong><small>${matchPoints(item)} points · not on the squad board</small></button></div>`).join('');
@@ -65,6 +65,12 @@ function renderMatch() {
   $('matchCleared').hidden = !matchCleared;
   if (matchCleared) $('matchClearedText').textContent = `${matchCleared.label} cleared.`;
 
+  renderMatchDetail(squads, current);
+  if (focusId?.startsWith('mb')) document.getElementById(focusId)?.focus();
+}
+
+// Comp read and the chosen operator, below the squad list.
+function renderMatchDetail(squads, current) {
   const squad = squads[current];
   const player = squad?.players[matchSlot];
   const op = matchOp(player?.operator);
@@ -76,7 +82,6 @@ function renderMatch() {
     ${job ? `<p class="mb-job">${escapeText(job.charAt(0).toUpperCase() + job.slice(1))}.</p>` : ''}
     ${op.abilities.map((ability, index) => `<div class="mb-skill">${skillIcon(op.key, skillSlot(op.key, op.abilities, index))}<div><strong>${escapeText(ability.title)}</strong><span>${escapeText(ability.type)}</span><p>${escapeText(ability.desc)}</p></div></div>`).join('')}
     ${op.notes ? `<details class="mb-notes"><summary>Latest balance changes</summary><p>${balanceHtml(op.notes)}</p></details>` : ''}`;
-  if (focusId?.startsWith('mb')) document.getElementById(focusId)?.focus();
 }
 
 // Removes operators only. Tags, colours, player names and routes stay, and one Undo brings them back.
@@ -153,6 +158,16 @@ $('matchSquads').addEventListener('click', event => {
   if (selectMatchSquad(squad) && slot && (again || !matchOp(squad.players[matchSlot].operator))) openMatchPicker(row, matchSlot);
 });
 $('matchSquads').addEventListener('input', event => {
+  const name = event.target.dataset.name;
+  if (name !== undefined) {
+    const squads = readMatchSquads();
+    squads[Number(event.target.closest('[data-row]').dataset.row)].players[Number(name)].name = event.target.value;
+    event.target.title = event.target.value || 'Type the player name';
+    saveMatchSquads(squads);
+    // The squad list is left alone so typing is not interrupted.
+    renderMatchDetail(squads, squads.findIndex(squad => sameName(squad.name, team().name)));
+    return;
+  }
   if (event.target.type !== 'color') return;
   const row = event.target.closest('[data-row]');
   const squads = readMatchSquads();
@@ -199,6 +214,13 @@ $('matchPicker').addEventListener('click', event => {
   } else if (tile) setMatchOperator(tile.dataset.key);
   else if (event.target.id === 'matchPickerClear') setMatchOperator('');
   else if (event.target === $('matchPicker') || event.target.id === 'matchPickerClose') $('matchPicker').close();
+});
+// Enter moves to the next player name.
+$('matchSquads').addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.target.dataset.name === undefined) return;
+  const names = [...document.querySelectorAll('.mb-name')];
+  const next = names[names.indexOf(event.target) + 1];
+  next ? next.select() : event.target.blur();
 });
 // Squads edited in another tab show up here straight away.
 window.addEventListener('storage', event => {

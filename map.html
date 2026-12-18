@@ -68,8 +68,8 @@ body.map-view{display:flex;flex-direction:column;gap:8px;height:100dvh;min-heigh
 
 /* Match board: squads and operators beside the plotter. */
 #matchPanel{display:none}.match-view #matchPanel{display:block}.match-view #matchPanel~.side-head,.match-view #teams,.match-view #useSquads{display:none}
-#matchPanel .side-head a{font-size:13px;font-weight:600}#matchClearAll,#matchUndo{min-height:34px;padding:4px 12px;font-size:13px;font-weight:600}#matchClearAll{margin-left:auto}#matchCleared{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;color:#d7e6e2}#matchCleared[hidden]{display:none}.mb-clear{min-height:0;height:46px;width:26px;padding:0;border:0;background:none;color:#a3bdbf;font-size:20px;line-height:1}.mb-clear:hover{color:#ecfff9;background:#133c3d}
-.mb-row{display:grid;grid-template-columns:22px minmax(0,1fr) repeat(3,42px) 26px;gap:5px;align-items:center;margin-bottom:5px;padding:4px 5px 4px 4px;border:1px solid #29454f;border-radius:9px;background:#0a1c23}
+#matchPanel .side-head a{font-size:13px;font-weight:600}#matchClearAll,#matchUndo{min-height:34px;padding:4px 12px;font-size:13px;font-weight:600}#matchClearAll{margin-left:auto}#matchCleared{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;color:#d7e6e2}#matchCleared[hidden]{display:none}.mb-slot{min-width:0;display:grid;justify-items:center;gap:3px}.mb-row .mb-op{width:44px}.mb-row .mb-name{width:100%;min-width:0;min-height:0;height:22px;padding:0 3px;border:1px solid transparent;border-radius:5px;background:#10262e;color:#ecfff9;font-size:12px;font-weight:600;text-align:center;text-overflow:ellipsis}.mb-name::placeholder{color:#86a3a6;font-weight:500}.mb-row .mb-name:hover{border-color:#31515b}.mb-row .mb-name:focus{border-color:#64f4cf;outline:none;text-overflow:clip}@media(max-width:850px){.mb-row .mb-name{height:28px}.mb-row .mb-name:focus{font-size:16px}}.mb-clear{min-height:0;height:46px;width:22px;padding:0;border:0;background:none;color:#a3bdbf;font-size:20px;line-height:1}.mb-clear:hover{color:#ecfff9;background:#133c3d}
+.mb-row{display:grid;grid-template-columns:22px minmax(0,1.1fr) repeat(3,minmax(0,1fr)) 22px;gap:5px;align-items:center;margin-bottom:5px;padding:4px 5px 4px 4px;border:1px solid #29454f;border-radius:9px;background:#0a1c23}
 .mb-row.selected{border-color:var(--team);box-shadow:inset 0 0 0 1px var(--team);background:#10282f}.mb-row.other{grid-template-columns:minmax(0,1fr);border-left:6px solid var(--team)}
 .mb-row input[type=color]{width:22px;height:46px;min-height:0;padding:0;border:0;border-radius:5px;background:var(--team);cursor:pointer;overflow:hidden}.mb-row input[type=color]::-webkit-color-swatch-wrapper{padding:0}.mb-row input[type=color]::-webkit-color-swatch{border:0}
 .mb-tag{min-height:46px;padding:2px 6px;border:0;background:none;text-align:left;min-width:0}.mb-tag:hover{background:#133c3d}.mb-tag strong,.mb-tag small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mb-tag strong{font-size:17px}.mb-tag small{font-size:11.5px;color:#a3bdbf}
@@ -246,5 +246,5 @@ function setMapView(){
 window.addEventListener('hashchange',setMapView);
 </script>
 <script src="comp-read.js?v=db74d0db"></script>
-<script src="match-board.js?v=13e59160"></script>
+<script src="match-board.js?v=b07df54e"></script>
 <script>populateMaps();setMapView();</script></body></html>

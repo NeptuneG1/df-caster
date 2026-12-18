@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delta Force — Rundown</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app/icon-192.png"><meta name="theme-color" content="#040c10"><script defer src="app.js?v=1edfe66a"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="workspace.css?v=685e97bd">
+  <style>
+    *{box-sizing:border-box;margin:0}
+    [hidden]{display:none!important}
+    body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:600px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;font-variant-numeric:tabular-nums}
+    button,.links a{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:600 14px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+    button:hover,.links a:hover{border-color:#64f4cf}button:focus-visible,a:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}
+    button[aria-pressed=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf}
+    .panel{border:1px solid #244047;border-radius:14px;background:#08151b;min-height:0}
+    .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:24px;align-items:center;padding:14px 18px}
+    .top h2{font-size:14px;font-weight:600;color:#a3bdbf}.top strong{display:block;margin:2px 0;font-size:1.5rem;line-height:1.25}.top p{font-size:16px;color:#d7e6e2}
+    .tools{display:grid;gap:8px;justify-items:end}.group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.group span{font-size:14px;color:#a3bdbf}
+    #list{overflow:auto;padding:6px 8px;list-style:none}
+    #list li{display:grid;grid-template-columns:130px minmax(0,1fr) 150px 340px;gap:4px 18px;align-items:center;padding:10px;border-bottom:1px solid #1d3a43;border-left:4px solid transparent}
+    #list time{font-size:17px;font-weight:600}#list small{display:block;font-size:13px;font-weight:500;color:#a3bdbf}
+    #list h3{font-size:17px}#list p{margin-top:2px;font-size:15px;line-height:1.4;color:#d7e6e2}
+    .scene{font-size:14px;color:#a3bdbf}.you .scene b{display:block;color:#64f4cf;font-size:14px}
+    .links{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+    #list li.now{border-left-color:#64f4cf;background:#133c3d;border-radius:0 10px 10px 0}#list li.done{opacity:.5}
+    .help{padding:10px;color:#a3bdbf;font-size:14px;line-height:1.5}
+    @media(max-width:1000px){body{display:block;height:auto;padding:10px 8px}body>*+*{margin-top:8px}.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.tools{grid-column:1/-1;justify-items:start}#list{overflow:visible}#list li{grid-template-columns:96px minmax(0,1fr)}.scene,.links{grid-column:2;justify-content:flex-start}}
+    @media(max-width:600px){.top strong{font-size:1.15rem}}
+  </style>
+</head>
+<body>
+<header class="workspace-header">
+      <div class="brand"><img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo"><div class="brand-copy"><div class="eyebrow">Rundown</div><h1>DELTA FORCE</h1></div></div>
+      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html">Home</a><a data-page="match" href="map.html#match">Match board</a><a data-page="rundown" aria-current="page" href="rundown.html">Rundown</a><a data-page="talk" href="talk.html">Talking points</a><a data-page="history" href="history.html">History</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="mechanics" href="mechanics.html">Mechanics</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
+    </header>
+<section class="panel top" aria-label="Show status">
+  <div id="now"></div>
+  <div id="next"></div>
+  <div class="tools">
+    <div class="group" role="group" aria-label="Time zone"><button type="button" data-zone="8">Philippines</button><button type="button" data-zone="7">Thailand</button></div>
+    <div class="group" role="group" aria-label="Running early or late"><button type="button" data-shift="-5">5 min earlier</button><button type="button" data-shift="5">5 min later</button><button type="button" id="reset">Original times</button></div>
+    <div class="group"><span id="shift" role="status"></span></div>
+  </div>
+</section>
+<ol class="panel" id="list"></ol>
+<script src="workspace.js?v=437cf2eb"></script>
+<script src="rundown-data.js?v=7c7803f2"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const KEY = 'df-caster-rundown', MIN = 60000;
+  // shift: minutes early or late, for every segment from number `from` on.
+  let state = {zone: 8, shift: 0, from: 0};
+  try { state = {...state, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch {}
+  let shown = '', lastNow = null;
+
+  const planned = RUNDOWN.map(item => Date.parse(`${RUNDOWN_DATE}T${item.start}:00+07:00`));
+  const startOf = index => planned[index] + (index >= state.from ? state.shift * MIN : 0);
+  const endOf = index => startOf(index) + RUNDOWN[index].mins * MIN;
+  const clock = ms => new Date(ms + state.zone * 60 * MIN).toISOString().slice(11, 16);
+  function wait(ms) {
+    const total = Math.max(0, Math.ceil(ms / MIN)), days = Math.floor(total / 1440), hours = Math.floor(total % 1440 / 60), mins = total % 60;
+    if (days) return `${days} d ${hours} h`;
+    return hours ? `${hours} h ${mins} min` : `${mins} min`;
+  }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+  function render() {
+    const time = Date.now();
+    let now = -1;
+    RUNDOWN.forEach((item, index) => { if (index >= state.from && startOf(index) <= time) now = index; });
+    const over = now === RUNDOWN.length - 1 && time >= endOf(now);
+    const next = over ? -1 : now < 0 ? state.from : now + 1;
+    const mine = over ? -1 : RUNDOWN.findIndex((item, index) => index > now && index >= state.from && item.you);
+    $('now').innerHTML = `<h2>On now · ${clock(time)}</h2>` + (over ? '<strong>The show has ended</strong>' : now < 0 ? `<strong>Not started yet</strong><p>${escapeText(RUNDOWN[state.from].title)} starts in ${wait(startOf(state.from) - time)}</p>` : `<strong>${escapeText(RUNDOWN[now].title)}</strong><p>${endOf(now) > time ? `${wait(endOf(now) - time)} left` : 'Over time'}${RUNDOWN[now].you ? ' · You are on' : mine >= 0 ? ` · You are on in ${wait(startOf(mine) - time)}` : ''}</p>`);
+    $('next').innerHTML = next >= 0 && next < RUNDOWN.length ? `<h2>Next · ${clock(startOf(next))}</h2><strong>${escapeText(RUNDOWN[next].title)}</strong><p>${escapeText(RUNDOWN[next].scene)}${RUNDOWN[next].you ? ' · You are on' : ''}</p>` : '';
+    const key = JSON.stringify([state, now, over]);
+    if (key === shown) return;
+    shown = key;
+    document.querySelectorAll('[data-zone]').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.zone) === state.zone));
+    $('shift').textContent = state.shift ? `Running ${Math.abs(state.shift)} min ${state.shift > 0 ? 'late' : 'early'}` : 'On the original times';
+    $('reset').hidden = !state.shift && !state.from;
+    $('list').innerHTML = RUNDOWN.map((item, index) => `<li class="${[item.you ? 'you' : '', index === now && !over ? 'now' : '', over || index < Math.max(now, state.from) ? 'done' : ''].join(' ')}"${index === now && !over ? ' aria-current="step"' : ''}>
+      <time>${clock(startOf(index))}<small>${item.mins} min</small></time>
+      <div><h3>${escapeText(item.title)}</h3>${item.note ? `<p>${escapeText(item.note)}</p>` : ''}</div>
+      <div class="scene">${item.you ? '<b>You are on</b>' : ''}${escapeText(item.scene)}</div>
+      <div class="links">${(item.links || []).map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}<button type="button" data-start="${index}" aria-label="Start ${escapeText(item.title)} now">Start now</button></div></li>`).join('') +
+      '<li class="help" style="display:block;border:0">Times assume the rundown is in Thailand time (GMT+7). Start now moves that segment and everything after it to the current time, so you can skip ahead if the match ends early. Changes save only on this browser.</li>';
+    if (now !== lastNow && now >= 0 && !matchMedia('(max-width:1000px)').matches) $('list').querySelector('.now')?.scrollIntoView({block: 'center'});
+    lastNow = now;
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const {zone, shift, start} = button.dataset;
+    if (zone) state.zone = Number(zone);
+    else if (shift) state.shift += Number(shift);
+    else if (start) { state.from = Number(start); state.shift = Math.floor((Date.now() - planned[state.from]) / MIN); }
+    else if (button.id === 'reset') { state.shift = 0; state.from = 0; }
+    save();
+    render();
+  });
+  render();
+  setInterval(render, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+</script>
+</body>
+</html>

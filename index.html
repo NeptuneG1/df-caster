@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Delta Force — Caster tools</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app/icon-192.png"><meta name="theme-color" content="#040c10"><script defer src="app.js?v=d86eef18"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="workspace.css?v=685e97bd">
   <script>
@@ -121,7 +122,7 @@
   function showOperator(op) {
     const item = (slot, kind, title, text) => title ? `<div class="skill-row">${skillIcon(op.key, slot)}<div><dt><span>${kind}</span>${escapeText(title)}</dt><dd>${escapeText(text)}</dd></div></div>` : '';
     show(`<div style="--role:${ROLE_COLORS[op.role]}"><div class="op-head">${operatorImage(op)}<div><h2>${escapeText(op.operator)}</h2><p><strong>${escapeText(op.role)}</strong> · ${escapeText(op.name)}</p></div></div>
-      <dl>${item(0, 'Tactical gear', op.tactical_gear, op.tactical_gear_desc)}${item(1, 'Gadget', op.gadget_1, op.gadget_1_desc)}${item(2, 'Gadget', op.gadget_2, op.gadget_2_desc)}${item(3, 'Trait', op.trait, op.trait_desc)}${op.balance_notes ? `<dt><span>Latest balance changes</span></dt><dd>${escapeText(op.balance_notes)}</dd>` : ''}</dl></div>`,
+      <dl>${item(0, 'Tactical gear', op.tactical_gear, op.tactical_gear_desc)}${item(1, 'Gadget', op.gadget_1, op.gadget_1_desc)}${item(2, 'Gadget', op.gadget_2, op.gadget_2_desc)}${item(3, 'Trait', op.trait, op.trait_desc)}${op.balance_notes ? `<dt><span>Latest balance changes</span></dt><dd>${balanceHtml(op.balance_notes)}</dd>` : ''}</dl></div>`,
       `operator.html?op=${op.key}#operators`, 'Open operator page');
   }
 

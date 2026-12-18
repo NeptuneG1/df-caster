@@ -141,7 +141,7 @@
     }
   });
   document.addEventListener('mouseover', event => {
-    const tile = event.target.closest('.op-tile,.weapon-tile');
+    const tile = event.target.closest('.op-tile');
     if (!tile || tile.contains(event.relatedTarget)) return;
     const sound = $('hoverSound');
     sound.volume = 0.2;

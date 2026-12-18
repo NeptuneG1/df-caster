@@ -86,9 +86,13 @@ function weaponPicture(weapon, large = false) {
 }
 
 function weaponTile(weapon, active = false, note = '') {
-  return `<button type="button" class="weapon-tile${active ? ' active' : ''}" data-weapon="${weapon.id}" aria-pressed="${active}"><span class="weapon-img">${weaponPicture(weapon)}</span><span class="weapon-tile-name">${escapeText(weapon.name)}</span>${note ? `<small>${escapeText(note)}</small>` : ''}</button>`;
+  return `<button type="button" class="weapon-tile${active ? ' active' : ''}" data-weapon="${weapon.id}" aria-pressed="${active}" style="--type:${WEAPON_COLORS[weapon.type]}" title="${escapeText(weapon.name)} · ${WEAPON_TYPES[weapon.type]}"><span class="weapon-img">${weaponPicture(weapon)}</span><span class="weapon-tile-name">${escapeText(weapon.name)}</span>${note ? `<small>${escapeText(note)}</small>` : ''}</button>`;
 }
 
+// Type buttons with their colours, which also work as the colour legend.
+const weaponTypeChips = current => ['All', ...Object.keys(WEAPON_TYPES)].map(type => `<button type="button" data-type="${type}" aria-pressed="${type === current}"${WEAPON_TYPES[type] ? ` title="${WEAPON_TYPES[type]}"` : ''}>${WEAPON_COLORS[type] ? `<i style="background:${WEAPON_COLORS[type]}"></i>` : ''}${type}</button>`).join('');
+// Tiles under a heading for each type. The list must already be in type order.
+const weaponGroups = (list, tile) => list.map((weapon, index) => `${weapon.type === list[index - 1]?.type ? '' : `<h3 class="weapon-group" style="--type:${WEAPON_COLORS[weapon.type]}">${WEAPON_TYPES[weapon.type]} <span>${list.filter(item => item.type === weapon.type).length}</span></h3>`}${tile(weapon)}`).join('');
 function weaponSheet(weapon) {
   const pellet = weapon.type === 'Shotgun' ? ' per pellet' : '';
   const war = weapon.war || [];
@@ -96,7 +100,7 @@ function weaponSheet(weapon) {
   const row = (label, ops, warfare) => `<tr><th scope="row">${label}</th>${ops}${warfare}</tr>`;
   return `<div class="weapon-sheet">
     <div class="weapon-img">${weaponPicture(weapon, true)}</div>
-    <div><h2>${escapeText(weapon.name)}</h2><p>${WEAPON_TYPES[weapon.type]}${weapon.ammo ? ` · ${escapeText(weapon.ammo)}` : ''} · ${escapeText(weapon.modes)}</p></div>
+    <div><h2>${escapeText(weapon.name)}</h2><p><b style="color:${WEAPON_COLORS[weapon.type]}">${WEAPON_TYPES[weapon.type]}</b>${weapon.ammo ? ` · ${escapeText(weapon.ammo)}` : ''} · ${escapeText(weapon.modes)}</p></div>
     <table><thead><tr><td></td><th scope="col">Operations</th><th scope="col">Warfare</th></tr></thead><tbody>
       ${row('Damage' + pellet, cell(weapon.ops[0]), cell(war[0]))}
       ${row('Armor damage' + pellet, cell(weapon.ops[1]), '<td class="none">–</td>')}

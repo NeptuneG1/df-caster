@@ -21,8 +21,10 @@ body::before{background:none}
 
 /* Weapon tiles and stat sheet: Home and Weapons pages. */
 .weapon-tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:0 0 8px;overflow:hidden;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}
-.weapon-tile:hover{border-color:#64f4cf;background:#10252b}
-.weapon-tile.active{background:#133c3d;border-color:#64f4cf}
+.weapon-tile{border-bottom:3px solid var(--type,#31515b)}.weapon-group{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:8px 0 0;font:600 14px Inter,system-ui,sans-serif;color:#ecfff9}.weapon-group:first-child{margin-top:0}.weapon-group::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--type)}.weapon-group span{font-weight:500;color:#a3bdbf}
+.chip-row button>i{display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:3px;vertical-align:-1px}
+.weapon-tile:hover{border-color:#64f4cf;border-bottom-color:var(--type,#64f4cf);background:#10252b}
+.weapon-tile.active{background:#133c3d;border-color:#64f4cf;border-bottom-color:var(--type,#64f4cf)}
 .weapon-tile:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}
 .weapon-tile-name{margin-top:6px;padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .weapon-tile small{font-weight:500;font-size:11.5px;color:#a3bdbf}

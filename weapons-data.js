@@ -4,6 +4,7 @@
 // feel = [control, handling, stability, accuracy] out of 100, from the same wiki
 // Shotgun damage is per pellet.
 const WEAPON_TYPES = {AR:'Assault rifles', SMG:'SMGs', Shotgun:'Shotguns', MG:'Machine guns', MR:'Marksman rifles', SR:'Sniper rifles', Pistol:'Pistols', Special:'Special'};
+const WEAPON_COLORS = {AR:'#ff8a5c', SMG:'#ffd166', Shotgun:'#b9e769', MG:'#3fd0b6', MR:'#5aa9ff', SR:'#a78bfa', Pistol:'#f28ac5', Special:'#b8c4c8'};
 const WEAPONS = [
   {"id": "18010000001", "name": "M4A1", "full": "M4A1 Assault Rifle", "type": "AR", "ammo": "5.56x45mm", "modes": "Auto, Single", "ops": [31, 33, 800, 30], "war": [20, 30, 800, 30], "feel": [41, 58, 55, 55]},
   {"id": "18010000006", "name": "AKM", "full": "AKM Assault Rifle", "type": "AR", "ammo": "7.62x39mm", "modes": "Single, Auto", "ops": [40, 42, 600, 30], "war": [26, 30, 600, 30], "feel": [39, 54, 55, 53]},
@@ -81,3 +82,5 @@ const WEAPONS = [
 // Pictures come from Tencent's official Delta Force image server. The M3 has no picture there yet.
 const NO_PICTURE = ['18040000020'];
 const weaponImage = (weapon, large = false) => NO_PICTURE.includes(weapon.id) ? '' : `https://playerhub.df.qq.com/playerhub/60004/object/${large ? '' : 'p_'}${weapon.id}.png`;
+// By type in the order above, then by name.
+WEAPONS.sort((a, b) => Object.keys(WEAPON_TYPES).indexOf(a.type) - Object.keys(WEAPON_TYPES).indexOf(b.type) || a.name.localeCompare(b.name, 'en', {numeric: true}));

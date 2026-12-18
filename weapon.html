@@ -6,7 +6,7 @@
   <title>Delta Force — Weapons</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app/icon-192.png"><meta name="theme-color" content="#040c10"><script defer src="app.js?v=1edfe66a"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="workspace.css?v=685e97bd">
+  <link rel="stylesheet" href="workspace.css?v=23c91d0f">
   <style>
     *{box-sizing:border-box;margin:0}
     body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:560px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}
@@ -37,15 +37,15 @@
 <div class="controls">
   <div class="chip-row" id="types" role="group" aria-label="Weapon type"></div>
   <input class="field" id="search" type="search" placeholder="Search name or ammo" aria-label="Search weapons">
-  <select class="select" id="sort" aria-label="Sort weapons"><option value="default">Sort: by type</option><option value="name">Name</option><option value="0">Operations damage</option><option value="2">Fire rate</option><option value="3">Magazine size</option></select>
+  <select class="select" id="sort" aria-label="Sort weapons"><option value="default">Sort: type, then name</option><option value="name">Name</option><option value="0">Operations damage</option><option value="2">Fire rate</option><option value="3">Magazine size</option></select>
 </div>
 <main class="wrapper">
   <section class="panel" aria-label="Weapons"><div class="weapon-list" id="weaponList"></div></section>
   <section class="panel" id="weaponDetail" aria-live="polite"></section>
 </main>
 <p class="data-note" id="source"></p>
-<script src="workspace.js?v=437cf2eb"></script>
-<script src="weapons-data.js?v=e4feab5c"></script>
+<script src="workspace.js?v=ce1b6b6e"></script>
+<script src="weapons-data.js?v=20ef8acb"></script>
 <script>
   const $ = id => document.getElementById(id);
   let type = 'All';
@@ -55,11 +55,12 @@
     const query = $('search').value.trim().toLowerCase();
     const sort = $('sort').value;
     const list = WEAPONS.filter(w => (type === 'All' || w.type === type) && `${w.full} ${w.ammo}`.toLowerCase().includes(query));
-    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'en', {numeric: true}));
     else if (sort !== 'default') list.sort((a, b) => b.ops[sort] - a.ops[sort]);
     const note = w => sort === '2' ? `${w.ops[2]} rpm` : sort === '3' ? `${w.ops[3]} rounds` : `${w.ops[0]} dmg`;
-    $('types').innerHTML = ['All', ...Object.keys(WEAPON_TYPES)].map(t => `<button type="button" data-type="${t}" aria-pressed="${t === type}">${t}</button>`).join('');
-    $('weaponList').innerHTML = list.map(w => weaponTile(w, w === selected, note(w))).join('') || '<p>No weapons match. Try another type or clear the search.</p>';
+    $('types').innerHTML = weaponTypeChips(type);
+    const tile = w => weaponTile(w, w === selected, note(w));
+    $('weaponList').innerHTML = (sort === 'default' ? weaponGroups(list, tile) : list.map(tile).join('')) || '<p>No weapons match. Try another type or clear the search.</p>';
   }
 
   document.addEventListener('click', event => {

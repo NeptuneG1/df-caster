@@ -6,7 +6,7 @@
   <title>Delta Force — Caster tools</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app/icon-192.png"><meta name="theme-color" content="#040c10"><script defer src="app.js?v=1edfe66a"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="workspace.css?v=685e97bd">
+  <link rel="stylesheet" href="workspace.css?v=23c91d0f">
   <script>
     // Skip the welcome screen when this browser has already been through it.
     try { if (localStorage.getItem('df-caster-signed-in')) document.documentElement.classList.add('signed-in'); } catch {}
@@ -68,6 +68,7 @@
 <main class="summary">
   <section class="panel" aria-labelledby="opTitle">
     <div class="panel-head"><h2 id="opTitle">Operators</h2><span id="opCount"></span><a href="operator.html#operators">Full details</a></div>
+    <div class="chip-row" id="roles" role="group" aria-label="Operator class"></div>
     <div class="grid" id="operators"></div>
   </section>
   <section class="panel" aria-labelledby="wpTitle">
@@ -86,14 +87,14 @@
     <button type="submit">Enter</button>
   </form>
 </div>
-<script src="workspace.js?v=437cf2eb"></script>
+<script src="workspace.js?v=ce1b6b6e"></script>
 <script src="operators-data.js?v=4df1a7e0"></script>
-<script src="weapons-data.js?v=e4feab5c"></script>
+<script src="weapons-data.js?v=20ef8acb"></script>
 <script>
   const $ = id => document.getElementById(id);
   const ROLE_COLORS = {Assault:'#ff3b63', Engineer:'#efcc61', Recon:'#21e6f5', Support:'#23e28f'};
-  const operators = OPERATOR_REFERENCE.map(op => ({...op, key:op.operator.toLowerCase().replace(/[^a-z0-9]+/g, '-')})).sort((a, b) => a.operator.localeCompare(b.operator));
-  let type = 'All';
+  const operators = OPERATOR_REFERENCE.map(op => ({...op, key:op.operator.toLowerCase().replace(/[^a-z0-9]+/g, '-')})).sort((a, b) => a.role.localeCompare(b.role) || a.operator.localeCompare(b.operator));
+  let type = 'All', role = 'All';
 
   function operatorImage(op) {
     const focus = op.image_url && PORTRAIT_FOCUS[op.key];
@@ -103,13 +104,14 @@
 
   function render() {
     const query = $('search').value.trim().toLowerCase();
-    const ops = operators.filter(op => `${op.operator} ${op.name} ${op.role}`.toLowerCase().includes(query));
+    const ops = operators.filter(op => (role === 'All' || op.role === role) && `${op.operator} ${op.name} ${op.role}`.toLowerCase().includes(query));
     const guns = WEAPONS.filter(w => (type === 'All' || w.type === type) && `${w.full} ${w.ammo}`.toLowerCase().includes(query));
     $('opCount').textContent = `${ops.length} of ${operators.length}`;
     $('wpCount').textContent = `${guns.length} of ${WEAPONS.length}`;
-    $('types').innerHTML = ['All', ...Object.keys(WEAPON_TYPES)].map(t => `<button type="button" data-type="${t}" aria-pressed="${t === type}">${t}</button>`).join('');
+    $('types').innerHTML = weaponTypeChips(type);
+    $('roles').innerHTML = ['All', ...Object.keys(ROLE_COLORS)].map(name => `<button type="button" data-role="${name}" aria-pressed="${name === role}">${ROLE_COLORS[name] ? `<i style="background:${ROLE_COLORS[name]}"></i>` : ''}${name}</button>`).join('');
     $('operators').innerHTML = ops.map(op => `<button type="button" class="op-tile" data-op="${op.key}" title="${escapeText(op.operator)} · ${escapeText(op.role)}" style="--role:${ROLE_COLORS[op.role]}">${operatorImage(op)}<span class="op-name">${escapeText(op.operator)}</span></button>`).join('') || '<p>No operators match.</p>';
-    $('weapons').innerHTML = guns.map(w => weaponTile(w, false, `${w.ops[0]} dmg`)).join('') || '<p>No weapons match.</p>';
+    $('weapons').innerHTML = weaponGroups(guns, w => weaponTile(w, false, `${w.ops[0]} dmg`)) || '<p>No weapons match.</p>';
   }
 
   function show(html, link, label) {
@@ -126,13 +128,17 @@
   }
 
   document.addEventListener('click', event => {
-    const target = event.target.closest('[data-type],[data-op],[data-weapon]');
+    const target = event.target.closest('[data-type],[data-role],[data-op],[data-weapon]');
     if (event.target === $('quick') || event.target.id === 'quickClose') return $('quick').close();
     if (!target) return;
     if (target.dataset.type) {
       type = target.dataset.type;
       render();
       document.querySelector(`[data-type="${type}"]`).focus();
+    } else if (target.dataset.role) {
+      role = target.dataset.role;
+      render();
+      document.querySelector(`[data-role="${role}"]`).focus();
     } else if (target.dataset.op) showOperator(operators.find(op => op.key === target.dataset.op));
     else {
       const weapon = WEAPONS.find(w => w.id === target.dataset.weapon);

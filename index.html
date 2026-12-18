@@ -86,7 +86,6 @@
     <button type="submit">Enter</button>
   </form>
 </div>
-<audio id="hoverSound" src="menu-option-hover.wav" preload="auto"></audio>
 <script src="workspace.js?v=d15e9437"></script>
 <script src="operators-data.js?v=e46601c4"></script>
 <script src="weapons-data.js?v=e4feab5c"></script>
@@ -139,14 +138,6 @@
       const weapon = WEAPONS.find(w => w.id === target.dataset.weapon);
       show(weaponSheet(weapon), `weapon.html?id=${weapon.id}`, 'Open weapons page');
     }
-  });
-  document.addEventListener('mouseover', event => {
-    const tile = event.target.closest('.op-tile');
-    if (!tile || tile.contains(event.relatedTarget)) return;
-    const sound = $('hoverSound');
-    sound.volume = 0.2;
-    sound.currentTime = 0;
-    sound.play().catch(() => {});
   });
   $('login').addEventListener('submit', event => {
     event.preventDefault();

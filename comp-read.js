@@ -54,7 +54,7 @@ function buildCompRead(squad, squads) {
   const brick = hold.length && recovery.length ? `Suited to holding a station. ${hold[0].name} guards it${helper ? ` and ${helper.name} handles recovery` : ' and can also help with recovery'}.` :
     hold.length ? `${names(hold)[0]} can guard a station, but they need to win the first trade.` :
     entry.length ? `Better at taking over a station than holding one. ${joinNames(names(entry))} can break in.` :
-    'No natural station holder. Watch whether they go for the brick or play for kills.';
+    'No natural station holder. Watch whether they go for the brick or play for eliminations.';
 
   const label = (item, index) => String(item.tag || '').trim() || `Squad ${index + 1}`;
   const shared = [], only = [];

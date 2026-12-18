@@ -144,7 +144,7 @@ const OPERATOR_REFERENCE = [
   "tactical_gear": "\"Dragonfly\" Swarm System",
   "tactical_gear_desc": "Drone swarm that boosts allies. Enemies lose hearing, vision and maximum HP.",
   "gadget_1": "Adreno-Boost",
-  "gadget_1_desc": "Drone that improves nearby allies' weapon handling and reduces flinch. Kills and assists make the next boost stronger.",
+  "gadget_1_desc": "Drone that improves nearby allies' weapon handling and reduces flinch. Eliminations and assists make the next boost stronger.",
   "gadget_2": "Blinding Gas",
   "gadget_2_desc": "Gas that blinds enemies inside it.",
   "trait": "Swift Healing",

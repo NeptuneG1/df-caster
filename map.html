@@ -100,7 +100,7 @@ body.map-view{display:flex;flex-direction:column;gap:8px;height:100dvh;min-heigh
 <div id="board" class="board" aria-label="Map rotation drawing area"><div id="stage" class="stage"><img id="image" alt="Selected tactical map" draggable="false"><div id="blank" class="blank">Upload an overhead map screenshot to begin.</div><svg id="locationLabels" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"></svg><svg id="routes" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"></svg></div></div></div><p id="mapCaption" class="help"></p><p class="view-hint">Drag to move the map. Scroll or pinch to zoom. Fill view removes the side gaps; Whole map shows every edge.</p>
 <div class="plot-foot"><p class="help plotter-only" id="instructions">Click to add numbered waypoints. Right-click and drag to move the map. On touch, use two fingers.</p><div id="status" class="status" role="status"></div><div class="tools plotter-only"><button id="exportPng">Save image</button><button id="exportJson">Export routes</button><button id="importBtn">Import routes</button><input id="importJson" type="file" accept="application/json,.json" hidden></div></div></section></main>
 <dialog id="matchPicker" aria-labelledby="matchPickerTitle"><div class="mb-picker-head"><h2 id="matchPickerTitle">Choose an operator</h2><button type="button" id="matchPickerClear">Clear slot</button><button type="button" id="matchPickerClose">Close</button><div id="matchPickerRoles"></div></div><div id="matchPickerGrid"></div></dialog>
-<script src="operators-data.js?v=e46601c4"></script>
+<script src="operators-data.js?v=4df1a7e0"></script>
 <script src="workspace.js?v=d15e9437"></script>
 <script>
 'use strict';
@@ -245,6 +245,6 @@ function setMapView(){
 }
 window.addEventListener('hashchange',setMapView);
 </script>
-<script src="comp-read.js?v=c6971ced"></script>
+<script src="comp-read.js?v=db74d0db"></script>
 <script src="match-board.js?v=3b6491d2"></script>
 <script>populateMaps();setMapView();</script></body></html>

@@ -111,6 +111,7 @@ function selectMatchSquad(squad) {
 
 // Called whenever the page opens or the map changes: every squad is ready to plot.
 function startMatch() {
+  alignRoutes();
   matchSquads(true);
   const squads = readMatchSquads();
   if (squads.length && !squads.some(squad => sameSquad(squad, team()))) doc.active = (matchTeam(squads[0]) || team()).id;
@@ -247,6 +248,6 @@ $('matchSquads').addEventListener('keydown', event => {
 window.addEventListener('storage', event => {
   if (event.key !== SQUAD_KEY || !doc || gesture) return;
   matchCleared = null;
-  if (document.body.classList.contains('match-view')) startMatch();
+  if (document.body.classList.contains('match-view')) { if (readRounds().round === doc.routeRound) startMatch(); }
   else { matchSquads(false); renderTeams(); renderRoutes(); }
 });

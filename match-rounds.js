@@ -11,6 +11,8 @@ const ROUND_TIERS = ['T1', 'T2', 'T3'];
 const BLOCKED_OPS = {'n-two': 'Banned'};
 const WARNED_OPS = {martelo: 'Newer than server'};
 let resetArmed = 0;
+let routesArmed = 0;
+let roundShown = 0;
 
 function readRounds() {
   let saved = null;
@@ -64,6 +66,57 @@ function showRoundMap() {
   const item = squadId && doc.teams.find(entry => entry.squadId === squadId);
   if (item) { doc.active = item.id; renderTeams(); renderRoutes(); }
 }
+// Each round keeps its own routes. The teams on a map always hold the routes of doc.routeRound;
+// the other rounds wait in doc.routes. Returns true when the routes on screen changed.
+function alignRoutes() {
+  const data = readRounds();
+  const round = data.round;
+  if (!doc || doc.routeRound === round) return false;
+  const drawn = doc.teams.filter(item => matchPoints(item));
+  let from = doc.routeRound;
+  if (!from) {
+    // Routes drawn before rounds existed go to the open round if it uses this map, else to the first round that does.
+    const settings = readRoundMaps();
+    const uses = number => mode === 'operations' && roundMap(data, settings, number) === map;
+    from = !drawn.length || uses(round) ? round : Array.from({length: ROUND_COUNT}, (_, index) => index + 1).find(uses) || round;
+  }
+  if (from !== round) {
+    doc.routes ||= {};
+    if (drawn.length) doc.routes[from] = drawn.map(({id, squadId, name, color, segments}) => ({id, squadId, name, color, segments}));
+    else delete doc.routes[from];
+    doc.teams.forEach(item => { item.segments = []; });
+    const waiting = (doc.routes[round] || []).filter(entry => {
+      const item = doc.teams.find(other => other.id === entry.id) || doc.teams.find(other => entry.squadId ? other.squadId === entry.squadId : sameName(other.name, entry.name));
+      if (item) item.segments = entry.segments;
+      else if (doc.teams.length < 24) doc.teams.push({...entry});
+      else return true;
+      return false;
+    });
+    if (waiting.length) doc.routes[round] = waiting; else delete doc.routes[round];
+    history = [];
+    future = [];
+  }
+  doc.routeRound = round;
+  persist();
+  return from !== round;
+}
+function showRoundRoutes() {
+  if (!alignRoutes()) return;
+  matchSquads(true);
+  showMapTitle();
+  renderTeams(); renderRoutes();
+}
+// An imported file replaces the routes of one round and leaves the other rounds alone.
+function keepRoundRoutes(old, next) {
+  if (!old?.routeRound) return;
+  next.routes = {...old.routes};
+  next.routeRound = document.body.classList.contains('match-view') ? readRounds().round : old.routeRound;
+  if (next.routeRound !== old.routeRound) {
+    const drawn = old.teams.filter(item => matchPoints(item));
+    if (drawn.length) next.routes[old.routeRound] = drawn;
+    delete next.routes[next.routeRound];
+  }
+}
 // Copies the lineup on screen into the open round.
 function syncRound(squads = readMatchSquads()) {
   const data = readRounds();
@@ -93,13 +146,14 @@ function renderRounds(squads, current) {
   $('matchRounds').innerHTML = `<div class="mr-tabs" role="group" aria-label="Round">${Array.from({length: ROUND_COUNT}, (_, index) => index + 1).map(number => `<button type="button" id="mbRound-${number}" data-round="${number}" aria-pressed="${number === data.round}" aria-label="Round ${number}${filled(number) ? ', has entries' : ''}"${filled(number) ? ' class="filled"' : ''}>R${number}</button>`).join('')}</div>
     <div class="mr-line"><p><b>Round ${data.round}</b> · ${mapId ? escapeText(roundMapName(mapId)) : 'choose the map'}</p><button type="button" id="mbRoundMaps">Round maps</button></div>${choose ? `<div class="mr-line mr-draw" role="group" aria-label="Map for round ${data.round}"><p>Map drawn</p>${settings.pool.map(id => `<button type="button" id="mbDraw-${escapeText(id)}" data-draw="${escapeText(id)}" aria-pressed="${id === mapId}">${escapeText(roundMapName(id))}</button>`).join('')}</div>` : ''}${canCopy ? `<button type="button" id="mbCopyRound">Copy R${data.round - 1} lineups</button>` : ''}`;
   const squad = squads[current];
+  roundShown = data.round;
   if (!squad) { $('matchUses').innerHTML = ''; return; }
   const used = MATCH_OPS.map(op => ({op, uses: operatorUses(data, squad.squadId, op.key)})).filter(item => item.uses.length).sort((a, b) => b.uses.length - a.uses.length || a.op.name.localeCompare(b.op.name));
   const scope = data.round < 7 ? 'rounds 1 to 6' : `round ${data.round}`;
   $('matchUses').innerHTML = `<h3>${escapeText(squad.name)} operator uses <span>${scope}</span></h3>${used.length ? `<ul>${used.map(({op, uses}) => {
     const left = MAX_USES - uses.length;
     return `<li class="${left < 0 ? 'over' : left ? '' : 'out'}">${matchFace(op)}<div><strong>${escapeText(op.name)}</strong><span>${left < 0 ? 'Over the limit' : left ? `${left} left` : 'Used up'} · ${roundList(uses)}</span></div></li>`;
-  }).join('')}</ul>` : '<p>No operators entered yet.</p>'}<button type="button" id="mbNewMatch">${resetArmed ? 'Press again to clear every round' : 'Start a new match'}</button>`;
+  }).join('')}</ul>` : '<p>No operators entered yet.</p>'}<button type="button" id="mbNewMatch">${resetArmed ? 'Press again to clear every round' : 'Start a new match'}</button><button type="button" id="mbClearRoutes">${routesArmed ? 'Press again to clear routes' : 'Clear routes in all rounds'}</button>`;
 }
 
 // Use count on a picked operator, such as 2/2.
@@ -145,6 +199,7 @@ function openRound(round) {
   if (!saveRounds(data)) return;
   setRoundLineups(squads, data);
   showRoundMap();
+  showRoundRoutes();
   renderMatch();
   tell(`Round ${round} open`);
 }
@@ -196,8 +251,29 @@ $('matchSquads').addEventListener('click', event => {
   renderMatch();
   tell(tier && button.classList.contains('repeat') ? `Check this: ${squad.name} had ${tier} last round too` : 'Spawn tier saved on this browser');
 });
-// Clearing every round takes two presses within five seconds.
+// Clearing takes two presses within five seconds.
 $('matchUses').addEventListener('click', event => {
+  if (event.target.id === 'mbClearRoutes') {
+    clearTimeout(routesArmed);
+    if (!routesArmed) {
+      routesArmed = setTimeout(() => { routesArmed = 0; renderMatch(); }, 5000);
+      renderMatch();
+      return;
+    }
+    routesArmed = 0;
+    persist();
+    Object.keys(saved).filter(id => id.startsWith('operations/')).forEach(id => {
+      saved[id].teams.forEach(item => { item.segments = []; });
+      delete saved[id].routes;
+    });
+    history = [];
+    future = [];
+    persist();
+    renderTeams(); renderRoutes();
+    renderMatch();
+    tell('Routes cleared in every round');
+    return;
+  }
   if (event.target.id !== 'mbNewMatch') return;
   if (!resetArmed) {
     resetArmed = setTimeout(() => { resetArmed = 0; renderMatch(); }, 5000);
@@ -210,6 +286,7 @@ $('matchUses').addEventListener('click', event => {
   if (!saveRounds(data)) return;
   setRoundLineups(readMatchSquads(), data);
   showRoundMap();
+  showRoundRoutes();
   renderMatch();
   tell('New match started. Squads, player names and routes were kept.');
 });
@@ -255,5 +332,9 @@ $('roundMaps').addEventListener('click', event => {
 });
 // Rounds changed in another tab show up here straight away.
 window.addEventListener('storage', event => {
-  if ([ROUND_KEY, ROUND_MAP_KEY].includes(event.key) && document.body.classList.contains('match-view')) renderMatch();
+  if ([ROUND_KEY, ROUND_MAP_KEY].includes(event.key) && document.body.classList.contains('match-view')) {
+    // Another round means other routes, so this tab starts again from what was saved.
+    if (event.key === ROUND_KEY && roundShown && readRounds().round !== roundShown) setTimeout(() => location.reload(), 300);
+    else renderMatch();
+  }
 });

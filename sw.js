@@ -1,7 +1,7 @@
 // Always uses the newest files when online, and keeps a copy so the app still opens without internet.
-const CACHE = 'df-caster-v3';
+const CACHE = 'df-caster-v4';
 const OPERATORS = ['d-wolf','gizmo','hackclaw','luna','nox','raptor','shepherd','sineva','stinger','tempest','toxik','uluru','vlinder','vyron'];
-const FILES = ['index.html','map.html','mechanics.html','operator.html','workspace.css','workspace.js','operators-data.js','weapons-data.js','comp-read.css','comp-read.js','match-board.js','match-map.js','tournament-maps.js','app.js','manifest.webmanifest','assets/app/icon-192.png',
+const FILES = ['index.html','map.html','mechanics.html','operator.html','workspace.css','workspace.js','operators-data.js','weapons-data.js','comp-read.css','comp-read.js','match-board.js','match-rounds.js','match-map.js','tournament-maps.js','app.js','manifest.webmanifest','assets/app/icon-192.png',
   ...OPERATORS.map(name => `assets/img/operators/${name}.png`),
   ...['assault','engineer','recon','support'].map(name => `assets/img/role/${name}.png`),
   ...['brick','1','2','3','4','5'].map(id => `assets/img/stations/brakkesh-${id}.webp`),

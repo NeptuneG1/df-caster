@@ -51,12 +51,15 @@ function renderMatch() {
   const current = squads.findIndex(squad => sameSquad(squad, team()));
   const others = doc.teams.filter(item => (matchPoints(item) || !/^Team \d+$/.test(item.name)) && !squads.some(squad => sameSquad(squad, item)));
 
+  renderRounds(squads, current);
+  const rounds = readRounds();
   $('matchSquads').innerHTML = squads.map((squad, row) => `
     <div class="mb-row${row === current ? ' selected' : ''}" data-row="${row}" style="--team:${squad.color}">
       <input type="color" id="mbColor-${row}" value="${squad.color}" aria-label="${escapeText(squad.name)} colour" title="Change colour">
       <button type="button" class="mb-tag" id="mbTag-${row}" data-squad aria-pressed="${row === current}"><strong>${escapeText(squad.name)}</strong><small>${matchPoints(matchTeam(squad)) || 'No'} point${matchPoints(matchTeam(squad)) === 1 ? '' : 's'}</small></button>
-      ${squad.players.map((player, slot) => { const op = matchOp(player.operator); return `<div class="mb-slot"><button type="button" class="mb-op" id="mbOp-${row}-${slot}" data-slot="${slot}" aria-pressed="${row === current && slot === matchSlot}" title="${escapeText(op ? `${op.name} · double-click to change` : 'Choose an operator')}" aria-label="${escapeText(`${squad.name}, ${op ? op.name : `choose operator ${slot + 1}`}`)}" style="--role:${MATCH_ROLES[op?.role] || '#31515b'}">${matchFace(op)}</button><input class="mb-name" id="mbName-${row}-${slot}" data-name="${slot}" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Player ${slot + 1}" title="${escapeText(player.name || 'Type the player name')}" aria-label="${escapeText(`${squad.name}, player ${slot + 1} name`)}" value="${escapeText(player.name)}"></div>`; }).join('')}
+      ${squad.players.map((player, slot) => { const op = matchOp(player.operator); return `<div class="mb-slot"><button type="button" class="mb-op" id="mbOp-${row}-${slot}" data-slot="${slot}" aria-pressed="${row === current && slot === matchSlot}" title="${escapeText(op ? `${op.name} · double-click to change` : 'Choose an operator')}" aria-label="${escapeText(`${squad.name}, ${op ? op.name : `choose operator ${slot + 1}`}`)}" style="--role:${MATCH_ROLES[op?.role] || '#31515b'}">${matchFace(op)}${useBadge(rounds, squad, slot)}</button><input class="mb-name" id="mbName-${row}-${slot}" data-name="${slot}" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Player ${slot + 1}" title="${escapeText(player.name || 'Type the player name')}" aria-label="${escapeText(`${squad.name}, player ${slot + 1} name`)}" value="${escapeText(player.name)}"></div>`; }).join('')}
       ${squad.players.some(player => matchOp(player.operator)) ? `<button type="button" class="mb-clear" id="mbClear-${row}" data-clear title="Clear operators" aria-label="Clear ${escapeText(squad.name)} operators">×</button>` : ''}
+      ${tierRow(rounds, squad, row)}
     </div>`).join('') + others.map(item => `
     <div class="mb-row other${item.id === doc.active ? ' selected' : ''}" style="--team:${item.color}"><button type="button" class="mb-tag" data-other="${escapeText(item.id)}" aria-pressed="${item.id === doc.active}"><strong>${escapeText(item.name)}</strong><small>${matchPoints(item)} points · only on this map</small></button><button type="button" class="mb-add" data-add="${escapeText(item.id)}">Add to squads</button></div>`).join('');
 
@@ -117,21 +120,30 @@ function startMatch() {
 function openMatchPicker(row, slot) {
   const squad = readMatchSquads()[row];
   matchPick = {row, slot, role: 'All', current: operatorKey(squad.players[slot].operator)};
-  $('matchPickerTitle').textContent = `Choose an operator · ${squad.name} · ${squad.players[slot].name || `Player ${slot + 1}`}`;
+  $('matchPickerTitle').textContent = `Round ${readRounds().round} · ${squad.name} · ${squad.players[slot].name || `Player ${slot + 1}`}`;
   $('matchPickerClear').hidden = !matchPick.current;
+  $('matchPickerNote').textContent = '';
   renderMatchPicker();
   $('matchPicker').showModal();
   matchPickerOpened = performance.now();
 }
 
 function renderMatchPicker() {
+  const squads = readMatchSquads();
+  const squad = squads[matchPick.row];
+  const rounds = syncRound(squads);
   $('matchPickerRoles').innerHTML = ['All', ...Object.keys(MATCH_ROLES)].map(role => `<button type="button" data-role="${role}" aria-pressed="${role === matchPick.role}">${role}</button>`).join('');
-  $('matchPickerGrid').innerHTML = MATCH_OPS.filter(op => matchPick.role === 'All' || op.role === matchPick.role).map(op => `<button type="button" class="mb-tile" data-key="${op.key}" aria-pressed="${op.key === matchPick.current}" style="--role:${MATCH_ROLES[op.role]}">${matchFace(op, 'mb-tile-img')}<span>${escapeText(op.name)}</span></button>`).join('');
+  $('matchPickerGrid').innerHTML = MATCH_OPS.filter(op => matchPick.role === 'All' || op.role === matchPick.role).map(op => {
+    const state = pickerState(rounds, squad, matchPick.slot, op.key);
+    return `<button type="button" class="mb-tile${state.blocked ? ' blocked' : ''}" data-key="${op.key}" aria-pressed="${op.key === matchPick.current}"${state.blocked ? ` aria-disabled="true" title="${escapeText(state.reason)}"` : ''} style="--role:${MATCH_ROLES[op.role]}">${matchFace(op, 'mb-tile-img')}<span>${escapeText(op.name)}</span><small class="${state.warn ? 'warn' : ''}">${state.text}</small></button>`;
+  }).join('');
 }
 
 function setMatchOperator(key) {
   const squads = readMatchSquads();
   const player = squads[matchPick.row]?.players[matchPick.slot];
+  const state = player && key ? pickerState(syncRound(squads), squads[matchPick.row], matchPick.slot, key) : {};
+  if (state.blocked) { $('matchPickerNote').textContent = state.reason; return; }
   $('matchPicker').close();
   if (!player) return;
   player.operator = key;

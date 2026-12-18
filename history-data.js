@@ -65,12 +65,10 @@ const TEAM_HISTORY = {
    "nick": "The Closers",
    "story": [
     "Q1: closed their lobby in just 3 rounds with 76 pts, 30 from decodes. Q2: won again in 6 rounds with 62 pts.",
-    "Stash fell from 43.94M to 18.17M between rounds, yet they still won. Less loot, more decodes.",
+    "Stash fell from 43.94M to 18.17M between rounds, yet they still won. Less loot, same two decodes.",
     "EZQ scored 63 to their 62 in Q2 and finished second, which fits the instant-win rule (§2.2)."
    ],
-   "checks": [
-    "Little Pig's win over EZQ in Q2 is worked out from the instant-win rule (§2.2). Confirm it before saying it on air."
-   ],
+   "checks": [],
    "rule": "A Match Point squad starting a decode triggers a global red alert (§3), and they still ended both lobbies early.",
    "air": "When Little Pig light up the red alert, everyone is warned. In qualifiers, it didn't matter."
   },
@@ -175,9 +173,7 @@ const TEAM_HISTORY = {
     "Q1 went all 7 rounds; Q2 ended after 6. Pace 9.0 to 10.5 per round.",
     "In Q2 they had one more point than Little Pig and still came second."
    ],
-   "checks": [
-    "Little Pig's win over EZQ in Q2 is worked out from the instant-win rule (§2.2). Confirm it before saying it on air."
-   ],
+   "checks": [],
    "rule": "Ties go Total > Kills > Earliest Kill Time > Asset Pts > Stash value (§2.3), so one kill can decide a tie.",
    "air": "EZQ outscored the winner in Qualifier Round 2 and still came second. That is what Match Point does."
   },
@@ -220,85 +216,169 @@ const TEAM_HISTORY = {
   "1": [
    [
     "RXT",
-    "71",
-    "21",
-    "37.44M",
-    "18",
-    "32"
+    71,
+    21,
+    18,
+    2,
+    32,
+    "37.44M"
    ],
    [
     "ROG Community ID",
-    "60",
-    "31",
-    "27.27M",
-    "13",
-    "16"
+    60,
+    31,
+    13,
+    1,
+    16,
+    "27.27M"
    ],
    [
-    "NIG",
-    "44",
-    "30",
-    "29.68M",
-    "14",
-    "0"
+    "NIK",
+    44,
+    30,
+    14,
+    0,
+    0,
+    "29.68M"
    ],
    [
     "MooGrob Gang",
-    "29",
-    "8",
-    "8.98M",
-    "4",
-    "17"
+    29,
+    8,
+    4,
+    1,
+    17,
+    "8.98M"
    ],
    [
     "จักรพรรดิมารโลหิต",
-    "17",
-    "13",
-    "9.35M",
-    "4",
-    "0"
+    17,
+    13,
+    4,
+    0,
+    0,
+    "9.35M"
    ],
    [
     "Onic",
-    "13",
-    "9",
-    "6.95M",
-    "3",
-    "1"
+    13,
+    9,
+    3,
+    0,
+    1,
+    "6.95M"
    ]
   ],
   "2": [
    [
     "Little Pig",
-    "62",
-    "22",
-    "18.17M",
-    "9",
-    "31"
+    62,
+    22,
+    9,
+    2,
+    31,
+    "18.17M"
    ],
    [
     "EZQ E-sport",
-    "63",
-    "18",
-    "26.41M",
-    "13",
-    "32"
+    63,
+    18,
+    13,
+    2,
+    32,
+    "26.41M"
    ],
    [
     "NJTEAM",
-    "33",
-    "15",
-    "7.85M",
-    "3",
-    "15"
+    33,
+    15,
+    3,
+    1,
+    15,
+    "7.85M"
    ],
    [
     "SamoAgoFans",
-    "28",
-    "20",
-    "15.56M",
-    "7",
-    "1"
+    28,
+    20,
+    7,
+    0,
+    1,
+    "15.56M"
+   ],
+   [
+    "火辣菇頭",
+    21,
+    13,
+    7,
+    0,
+    1,
+    "14.87M"
+   ],
+   [
+    "DRC",
+    7,
+    4,
+    3,
+    0,
+    0,
+    "6.95M"
+   ]
+  ],
+  "3": [
+   [
+    "UNDERCOVER",
+    62,
+    27,
+    19,
+    1,
+    16,
+    "39.19M"
+   ],
+   [
+    "521 Esports",
+    56,
+    16,
+    8,
+    2,
+    32,
+    "16.58M"
+   ],
+   [
+    "FA",
+    52,
+    27,
+    9,
+    1,
+    16,
+    "18.46M"
+   ],
+   [
+    "LES",
+    47,
+    16,
+    15,
+    1,
+    16,
+    "31.39M"
+   ],
+   [
+    "JFD",
+    34,
+    15,
+    3,
+    1,
+    16,
+    "7.44M"
+   ],
+   [
+    "ANL",
+    20,
+    15,
+    5,
+    0,
+    0,
+    "11.29M"
    ]
   ]
  }

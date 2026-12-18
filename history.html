@@ -43,11 +43,11 @@
     <div class="scroll" id="compare"></div>
     <div id="lobby"></div>
     <h3>Check before you say it</h3>
-    <p class="help">Rounds played come from the results screenshots, so confirm them first. Pace is points divided by rounds played. Decode points run slightly above 15 per decode; ask officials why before explaining it on air.</p>
+    <p class="help">Q2 results and rounds match the official results screens. Q1 rounds played are not confirmed yet, so check them first. Pace is points divided by rounds played. Decode points run slightly above 15 per decode; ask officials why before explaining it on air.</p>
   </section>
 </main>
 <script src="workspace.js?v=437cf2eb"></script>
-<script src="history-data.js?v=d5be4f30"></script>
+<script src="history-data.js?v=d11dab2a"></script>
 <script>
   const $ = id => document.getElementById(id);
   const VIEW_KEY = 'df-caster-history-view', TEAMS = TEAM_HISTORY.teams;
@@ -77,9 +77,9 @@
       <h3>Rule to mention</h3><p>${escapeText(team.rule)}</p>
       ${team.checks.map(item => `<h3>Confirm first</h3><p class="check">${escapeText(item)}</p>`).join('')}` : `<h2>Opening line</h2><p class="quote"><small>Say on air</small>${escapeText(TEAM_HISTORY.opening)}</p><p class="help">Choose a team above for its storyline. Q1 and Q2 are the two qualifier rounds. § is the rulebook section.</p>`;
     $('rounds').innerHTML = Object.entries(ROUNDS).map(([id, name]) => `<button type="button" id="round-${id}" data-round="${id}" aria-pressed="${id === view.round}">${name}</button>`).join('');
-    $('compare').innerHTML = table(['Team', 'Points', 'Place', 'Kills', 'Assets', 'Decode', 'Stash', 'Rounds', 'Pace'], TEAMS.map(item => [item, figures(item)]).sort((a, b) => b[1].total - a[1].total || b[1].kills - a[1].kills).map(([item, f]) => `<tr class="${item === team ? 'on' : ''}" data-team="${item.tag}"><td><button type="button" id="row-${item.tag}" title="${escapeText(item.name)}">${item.tag}</button></td><td>${f.total}</td><td>${f.place}</td><td>${f.kills}</td><td>${f.assets}</td><td>${f.decode}</td><td>${f.stash.toFixed(2)}M</td><td>${f.played}</td><td>${(f.total / f.played).toFixed(1)}</td></tr>`).join(''));
+    $('compare').innerHTML = table(['Team', 'Points', 'Place', 'Kills', 'Assets', 'Decode pts', 'Stash', 'Rounds', 'Pace'], TEAMS.map(item => [item, figures(item)]).sort((a, b) => b[1].total - a[1].total || b[1].kills - a[1].kills).map(([item, f]) => `<tr class="${item === team ? 'on' : ''}" data-team="${item.tag}"><td><button type="button" id="row-${item.tag}" title="${escapeText(item.name)}">${item.tag}</button></td><td>${f.total}</td><td>${f.place}</td><td>${f.kills}</td><td>${f.assets}</td><td>${f.decode}</td><td>${f.stash.toFixed(2)}M</td><td>${f.played}</td><td>${(f.total / f.played).toFixed(1)}</td></tr>`).join(''));
     const number = team?.rounds[1].lobby, lobby = TEAM_HISTORY.lobbies[number];
-    $('lobby').innerHTML = !team ? '' : lobby ? `<h3>${team.tag}'s Q2 lobby</h3><div class="scroll">${table(['Team', 'Points', 'Kills', 'Assets', 'Decode', 'Stash'], lobby.map(([name, total, kills, stash, assets, decode]) => `<tr class="${name === team.name ? 'on' : ''}"><td>${escapeText(name)}</td><td>${total}</td><td>${kills}</td><td>${assets}</td><td>${decode}</td><td>${stash}</td></tr>`).join(''))}</div>` : `<h3>${team.tag}'s Q2 lobby</h3><p class="help">The full table for Q2 Lobby ${number} is not in the sheet yet.</p>`;
+    $('lobby').innerHTML = !team ? '' : lobby ? `<h3>${team.tag}'s Q2 lobby, in final order</h3><div class="scroll">${table(['Team', 'Points', 'Kills', 'Assets', 'Decodes', 'Decode pts', 'Stash'], lobby.map(([name, total, kills, assets, decodes, decode, stash]) => `<tr class="${name === team.name ? 'on' : ''}"><td>${escapeText(name)}</td><td>${total}</td><td>${kills}</td><td>${assets}</td><td>${decodes}</td><td>${decode}</td><td>${stash}</td></tr>`).join(''))}</div>` : `<h3>${team.tag}'s Q2 lobby</h3><p class="help">The full table for Q2 Lobby ${number} is not in the sheet yet.</p>`;
     if (focusId) document.getElementById(focusId)?.focus();
   }
   function choose(id) {

@@ -180,14 +180,18 @@ function useBadge(data, squad, slot) {
 }
 
 // Spawn tier buttons. Last round's tier is crossed out through round 6, where a repeat is not allowed.
+function tierHint(data, squad) {
+  const tier = roundEntry(data, data.round, squad.squadId)?.tier;
+  const last = roundEntry(data, data.round - 1, squad.squadId)?.tier;
+  return tier && data.round < 6 ? `Next ${ROUND_TIERS.filter(item => item !== tier).join('/')}` : last ? `Last ${last}` : '';
+}
 function tierRow(data, squad, row) {
   const tier = roundEntry(data, data.round, squad.squadId)?.tier;
   const last = roundEntry(data, data.round - 1, squad.squadId)?.tier;
-  const next = tier && data.round < 6 ? `Next: ${ROUND_TIERS.filter(item => item !== tier).join(' or ')}` : last ? `Last round: ${last}` : '';
-  return `<div class="mb-tiers"><span>Spawn</span>${ROUND_TIERS.map(item => {
+  return `<div class="mb-tiers" role="group" aria-label="${escapeText(squad.name)} spawn tier"><span>Spawn</span>${ROUND_TIERS.map(item => {
     const repeat = item === last && data.round < 7;
     return `<button type="button" id="mbTier-${row}-${item}" data-tier="${item}" aria-pressed="${item === tier}"${repeat ? ' class="repeat"' : ''} style="--tier:${TOURNAMENT_TIERS[item]}" aria-label="${escapeText(`${squad.name} spawn tier ${item[1]}${repeat ? ', same as last round' : ''}`)}" title="${repeat ? 'Same tier as last round' : `Spawn tier ${item[1]}`}">${item}</button>`;
-  }).join('')}<small>${next}</small></div>`;
+  }).join('')}</div>`;
 }
 
 // What the picker shows on each operator for the slot being changed.

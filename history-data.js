@@ -76,7 +76,7 @@ const TEAM_HISTORY = {
   },
   {
    "tag": "ROG",
-   "past": [["Whole squad", "Runners-up at Indonesia's National Championship Season 3 (August to September 2026).", "https://liquipedia.net/deltaforce/Delta_Force_National_Championship/2026/Season_3/PC/Operations"], ["Whole squad", "That result sent them to the Pan-Pacific Operations Cup in October 2026.", "https://liquipedia.net/deltaforce/Pan-Pacific_Operations_Cup/2026/S2"]],
+   "past": [["Array RED, Krekko, Ndawg, Zhavia", "Runners-up at Indonesia's National Championship Season 3 (August to September 2026), which sent them to the Pan-Pacific Operations Cup in October.", "https://liquipedia.net/deltaforce/Delta_Force_National_Championship/2026/Season_3/PC/Operations"]],
    "name": "ROG Community ID",
    "rounds": [
     {
@@ -148,7 +148,7 @@ const TEAM_HISTORY = {
   },
   {
    "tag": "EZQ",
-   "past": [["eNvyx", "4th at the first Delta Force Operations World Championship (Hangzhou, September 2025).", "https://liquipedia.net/deltaforce/Bonnieeeee"], ["eNvyx", "Won the Delta Force Invitational Thailand in July 2025.", "https://liquipedia.net/deltaforce/Delta_Force_Invitational_Thailand"], ["HAWKEZ, Imserr", "Played the Pan-Pacific Operations Cup in May 2026, on the roster that qualified as Thailand's Operations Showdown champions.", "https://liquipedia.net/deltaforce/Pan-Pacific_Operations_Cup/2026"], ["Aim2hit, eNvyx", "Both on a Pan-Pacific Warfare Cup 2026 roster.", "https://liquipedia.net/deltaforce/Pan-Pacific_Warfare_Cup/2026"]],
+   "past": [["Envyx", "4th at the first Delta Force Operations World Championship (Hangzhou, September 2025).", "https://liquipedia.net/deltaforce/Bonnieeeee"], ["Envyx", "Won the Delta Force Invitational Thailand in July 2025.", "https://liquipedia.net/deltaforce/Delta_Force_Invitational_Thailand"], ["HAWKEZ, Imserr", "Played the Pan-Pacific Operations Cup in May 2026, on the roster that qualified as Thailand's Operations Showdown champions.", "https://liquipedia.net/deltaforce/Pan-Pacific_Operations_Cup/2026"], ["Aim2hit, Envyx", "Both on a Pan-Pacific Warfare Cup 2026 roster.", "https://liquipedia.net/deltaforce/Pan-Pacific_Warfare_Cup/2026"]],
    "name": "EZQ E-sport",
    "rounds": [
     {
@@ -184,7 +184,7 @@ const TEAM_HISTORY = {
   },
   {
    "tag": "521",
-   "past": [["Aleo, HaiSak1, Nwtr", "5th with 521 at the Ultimate Tournament Winter 2026 (PC). HaiSak1 and Nwtr took one MVP each.", "https://liquipedia.net/deltaforce/Delta_Force_Ultimate_Tournament/2026/Winter/PC"], ["Ting2k5", "Won the Ultimate Tournament Winter 2026 PC qualifier with CLW10, and took an MVP at the main event.", "https://liquipedia.net/deltaforce/Ting2k5"]],
+   "past": [["Aleo, HaiSak1, wNwtr_2", "5th with 521 at the Ultimate Tournament Winter 2026 (PC). HaiSak1 and wNwtr_2 took one MVP each.", "https://liquipedia.net/deltaforce/Delta_Force_Ultimate_Tournament/2026/Winter/PC"], ["Ting2k5_1", "Won the Ultimate Tournament Winter 2026 PC qualifier with CLW10, and took an MVP at the main event.", "https://liquipedia.net/deltaforce/Ting2k5"]],
    "name": "521 Esports",
    "rounds": [
     {

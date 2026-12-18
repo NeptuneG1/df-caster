@@ -23,7 +23,7 @@
     .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.head h2{font-size:1.2rem}
     .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
     th,td{padding:9px 8px;border-bottom:1px solid #1d3a43;text-align:right;font-size:15px;white-space:nowrap}th{color:#a3bdbf;font-size:13px;font-weight:600}th:first-child,td:first-child{text-align:left}td:nth-child(2){font-weight:700}
-    tr.on td{background:#133c3d}tr.on td:first-child{font-weight:700}#compare tbody tr{cursor:pointer}#compare tbody tr:hover td{background:#10252b}#compare tbody tr.on:hover td{background:#133c3d}
+    tr.final td:first-child{color:#64f4cf;font-weight:600}.met{padding-left:20px;font-size:15px;line-height:1.5;color:#d7e6e2}.met li+li{margin-top:5px}tr.on td{background:#133c3d}tr.on td:first-child{font-weight:700}#compare tbody tr{cursor:pointer}#compare tbody tr:hover td{background:#10252b}#compare tbody tr.on:hover td{background:#133c3d}
     #compare td button{min-height:34px;padding:0 4px;border:0;background:none;font-size:15px}
     .help{margin-top:8px;color:#a3bdbf;font-size:14px;line-height:1.5}
     @media(max-width:1000px){body{display:block;height:auto;padding:10px 8px}body>*+*{margin-top:8px}main{display:block}main>*+*{margin-top:8px}.panel{padding:14px}#teams{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -43,11 +43,11 @@
     <div class="scroll" id="compare"></div>
     <div id="lobby"></div>
     <h3>Check before you say it</h3>
-    <p class="help">Q2 results and rounds match the official results screens. Q1 rounds played are not confirmed yet, so check them first. Pace is points divided by rounds played. Decode points run slightly above 15 per decode; ask officials why before explaining it on air.</p>
+    <p class="help">Finalists are in green in the lobby tables. Q2 results and rounds match the official results screens. Q1 scores come from your sheet and its rounds played are not confirmed yet, so check them first. Pace is points divided by rounds played. Decode points run slightly above 15 per decode; ask officials why before explaining it on air.</p>
   </section>
 </main>
 <script src="workspace.js?v=437cf2eb"></script>
-<script src="history-data.js?v=d11dab2a"></script>
+<script src="history-data.js?v=0258ca11"></script>
 <script>
   const $ = id => document.getElementById(id);
   const VIEW_KEY = 'df-caster-history-view', TEAMS = TEAM_HISTORY.teams;
@@ -65,6 +65,26 @@
   }
   const table = (head, rows) => `<table><thead><tr>${head.map(item => `<th scope="col">${item}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 
+  const finalist = name => TEAMS.find(team => team.name === name);
+  // Full table of one lobby. Q1 has no decode count, so that column is only there for Q2.
+  function lobbyHtml(round, number, team) {
+    const title = `<h3>Q${round + 1} Lobby ${number}</h3>`, lobby = TEAM_HISTORY.lobbies[round][number];
+    if (!lobby) return `${title}<p class="help">This lobby's full table is not in the sheet yet.</p>`;
+    const none = round ? [] : TEAM_HISTORY.noData[number] || [], short = 6 - lobby.length - none.length;
+    const head = ['Team', 'Points', 'Kills', 'Assets', ...(round ? ['Decodes'] : []), 'Decode pts', 'Stash'];
+    const rows = lobby.map(([name, ...cells]) => `<tr class="${name === team?.name ? 'on' : finalist(name) ? 'final' : ''}"><td>${escapeText(name)}</td>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+    const notes = [none.length ? `${none.join(', ')}: no scores in the sheet.` : '', short > 0 ? `${short} more ${short === 1 ? 'team is' : 'teams are'} not listed in the sheet.` : ''].filter(Boolean).join(' ');
+    return `${title}<div class="scroll">${table(head, rows)}</div>${notes ? `<p class="help">${escapeText(notes)}</p>` : ''}`;
+  }
+  // Finalists that already shared a lobby.
+  function metHtml(team) {
+    const met = team.rounds.flatMap((mine, round) => TEAMS.filter(other => other !== team && other.rounds[round].lobby === mine.lobby).map(other => {
+      const theirs = other.rounds[round], ahead = parseInt(mine.place) < parseInt(theirs.place);
+      return `<li>${ahead ? 'Finished ahead of' : 'Finished behind'} ${escapeText(other.tag)} in Q${round + 1} Lobby ${mine.lobby} (${mine.place} and ${theirs.place}, ${mine.total} to ${theirs.total} points)</li>`;
+    }));
+    return met.length ? `<h3>Already met tonight's finalists</h3><ul class="met">${met.join('')}</ul>` : '';
+  }
+
   function render() {
     const team = chosen();
     view.team = team ? team.tag : 'opening';
@@ -78,8 +98,9 @@
       ${team.checks.map(item => `<h3>Confirm first</h3><p class="check">${escapeText(item)}</p>`).join('')}` : `<h2>Opening line</h2><p class="quote"><small>Say on air</small>${escapeText(TEAM_HISTORY.opening)}</p><p class="help">Choose a team above for its storyline. Q1 and Q2 are the two qualifier rounds. § is the rulebook section.</p>`;
     $('rounds').innerHTML = Object.entries(ROUNDS).map(([id, name]) => `<button type="button" id="round-${id}" data-round="${id}" aria-pressed="${id === view.round}">${name}</button>`).join('');
     $('compare').innerHTML = table(['Team', 'Points', 'Place', 'Kills', 'Assets', 'Decode pts', 'Stash', 'Rounds', 'Pace'], TEAMS.map(item => [item, figures(item)]).sort((a, b) => b[1].total - a[1].total || b[1].kills - a[1].kills).map(([item, f]) => `<tr class="${item === team ? 'on' : ''}" data-team="${item.tag}"><td><button type="button" id="row-${item.tag}" title="${escapeText(item.name)}">${item.tag}</button></td><td>${f.total}</td><td>${f.place}</td><td>${f.kills}</td><td>${f.assets}</td><td>${f.decode}</td><td>${f.stash.toFixed(2)}M</td><td>${f.played}</td><td>${(f.total / f.played).toFixed(1)}</td></tr>`).join(''));
-    const number = team?.rounds[1].lobby, lobby = TEAM_HISTORY.lobbies[number];
-    $('lobby').innerHTML = !team ? '' : lobby ? `<h3>${team.tag}'s Q2 lobby, in final order</h3><div class="scroll">${table(['Team', 'Points', 'Kills', 'Assets', 'Decodes', 'Decode pts', 'Stash'], lobby.map(([name, total, kills, assets, decodes, decode, stash]) => `<tr class="${name === team.name ? 'on' : ''}"><td>${escapeText(name)}</td><td>${total}</td><td>${kills}</td><td>${assets}</td><td>${decodes}</td><td>${decode}</td><td>${stash}</td></tr>`).join(''))}</div>` : `<h3>${team.tag}'s Q2 lobby</h3><p class="help">The full table for Q2 Lobby ${number} is not in the sheet yet.</p>`;
+    const shown = {q1: [0], q2: [1], both: [0, 1]}[view.round];
+    $('lobby').innerHTML = team ? metHtml(team) + shown.map(round => lobbyHtml(round, team.rounds[round].lobby, team)).join('')
+      : shown.map(round => Object.keys(TEAM_HISTORY.lobbies[round]).map(number => lobbyHtml(round, number)).join('') + (round ? '' : '<p class="help">Q1 Lobby 3 is not in the sheet yet.</p>')).join('');
     if (focusId) document.getElementById(focusId)?.focus();
   }
   function choose(id) {

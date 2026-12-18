@@ -1,29 +1,68 @@
 // Squads shared by the Squad board and the Rotation plotter, so tags and colours match.
 const SQUAD_KEY = 'df-caster-squads';
 const SQUAD_COLORS = ['#d9d9df', '#c9b41f', '#2f86d6', '#9a4fb5', '#27a84a', '#cf2f4a', '#e0782a', '#2bb5b0'];
-const DEFAULT_SQUADS = ['ALL', 'FL', 'FNC', 'IBG', 'RSG', 'SSG'];
+const DEFAULT_SQUADS = ['521', 'EZQ', 'LP', 'ROG', 'RXT', 'UC'];
+const OLD_SQUADS = ['ALL', 'FL', 'FNC', 'IBG', 'RSG', 'SSG'];
 
-function readSquadTeams() {
+const newSquadId = () => `sq-${crypto.randomUUID()}`;
+// Squads nobody has changed yet still need ids, the same ones on every page.
+const defaultSquads = () => DEFAULT_SQUADS.map((tag, index) => ({id: `default-${index}`, tag, color: SQUAD_COLORS[index], players: []}));
+
+function savedSquads() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SQUAD_KEY) || 'null'); } catch {}
-  const list = Array.isArray(saved) ? saved : DEFAULT_SQUADS.map(tag => ({tag}));
-  return list.map((squad, index) => ({
+  return Array.isArray(saved) ? saved : defaultSquads();
+}
+
+function readSquadTeams() {
+  return savedSquads().map((squad, index) => ({
+    squadId: squad?.id || `default-${index}`,
     name: String(squad?.tag || '').trim().slice(0, 24) || `Squad ${index + 1}`,
     color: /^#[0-9a-f]{6}$/i.test(squad?.color) ? squad.color : SQUAD_COLORS[index % SQUAD_COLORS.length]
   }));
 }
 
-// A colour changed in the plotter is written back to the squad with the same tag.
-function saveSquadColor(name, color) {
+// A tag or colour changed on the map pages is written back to its squad.
+function saveSquad(squadId, changes) {
   try {
-    const saved = JSON.parse(localStorage.getItem(SQUAD_KEY) || 'null')
-      || DEFAULT_SQUADS.map((tag, index) => ({tag, color: SQUAD_COLORS[index], players: []}));
-    const squad = saved.find(item => String(item?.tag || '').trim().toLowerCase() === name.trim().toLowerCase());
+    const squads = savedSquads();
+    const squad = squads.find(item => item.id === squadId);
     if (!squad) return;
-    squad.color = color;
-    localStorage.setItem(SQUAD_KEY, JSON.stringify(saved));
+    Object.assign(squad, changes);
+    localStorage.setItem(SQUAD_KEY, JSON.stringify(squads));
   } catch {}
 }
+
+// Links routes saved before squads had ids, so a later rename keeps its routes.
+(function linkSquads() {
+  try {
+    const squads = JSON.parse(localStorage.getItem(SQUAD_KEY) || 'null');
+    if (Array.isArray(squads) && squads.some(squad => squad && !squad.id)) {
+      squads.forEach(squad => { if (squad) squad.id ||= newSquadId(); });
+      localStorage.setItem(SQUAD_KEY, JSON.stringify(squads));
+    }
+    // The example squads this site started with become the AOC Master teams, in the same order.
+    const examples = !Array.isArray(squads) || (squads.length === OLD_SQUADS.length && squads.every((squad, index) => squad?.tag === OLD_SQUADS[index]));
+    const oldName = index => examples ? OLD_SQUADS[index]?.toLowerCase() : undefined;
+    const maps = JSON.parse(localStorage.getItem('df-rotation-v1') || 'null');
+    const list = readSquadTeams();
+    let changed = false;
+    Object.values(maps || {}).forEach(map => (map?.teams || []).forEach(team => {
+      if (list.some(squad => squad.squadId === team.squadId)) return;
+      const name = String(team.name || '').trim().toLowerCase();
+      const squad = list.find((item, index) => item.name.toLowerCase() === name || oldName(index) === name);
+      if (squad && !map.teams.some(other => other.squadId === squad.squadId)) { team.squadId = squad.squadId; changed = true; }
+    }));
+    if (changed) localStorage.setItem('df-rotation-v1', JSON.stringify(maps));
+    if (examples && Array.isArray(squads)) {
+      squads.forEach((squad, index) => { squad.tag = DEFAULT_SQUADS[index]; });
+      localStorage.setItem(SQUAD_KEY, JSON.stringify(squads));
+    }
+  } catch {}
+})();
+
+// Going back to a page the browser kept in memory must not show old squads.
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 
 // A portrait that fails to load is tried again before the initials are left showing.
 function retryPortrait(img) {

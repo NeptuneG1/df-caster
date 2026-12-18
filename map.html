@@ -70,7 +70,7 @@ body.map-view{display:flex;flex-direction:column;gap:8px;height:100dvh;min-heigh
 #matchPanel{display:none}.match-view #matchPanel{display:block}.match-view #matchPanel~.side-head,.match-view #teams,.match-view #useSquads{display:none}
 #matchPanel .side-head a{font-size:13px;font-weight:600}#matchClearAll,#matchUndo{min-height:34px;padding:4px 12px;font-size:13px;font-weight:600}#matchClearAll{margin-left:auto}#matchCleared{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px;color:#d7e6e2}#matchCleared[hidden]{display:none}.mb-slot{min-width:0;display:grid;justify-items:center;gap:3px}.mb-row .mb-op{width:44px}.mb-row .mb-name{width:100%;min-width:0;min-height:0;height:22px;padding:0 3px;border:1px solid transparent;border-radius:5px;background:#10262e;color:#ecfff9;font-size:12px;font-weight:600;text-align:center;text-overflow:ellipsis}.mb-name::placeholder{color:#86a3a6;font-weight:500}.mb-row .mb-name:hover{border-color:#31515b}.mb-row .mb-name:focus{border-color:#64f4cf;outline:none;text-overflow:clip}@media(max-width:850px){.mb-row .mb-name{height:28px}.mb-row .mb-name:focus{font-size:16px}}.mb-clear{min-height:0;height:46px;width:22px;padding:0;border:0;background:none;color:#a3bdbf;font-size:20px;line-height:1}.mb-clear:hover{color:#ecfff9;background:#133c3d}
 .mb-row{display:grid;grid-template-columns:22px minmax(0,1.1fr) repeat(3,minmax(0,1fr)) 22px;gap:5px;align-items:center;margin-bottom:5px;padding:4px 5px 4px 4px;border:1px solid #29454f;border-radius:9px;background:#0a1c23}
-.mb-row.selected{border-color:var(--team);box-shadow:inset 0 0 0 1px var(--team);background:#10282f}.mb-row.other{grid-template-columns:minmax(0,1fr);border-left:6px solid var(--team)}
+.mb-row.selected{border-color:var(--team);box-shadow:inset 0 0 0 1px var(--team);background:#10282f}.mb-add{min-height:38px;padding:4px 10px;font-size:13px;font-weight:600}.mb-row.other{grid-template-columns:minmax(0,1fr) auto;border-left:6px solid var(--team)}
 .mb-row input[type=color]{width:22px;height:46px;min-height:0;padding:0;border:0;border-radius:5px;background:var(--team);cursor:pointer;overflow:hidden}.mb-row input[type=color]::-webkit-color-swatch-wrapper{padding:0}.mb-row input[type=color]::-webkit-color-swatch{border:0}
 .mb-tag{min-height:46px;padding:2px 6px;border:0;background:none;text-align:left;min-width:0}.mb-tag:hover{background:#133c3d}.mb-tag strong,.mb-tag small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mb-tag strong{font-size:17px}.mb-tag small{font-size:11.5px;color:#a3bdbf}
 .mb-op{min-height:0;height:48px;padding:0;overflow:hidden;border:0;border-bottom:3px solid var(--role);border-radius:6px;background:#15242a}.mb-op[aria-pressed=true]{outline:2px solid #64f4cf;outline-offset:1px}
@@ -101,7 +101,7 @@ body.map-view{display:flex;flex-direction:column;gap:8px;height:100dvh;min-heigh
 <div class="plot-foot"><p class="help plotter-only" id="instructions">Click to add numbered waypoints. Right-click and drag to move the map. On touch, use two fingers.</p><div id="status" class="status" role="status"></div><div class="tools plotter-only"><button id="exportPng">Save image</button><button id="exportJson">Export routes</button><button id="importBtn">Import routes</button><input id="importJson" type="file" accept="application/json,.json" hidden></div></div></section></main>
 <dialog id="matchPicker" aria-labelledby="matchPickerTitle"><div class="mb-picker-head"><h2 id="matchPickerTitle">Choose an operator</h2><button type="button" id="matchPickerClear">Clear slot</button><button type="button" id="matchPickerClose">Close</button><div id="matchPickerRoles"></div></div><div id="matchPickerGrid"></div></dialog>
 <script src="operators-data.js?v=4df1a7e0"></script>
-<script src="workspace.js?v=d15e9437"></script>
+<script src="workspace.js?v=437cf2eb"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -116,7 +116,10 @@ const squadTeams=()=>{const list=readSquadTeams().slice(0,24).map((t,i)=>({...ma
 // Teams named after a squad always take that squad's colour. Untouched "Team 1/2" starters become the squads.
 function matchSquads(addMissing){
  if(doc.teams.every(t=>/^Team \d+$/.test(t.name)&&!t.segments.length)){doc.teams=squadTeams();doc.active=doc.teams[0].id;return}
- for(const squad of readSquadTeams()){const t=doc.teams.find(t=>t.name.trim().toLowerCase()===squad.name.toLowerCase());if(t)t.color=squad.color;else if(addMissing&&doc.teams.length<24)doc.teams.push({...makeTeam(doc.teams.length),...squad})}
+ const squads=readSquadTeams(),ids=new Set(squads.map(s=>s.squadId)),same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+ for(const squad of squads){const t=doc.teams.find(t=>t.squadId===squad.squadId)||doc.teams.find(t=>!ids.has(t.squadId)&&same(t.name,squad.name));if(t)Object.assign(t,squad);else if(addMissing&&doc.teams.length<24)doc.teams.push({...makeTeam(doc.teams.length),...squad})}
+ // A squad removed from the board leaves the map too, unless it has a route.
+ const kept=doc.teams.filter(t=>!t.squadId||ids.has(t.squadId)||t.segments.some(s=>s.length));if(kept.length)doc.teams=kept;if(!doc.teams.some(t=>t.id===doc.active))doc.active=doc.teams[0].id;
 }
 function fresh(){const teams=squadTeams();return {teams,active:teams[0].id,title:'',notes:'',customImage:'',mapName:'',labels:[]}}
 function customMap(id=map){return id==='custom'||id.startsWith('custom-')}
@@ -127,7 +130,7 @@ function tell(s){$('status').textContent=s}
 function persist(){saved[key()]=doc;try{localStorage.setItem(KEY,JSON.stringify(saved));tell('Saved on this browser')}catch{tell('Browser storage is full. Export routes to keep this session.')}}
 function checkpoint(){history.push(JSON.stringify(doc));if(history.length>60)history.shift();future=[]}
 function buttons(){$('undo').disabled=!history.length;$('redo').disabled=!future.length;$('addTeam').disabled=doc.teams.length>=24;$('newLeg').disabled=!team().segments.length;$('restoreMap').disabled=customMap()||!doc.customImage}
-function renderTeams(){ $('teams').innerHTML=doc.teams.map(t=>`<div class="team ${t.id===doc.active?'selected':''}" data-id="${t.id}"><input type="color" aria-label="${esc(t.name)} route color" value="${t.color}"><input type="text" aria-label="Team name" maxlength="40" value="${esc(t.name)}"><small title="Points plotted">${t.segments.reduce((n,s)=>n+s.length,0)}</small><button data-select="${t.id}" title="Plot this team" aria-label="Plot ${esc(t.name)}" aria-pressed="${t.id===doc.active}">${t.id===doc.active?'✓':'○'}</button><button data-remove="${t.id}" title="Remove team" aria-label="Remove ${esc(t.name)}">×</button></div>`).join('');buttons();renderMatch()}
+function renderTeams(){ $('teams').innerHTML=doc.teams.map(t=>`<div class="team ${t.id===doc.active?'selected':''}" data-id="${t.id}"><input type="color" aria-label="${esc(t.name)} route color" value="${t.color}"><input type="text" aria-label="Team name" maxlength="24" value="${esc(t.name)}"><small title="Points plotted">${t.segments.reduce((n,s)=>n+s.length,0)}</small><button data-select="${t.id}" title="Plot this team" aria-label="Plot ${esc(t.name)}" aria-pressed="${t.id===doc.active}">${t.id===doc.active?'✓':'○'}</button><button data-remove="${t.id}" title="Remove team" aria-label="Remove ${esc(t.name)}">×</button></div>`).join('');buttons();renderMatch()}
 function renderRoutes(){
  if(doc)renderLabels();
  $('routes').setAttribute('viewBox',`0 0 1000 ${height}`);
@@ -171,7 +174,7 @@ $('mode').onchange=()=>{if(gesture)return;persist();mode=$('mode').value;populat
 $('sessionName').oninput=e=>{doc.title=e.target.value;persist()};$('notes').oninput=e=>{doc.notes=e.target.value;persist()};
 $('legend').onclick=e=>{const b=e.target.closest('[data-select]');if(!b)return;doc.active=b.dataset.select;renderTeams();renderRoutes();persist()};
 $('teams').onclick=e=>{const select=e.target.dataset.select,remove=e.target.dataset.remove;if(select){doc.active=select;renderTeams();renderRoutes();persist()}if(remove&&doc.teams.length>1){checkpoint();doc.teams=doc.teams.filter(t=>t.id!==remove);if(doc.active===remove)doc.active=doc.teams[0].id;renderTeams();renderRoutes();persist()}};
-$('teams').oninput=e=>{const row=e.target.closest('[data-id]');if(!row)return;const t=doc.teams.find(t=>t.id===row.dataset.id);if(e.target.type==='color'){t.color=e.target.value;saveSquadColor(t.name,t.color)}if(e.target.type==='text')t.name=e.target.value;renderRoutes();persist()};
+$('teams').oninput=e=>{const row=e.target.closest('[data-id]');if(!row)return;const t=doc.teams.find(t=>t.id===row.dataset.id);if(e.target.type==='color'){t.color=e.target.value;if(t.squadId)saveSquad(t.squadId,{color:t.color})}if(e.target.type==='text'){t.name=e.target.value;if(t.squadId)saveSquad(t.squadId,{tag:t.name})}renderRoutes();persist()};
 $('useSquads').onclick=()=>{checkpoint();matchSquads(true);renderTeams();renderRoutes();persist();tell('Teams and colours match the squad board.')};
 $('addTeam').onclick=()=>{if(doc.teams.length>=24)return;checkpoint();const t=makeTeam(doc.teams.length);doc.teams.push(t);doc.active=t.id;renderTeams();renderRoutes();persist()};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));document.body.classList.toggle('placing-label',tool==='label');$('board').style.cursor='crosshair';$('instructions').textContent=tool==='label'?'Type a name, then click the map to place it. Right-click and drag to move the map. On touch, use two fingers.':tool==='trace'?'Drag to trace a route. Right-click and drag to move the map. On touch, use two fingers.':'Click to add numbered waypoints. Right-click and drag to move the map. On touch, use two fingers.'});
@@ -213,7 +216,7 @@ function end(e,cancel=false){
 $('board').oncontextmenu=e=>e.preventDefault();$('board').onpointerup=e=>end(e);$('board').onpointercancel=e=>end(e,true);$('board').onlostpointercapture=e=>end(e,true);
 function zoomBy(f){const cx=$('board').clientWidth/2,cy=$('board').clientHeight/2,next=Math.max(.08,Math.min(8,zoom*f));pan={x:cx-(cx-pan.x)*next/zoom,y:cy-(cy-pan.y)*next/zoom};zoom=next;transform()}
 $('board').addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.15:1/1.15)},{passive:false});$('zoomIn').onclick=()=>zoomBy(1.3);$('zoomOut').onclick=()=>zoomBy(1/1.3);$('fit').onclick=fit;$('fill').onclick=fill;new ResizeObserver(resizeMap).observe($('board'));
-$('undo').onclick=()=>{if(!history.length)return;future.push(JSON.stringify(doc));doc=JSON.parse(history.pop());renderTeams();renderRoutes();persist()};$('redo').onclick=()=>{if(!future.length)return;history.push(JSON.stringify(doc));doc=JSON.parse(future.pop());renderTeams();renderRoutes();persist()};
+$('undo').onclick=()=>{if(!history.length)return;future.push(JSON.stringify(doc));doc=JSON.parse(history.pop());matchSquads(false);renderTeams();renderRoutes();persist()};$('redo').onclick=()=>{if(!future.length)return;history.push(JSON.stringify(doc));doc=JSON.parse(future.pop());matchSquads(false);renderTeams();renderRoutes();persist()};
 $('newLeg').onclick=()=>{if(!team().segments.at(-1)?.length)return;checkpoint();team().segments.push([]);renderRoutes();persist();tell('Next point starts a separate segment.')};$('clearTeam').onclick=()=>{checkpoint();team().segments=[];renderTeams();renderRoutes();persist()};
 $('upload').onchange=async e=>{const file=e.target.files[0];if(!file)return;const token=key();try{const bitmap=await createImageBitmap(file),c=document.createElement('canvas'),s=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));c.width=Math.round(bitmap.width*s);c.height=Math.round(bitmap.height*s);c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();if(key()!==token)return;doc.customImage=c.toDataURL('image/jpeg',.86);doc.labels=[];doc.teams.forEach(t=>t.segments=[]);history=[];future=[];persist();renderTeams();loadImage()}catch{tell('Could not open this image. Use PNG, JPEG or WebP.')}e.target.value=''};
 $('restoreMap').onclick=()=>{doc.customImage='';doc.labels=[];doc.teams.forEach(t=>t.segments=[]);history=[];future=[];persist();renderTeams();loadImage()};
@@ -246,5 +249,5 @@ function setMapView(){
 window.addEventListener('hashchange',setMapView);
 </script>
 <script src="comp-read.js?v=db74d0db"></script>
-<script src="match-board.js?v=b07df54e"></script>
+<script src="match-board.js?v=94186a34"></script>
 <script>populateMaps();setMapView();</script></body></html>

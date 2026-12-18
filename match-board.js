@@ -18,25 +18,24 @@ let matchReadOpen = false;
 try { matchReadOpen = localStorage.getItem(MATCH_READ_KEY) === 'open'; } catch {}
 
 function readMatchSquads() {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(SQUAD_KEY) || 'null'); } catch {}
-  const list = Array.isArray(saved) ? saved : DEFAULT_SQUADS.map(tag => ({tag}));
   const teams = readSquadTeams();
-  return list.map((squad, index) => ({
-    ...squad, tag: String(squad?.tag || ''), name: teams[index].name, color: teams[index].color,
+  return savedSquads().map((squad, index) => ({
+    ...squad, tag: String(squad?.tag || ''), squadId: teams[index].squadId, name: teams[index].name, color: teams[index].color,
     players: [0, 1, 2].map(slot => ({name: String(squad?.players?.[slot]?.name || ''), operator: String(squad?.players?.[slot]?.operator || '')}))
   }));
 }
 
 function saveMatchSquads(squads) {
   try {
-    localStorage.setItem(SQUAD_KEY, JSON.stringify(squads.map(({name, ...squad}) => squad)));
+    localStorage.setItem(SQUAD_KEY, JSON.stringify(squads.map(({name, squadId, ...squad}) => ({...squad, id: squadId}))));
     tell('Squads saved on this browser');
   } catch { tell('Browser storage is full. The squad change was not saved.'); }
 }
 
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const matchTeam = squad => doc.teams.find(item => sameName(item.name, squad.name));
+// Same squad, by its id. Names are only a fallback for teams that were never linked.
+const sameSquad = (squad, item) => item.squadId ? item.squadId === squad.squadId : sameName(item.name, squad.name);
+const matchTeam = squad => doc.teams.find(item => sameSquad(squad, item));
 const matchPoints = item => (item?.segments || []).reduce((total, segment) => total + segment.length, 0);
 
 function matchFace(op, className = 'mb-face') {
@@ -49,8 +48,8 @@ function renderMatch() {
   if (!document.body.classList.contains('match-view') || !doc) return;
   const focusId = document.activeElement?.id;
   const squads = readMatchSquads();
-  const current = squads.findIndex(squad => sameName(squad.name, team().name));
-  const others = doc.teams.filter(item => matchPoints(item) && !squads.some(squad => sameName(squad.name, item.name)));
+  const current = squads.findIndex(squad => sameSquad(squad, team()));
+  const others = doc.teams.filter(item => (matchPoints(item) || !/^Team \d+$/.test(item.name)) && !squads.some(squad => sameSquad(squad, item)));
 
   $('matchSquads').innerHTML = squads.map((squad, row) => `
     <div class="mb-row${row === current ? ' selected' : ''}" data-row="${row}" style="--team:${squad.color}">
@@ -59,7 +58,7 @@ function renderMatch() {
       ${squad.players.map((player, slot) => { const op = matchOp(player.operator); return `<div class="mb-slot"><button type="button" class="mb-op" id="mbOp-${row}-${slot}" data-slot="${slot}" aria-pressed="${row === current && slot === matchSlot}" title="${escapeText(op ? `${op.name} · double-click to change` : 'Choose an operator')}" aria-label="${escapeText(`${squad.name}, ${op ? op.name : `choose operator ${slot + 1}`}`)}" style="--role:${MATCH_ROLES[op?.role] || '#31515b'}">${matchFace(op)}</button><input class="mb-name" id="mbName-${row}-${slot}" data-name="${slot}" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Player ${slot + 1}" title="${escapeText(player.name || 'Type the player name')}" aria-label="${escapeText(`${squad.name}, player ${slot + 1} name`)}" value="${escapeText(player.name)}"></div>`; }).join('')}
       ${squad.players.some(player => matchOp(player.operator)) ? `<button type="button" class="mb-clear" id="mbClear-${row}" data-clear title="Clear operators" aria-label="Clear ${escapeText(squad.name)} operators">×</button>` : ''}
     </div>`).join('') + others.map(item => `
-    <div class="mb-row other${item.id === doc.active ? ' selected' : ''}" style="--team:${item.color}"><button type="button" class="mb-tag" data-other="${escapeText(item.id)}" aria-pressed="${item.id === doc.active}"><strong>${escapeText(item.name)}</strong><small>${matchPoints(item)} points · not on the squad board</small></button></div>`).join('');
+    <div class="mb-row other${item.id === doc.active ? ' selected' : ''}" style="--team:${item.color}"><button type="button" class="mb-tag" data-other="${escapeText(item.id)}" aria-pressed="${item.id === doc.active}"><strong>${escapeText(item.name)}</strong><small>${matchPoints(item)} points · only on this map</small></button><button type="button" class="mb-add" data-add="${escapeText(item.id)}">Add to squads</button></div>`).join('');
 
   $('matchClearAll').disabled = !squads.some(squad => squad.players.some(player => matchOp(player.operator)));
   $('matchCleared').hidden = !matchCleared;
@@ -99,7 +98,7 @@ function selectMatchSquad(squad) {
   let item = matchTeam(squad);
   if (!item) {
     if (doc.teams.length >= 24) { tell('This map already has 24 teams. Remove one in the Rotation plotter first.'); return false; }
-    item = {...makeTeam(doc.teams.length), name: squad.name, color: squad.color};
+    item = {...makeTeam(doc.teams.length), squadId: squad.squadId, name: squad.name, color: squad.color};
     doc.teams.push(item);
   }
   doc.active = item.id;
@@ -111,7 +110,7 @@ function selectMatchSquad(squad) {
 function startMatch() {
   matchSquads(true);
   const squads = readMatchSquads();
-  if (squads.length && !squads.some(squad => sameName(squad.name, team().name))) doc.active = (matchTeam(squads[0]) || team()).id;
+  if (squads.length && !squads.some(squad => sameSquad(squad, team()))) doc.active = (matchTeam(squads[0]) || team()).id;
   renderTeams(); renderRoutes();
 }
 
@@ -142,6 +141,16 @@ function setMatchOperator(key) {
 }
 
 $('matchSquads').addEventListener('click', event => {
+  const add = event.target.closest('[data-add]');
+  if (add) {
+    const item = doc.teams.find(entry => entry.id === add.dataset.add);
+    item.squadId = newSquadId();
+    saveMatchSquads([...readMatchSquads(), {squadId: item.squadId, tag: item.name.trim().slice(0, 24), color: item.color, open: false, players: [0, 1, 2].map(() => ({name: '', operator: ''}))}]);
+    doc.active = item.id;
+    renderTeams(); renderRoutes(); persist();
+    tell(`${item.name} added to the Squad board`);
+    return;
+  }
   const other = event.target.closest('[data-other]');
   if (other) { doc.active = other.dataset.other; renderTeams(); renderRoutes(); persist(); return; }
   const row = Number(event.target.closest('[data-row]')?.dataset.row);
@@ -165,7 +174,7 @@ $('matchSquads').addEventListener('input', event => {
     event.target.title = event.target.value || 'Type the player name';
     saveMatchSquads(squads);
     // The squad list is left alone so typing is not interrupted.
-    renderMatchDetail(squads, squads.findIndex(squad => sameName(squad.name, team().name)));
+    renderMatchDetail(squads, squads.findIndex(squad => sameSquad(squad, team())));
     return;
   }
   if (event.target.type !== 'color') return;
@@ -179,7 +188,7 @@ $('matchSquads').addEventListener('input', event => {
   if (item) { item.color = squad.color; renderRoutes(); persist(); }
 });
 $('matchDetail').addEventListener('click', event => {
-  if (event.target.id === 'mbChange') openMatchPicker(readMatchSquads().findIndex(squad => sameName(squad.name, team().name)), matchSlot);
+  if (event.target.id === 'mbChange') openMatchPicker(readMatchSquads().findIndex(squad => sameSquad(squad, team())), matchSlot);
 });
 $('matchClearAll').addEventListener('click', () => clearMatchOperators(readMatchSquads().map((squad, row) => row), 'All operators'));
 $('matchUndo').addEventListener('click', () => {
@@ -200,7 +209,7 @@ $('matchRead').addEventListener('click', event => {
   const copy = event.target.closest('[data-copy-read]');
   if (!copy) return;
   const squads = readMatchSquads();
-  copyCompRead(copy, squads.find(squad => sameName(squad.name, team().name)), squads);
+  copyCompRead(copy, squads.find(squad => sameSquad(squad, team())), squads);
 });
 $('matchPicker').addEventListener('click', event => {
   // The second half of a double click must not pick or close anything.
@@ -224,5 +233,8 @@ $('matchSquads').addEventListener('keydown', event => {
 });
 // Squads edited in another tab show up here straight away.
 window.addEventListener('storage', event => {
-  if (event.key === SQUAD_KEY && document.body.classList.contains('match-view')) { matchCleared = null; startMatch(); }
+  if (event.key !== SQUAD_KEY || !doc || gesture) return;
+  matchCleared = null;
+  if (document.body.classList.contains('match-view')) startMatch();
+  else { matchSquads(false); renderTeams(); renderRoutes(); }
 });

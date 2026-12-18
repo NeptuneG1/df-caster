@@ -851,7 +851,7 @@
     </dialog>
   </main>
 
-  <script src="workspace.js?v=d15e9437"></script>
+  <script src="workspace.js?v=437cf2eb"></script>
   <script src="operators-data.js?v=4df1a7e0"></script>
   <script src="comp-read.js?v=db74d0db"></script>
   <script>
@@ -1081,13 +1081,11 @@
       renderComposition();
     }
 
-    const emptySquad = (tag, color) => ({tag, color, open:false, players:Array.from({length:3}, () => ({name:'', operator:''}))});
-    let squads = DEFAULT_SQUADS.map((tag,index) => emptySquad(tag, SQUAD_COLORS[index]));
-    try {
-      const saved = JSON.parse(localStorage.getItem(SQUAD_KEY) || 'null');
-      if (Array.isArray(saved)) squads = saved.map((item,index) => {
+    const emptySquad = (tag, color, id = newSquadId()) => ({id, tag, color, open:false, players:Array.from({length:3}, () => ({name:'', operator:''}))});
+    function readSquads() {
+      return savedSquads().map((item,index) => {
         const color = /^#[0-9a-f]{6}$/i.test(item?.color) ? item.color : SQUAD_COLORS[index % SQUAD_COLORS.length];
-        const squad = emptySquad(safeText(item?.tag).slice(0,24), color);
+        const squad = emptySquad(safeText(item?.tag).slice(0,24), color, item?.id);
         squad.open = item?.open === true;
         squad.readOpen = item?.readOpen === true;
         squad.players = squad.players.map((_, slot) => {
@@ -1096,7 +1094,8 @@
         });
         return squad;
       });
-    } catch (error) { console.warn('Saved squads could not be read:', error.message); }
+    }
+    let squads = readSquads();
     // Start in edit mode until at least one operator has been chosen.
     let squadEditing = !squads.some(squad => squad.players.some(player => player.operator));
 
@@ -1894,7 +1893,10 @@
         const slot = Number(pick.dataset.squadOp);
         const player = squad.players[slot];
         openPicker(`${squad.tag || 'Squad'} · ${player.name || `Player ${slot+1}`}`, player.operator, key => {
-          player.operator = key;
+          // Looked up again, in case the squads were refreshed while the picker was open.
+          const target = squads.find(item => item.id === squad.id);
+          if (!target) return;
+          target.players[slot].operator = key;
           lastCleared = null;
           saveSquads();
           renderSquads();
@@ -1930,6 +1932,17 @@
       saveSquads();
       renderSquads();
       document.getElementById(`squadTag-${squads.length-1}`).focus();
+    });
+    // Changes made on the Match board or plotter in another window show up here straight away.
+    window.addEventListener('storage', event => {
+      if (event.key !== SQUAD_KEY) return;
+      const active = document.activeElement;
+      const caret = active?.matches?.('input.field') ? [active.selectionStart, active.selectionEnd] : null;
+      squads = readSquads();
+      lastCleared = null;
+      renderSquads();
+      const again = active?.id && squadRows.contains(document.getElementById(active.id)) && document.getElementById(active.id);
+      if (again) { again.focus(); if (caret) again.setSelectionRange(...caret); }
     });
     window.addEventListener('hashchange', setBuilderView);
     setBuilderView();

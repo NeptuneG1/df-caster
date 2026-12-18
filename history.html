@@ -28,13 +28,14 @@
     .mix{display:flex;gap:2px;height:14px;margin:10px 0 8px;border-radius:4px;overflow:hidden}.mix i{min-width:2px}
     .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:#d7e6e2}.key i{display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:3px}.key b{font-variant-numeric:tabular-nums}
     .met li b{color:#ecfff9}
-    .tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;align-items:start;margin-top:18px}.tables.all h3{margin-top:8px}
+    .tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;align-items:start;margin-top:18px}
+    .intros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.intros button{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:baseline;gap:4px 12px;padding:14px 16px;border-left:5px solid var(--team);text-align:left}.intros strong{font-size:18px}.intros small{font-size:14px;font-weight:500;color:#a3bdbf}.intros span{grid-column:1/-1;font-size:17px;font-weight:500;line-height:1.45;color:#d7e6e2}
     .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
     th,td{padding:9px 8px;border-bottom:1px solid #1d3a43;text-align:right;font-size:15px;white-space:nowrap}th{color:#a3bdbf;font-size:13px;font-weight:600}th:first-child,td:first-child{text-align:left}td:nth-child(2){font-weight:700}
     tr.final td:first-child{color:#64f4cf;font-weight:600}.met{padding-left:20px;font-size:15px;line-height:1.5;color:#d7e6e2}.met li+li{margin-top:5px}tr.on td{background:#133c3d}tr.on td:first-child{font-weight:700}#compare tbody tr{cursor:pointer}#compare tbody tr:hover td{background:#10252b}#compare tbody tr.on:hover td{background:#133c3d}
     #compare td{padding-top:4px;padding-bottom:4px}#compare td button{min-height:28px;padding:0 4px;border:0;background:none;font-size:15px}
     .help{margin-top:8px;color:#a3bdbf;font-size:14px;line-height:1.5}
-    @media(max-width:1000px){body{display:block;height:auto;padding:10px 8px}body>*+*{margin-top:8px}main{display:block}.split{display:block}.tables{grid-template-columns:minmax(0,1fr)}.panel{padding:14px;overflow:visible}#teams{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:1000px){body{display:block;height:auto;padding:10px 8px}body>*+*{margin-top:8px}main{display:block}.split{display:block}.tables,.intros{grid-template-columns:minmax(0,1fr)}.panel{padding:14px;overflow:visible}#teams{grid-template-columns:repeat(4,minmax(0,1fr))}}
     @media(max-width:600px){th,td{padding:8px 5px;font-size:14px}.quote{font-size:20px}}
   </style>
 </head>
@@ -99,8 +100,10 @@
     <div class="split"><div id="story"><h3>Storyline</h3><ul>${team.story.map(item => `<li>${escapeText(item)}</li>`).join('')}</ul></div>
       <div>${metHtml(team)}<h3>Rule to mention</h3><p>${escapeText(team.rule)}</p>${team.checks.map(item => `<h3>Confirm first</h3><p class="check">${escapeText(item)}</p>`).join('')}</div></div>
     <div class="tables">${team.rounds.map((f, index) => roundHtml(f, index, team)).join('')}</div>${compareHtml(team)}`;
-  const openingHtml = () => `<h2>Opening line</h2><p class="quote"><small>Say on air</small>${escapeText(TEAM_HISTORY.opening)}</p><p class="help">Choose a team above for its storyline. Q1 and Q2 are the two qualifier rounds. § is the rulebook section. Tonight's finalists are in green.</p>
-    ${compareHtml()}<div class="tables all">${[1, 0].map(round => Object.keys(TEAM_HISTORY.lobbies[round]).map(number => lobbyHtml(round, number)).join('')).join('')}</div>`;
+  // The start of the show: one line, then a short introduction for each squad.
+  const openingHtml = () => `<h2>Start the show</h2><p class="quote"><small>Say on air</small>${escapeText(TEAM_HISTORY.opening)}</p>
+    <h3>Then introduce the six squads</h3><div class="intros">${TEAMS.map(team => `<button type="button" id="intro-${team.tag}" data-team="${team.tag}" style="--team:${colorOf(team.tag)}"><strong>${escapeText(team.name)}</strong><small>${escapeText(team.nick)}</small><span>${escapeText(team.air)}</span></button>`).join('')}</div>
+    <p class="help">Tap a squad for its full story and results.</p>`;
 
   function render() {
     const team = chosen();

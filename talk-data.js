@@ -179,3 +179,30 @@ const TALK_LIVE = [
   "Last round. Decode it, or we count the points."
  ]
 ];
+// What to say when a squad wins the title: by decode, on points after round 9, then their story.
+const TALK_CHAMPIONS = [
+ {"tag": "521", "name": "521 Esports", "names": "Aleo, HaiSak1, Ting2k5_1, wNwtr_2",
+  "brick": "The decode is done! 521 Esports are your AOC Masters champions!",
+  "points": "Nine rounds, and the points say it all! 521 Esports are your AOC Masters champions!",
+  "story": ["They came into this final with the fewest qualifier points of all six squads. Twenty-two points in their first lobby. Nobody was picking them.", "And now nobody is above them. From the bottom of the list to the top of the podium, 521 are the champions!"]},
+ {"tag": "EZQ", "name": "EZQ E-sport", "names": "Envyx, Aim2hit, HAWKEZ, Imserr",
+  "brick": "They've got the brick, and they've got the title! EZQ are your AOC Masters champions!",
+  "points": "We count the points, and it's EZQ! EZQ are your AOC Masters champions!",
+  "story": ["Second place in the first qualifier. Second place again in the next one, even with more points than the winner.", "Always one step away. Well, not tonight. Tonight, EZQ finally finish first, and they picked the best possible day to do it!"]},
+ {"tag": "LP", "name": "Little Pig", "names": "Lasthope, MaryJane, qeap, Zeliansy",
+  "brick": "They close it again! Little Pig are your AOC Masters champions!",
+  "points": "All nine rounds, and they are still on top! Little Pig are your AOC Masters champions!",
+  "story": ["Two qualifiers, two lobby wins, and both of them finished early. Everybody in this lobby knew what Little Pig could do.", "Knowing it is one thing. Stopping it is another. Three lobbies, three wins, and the biggest one of all is theirs!"]},
+ {"tag": "ROG", "name": "ROG Community ID", "names": "Array RED, Krekko, Ndawg, Zhavia",
+  "brick": "The brick is decoded, and it's all over! ROG Community are your AOC Masters champions!",
+  "points": "It goes to points, and nobody has more! ROG Community are your AOC Masters champions!",
+  "story": ["In the first qualifier they won with the brick. In the second, they fought their way through with kills.", "We asked which ROG would show up tonight. Now we know. The one that lifts the trophy!"]},
+ {"tag": "RXT", "name": "RXT", "names": "Erina, Na1Cha, Zhan",
+  "brick": "That's the decode, and that's the tournament! RXT are your AOC Masters champions!",
+  "points": "Count them up, and it's RXT! RXT are your AOC Masters champions!",
+  "story": ["They lost their first qualifier lobby to Onic. Then they walked into a lobby full of qualifier winners, and beat every one of them.", "So maybe we should have seen this coming. The giant slayers had one more lobby to take, and they took it!"]},
+ {"tag": "UC", "name": "UNDERCOVER", "names": "Mfy.webp, MRY.webp, PizzaBOYY, Xavy",
+  "brick": "No more hiding now! UNDERCOVER decode it, and they are your AOC Masters champions!",
+  "points": "Nine rounds, and they finish on top! UNDERCOVER are your AOC Masters champions!",
+  "story": ["They won their first qualifier. They won their second qualifier. No finalist scored more on the way here.", "Everybody had a target on them, and it still wasn't enough. The frontrunners started in front, and they finish in front!"]}
+];

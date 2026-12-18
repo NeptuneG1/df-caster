@@ -33,6 +33,8 @@
     textarea{width:100%;min-height:55vh;padding:14px;border:1px solid #31515b;border-radius:10px;background:#061013;color:#ecfff9;font:400 17px/1.5 Inter,system-ui,sans-serif;resize:vertical}textarea:focus{outline:2px solid #64f4cf}
     .edit-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.help{margin:0 0 10px;color:#a3bdbf;font-size:14px;line-height:1.5}
     dl{display:grid;gap:18px}dt{color:#a3bdbf;font-size:15px}dd{margin:3px 0 0;font-size:var(--size);font-weight:600;line-height:1.35}
+    #champs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:20px}#champs button{min-height:52px;border-bottom:4px solid var(--team);font-size:17px}#body .story{font-weight:400;line-height:1.5}.story p{max-width:60ch}.story p+p{margin-top:.6em}
+    @media(max-width:600px){#champs{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:1150px){.columns{grid-template-columns:minmax(0,1fr)}aside{padding-top:18px;border-top:1px solid #244047}}
     @media(max-width:850px){
       body{display:block;height:auto;padding:10px 8px}main{display:block;margin-top:8px}
@@ -59,11 +61,11 @@
   </section>
 </main>
 <script src="workspace.js?v=29226bb6"></script>
-<script src="talk-data.js?v=0d6b48d9"></script>
+<script src="talk-data.js?v=ddc8007c"></script>
 <script>
   const $ = id => document.getElementById(id);
   const VIEW_KEY = 'df-caster-talk-view', EDIT_KEY = 'df-caster-talk-edits', CUT = '[CUT HERE IF SHORT]';
-  const PAGES = [...TALK_SLIDES, {id: 'live', no: '★', title: 'Live moments'}];
+  const PAGES = [...TALK_SLIDES, {id: 'live', no: '★', title: 'Live moments'}, {id: 'champions', no: '1st', title: 'Champions'}];
   const read = key => { try { return JSON.parse(localStorage.getItem(key) || 'null') || {}; } catch { return {}; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
   const view = {length: 'full', size: 22, ...read(VIEW_KEY)};
@@ -76,7 +78,7 @@
   const paragraphs = text => text.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean).map(part => `<p>${escapeText(part).replace(/\n/g, '<br>')}</p>`).join('');
 
   function render(top = true) {
-    const index = current(), page = PAGES[index], live = page.id === 'live';
+    const index = current(), page = PAGES[index], live = !page.script;
     view.page = page.id;
     write(VIEW_KEY, view);
     document.documentElement.style.setProperty('--size', `${view.size}px`);
@@ -87,7 +89,14 @@
     document.querySelector('[data-size="-2"]').disabled = view.size <= 16;
     document.querySelector('[data-size="2"]').disabled = view.size >= 40;
     $('edit').hidden = live || editing;
-    if (live) {
+    if (page.id === 'champions') {
+      const team = TALK_CHAMPIONS.find(item => item.tag === view.champion) || TALK_CHAMPIONS[0], squads = readSquadTeams();
+      const colorOf = tag => squads.find(squad => squad.name.toLowerCase() === tag.toLowerCase())?.color || SQUAD_COLORS[Math.max(0, DEFAULT_SQUADS.indexOf(tag))];
+      $('time').textContent = 'Wait for the officials to confirm the winner';
+      $('body').innerHTML = `<div id="champs" role="group" aria-label="Who won?">${TALK_CHAMPIONS.map(item => `<button type="button" id="champ-${item.tag}" data-champion="${item.tag}" aria-pressed="${item === team}" style="--team:${colorOf(item.tag)}">${item.tag}</button>`).join('')}</div>
+        <h2>${escapeText(team.name)} win it</h2><dl><div><dt>They decode the winning brick</dt><dd>${escapeText(team.brick)}</dd></div><div><dt>Nobody closes, and points decide it after round 9</dt><dd>${escapeText(team.points)}</dd></div>
+        <div><dt>Then tell their story</dt><dd class="story">${team.story.map(part => `<p>${escapeText(part)}</p>`).join('')}</dd></div><div><dt>Name the champions</dt><dd>${escapeText(team.names)}</dd></div></dl>`;
+    } else if (live) {
       $('time').textContent = 'Tap a slide to go back to the scripts';
       $('body').innerHTML = `<h2>Live moments</h2><dl>${TALK_LIVE.map(([when, line]) => `<div><dt>${escapeText(when)}</dt><dd>${escapeText(line)}</dd></div>`).join('')}</dl>`;
     } else {
@@ -126,8 +135,9 @@
   document.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    const {go: id, length, size, step: by} = button.dataset;
+    const {go: id, length, size, step: by, champion} = button.dataset;
     if (id) go(id);
+    else if (champion) { view.champion = champion; render(); $(`champ-${champion}`).focus(); }
     else if (length) { view.length = length; render(false); }
     else if (size) {
       view.size = Math.min(40, Math.max(16, view.size + Number(size)));

@@ -6,7 +6,7 @@
   <title>Delta Force — Caster tools</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app/icon-192.png"><meta name="theme-color" content="#040c10"><script defer src="app.js?v=1edfe66a"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="workspace.css?v=23c91d0f">
+  <link rel="stylesheet" href="workspace.css?v=414c23ab">
   <script>
     // Skip the welcome screen when this browser has already been through it.
     try { if (localStorage.getItem('df-caster-signed-in')) document.documentElement.classList.add('signed-in'); } catch {}
@@ -25,6 +25,7 @@
     .grid{display:grid;gap:8px;overflow:auto;padding:2px;align-content:start;grid-auto-rows:max-content}
     #operators{grid-template-columns:repeat(6,minmax(0,1fr))}
     #weapons{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+    .panel-head .shape-switch{margin:-8px 0 -8px auto;min-height:34px}.panel-head .shape-switch+a{margin-left:6px}
     .grid p{grid-column:1/-1;color:#a3bdbf;padding:8px}
     .op-tile{padding:0;overflow:hidden;border:1px solid #31515b;border-bottom:3px solid var(--role);border-radius:10px;background:#081418;color:#ecfff9;font:600 .82rem Inter,system-ui,sans-serif;cursor:pointer}
     .op-tile:hover{background:#10252b;border-color:var(--role)}
@@ -72,7 +73,7 @@
     <div class="grid" id="operators"></div>
   </section>
   <section class="panel" aria-labelledby="wpTitle">
-    <div class="panel-head"><h2 id="wpTitle">Weapons</h2><span id="wpCount"></span><a href="weapon.html">All stats</a></div>
+    <div class="panel-head"><h2 id="wpTitle">Weapons</h2><span id="wpCount"></span><button type="button" class="shape-switch" id="silhouettes" aria-pressed="false">White silhouettes</button><a href="weapon.html">All stats</a></div>
     <div class="chip-row" id="types" role="group" aria-label="Weapon type"></div>
     <div class="grid" id="weapons"></div>
   </section>
@@ -87,7 +88,7 @@
     <button type="submit">Enter</button>
   </form>
 </div>
-<script src="workspace.js?v=ce1b6b6e"></script>
+<script src="workspace.js?v=29226bb6"></script>
 <script src="operators-data.js?v=4df1a7e0"></script>
 <script src="weapons-data.js?v=20ef8acb"></script>
 <script>
@@ -152,6 +153,7 @@
     event.target.reset();
     document.documentElement.classList.add('signed-in');
   });
+  setupSilhouettes($('silhouettes'));
   $('search').addEventListener('input', render);
   $('source').innerHTML = WEAPON_SOURCE;
   render();

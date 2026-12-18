@@ -89,6 +89,19 @@ function weaponTile(weapon, active = false, note = '') {
   return `<button type="button" class="weapon-tile${active ? ' active' : ''}" data-weapon="${weapon.id}" aria-pressed="${active}" style="--type:${WEAPON_COLORS[weapon.type]}" title="${escapeText(weapon.name)} · ${WEAPON_TYPES[weapon.type]}"><span class="weapon-img">${weaponPicture(weapon)}</span><span class="weapon-tile-name">${escapeText(weapon.name)}</span>${note ? `<small>${escapeText(note)}</small>` : ''}</button>`;
 }
 
+// Switch between weapon photos and white silhouettes. The choice is shared by every page on this browser.
+function setupSilhouettes(button) {
+  const KEY = 'df-caster-silhouettes';
+  const show = on => { document.documentElement.classList.toggle('silhouettes', on); button.setAttribute('aria-pressed', on); };
+  let on = false;
+  try { on = localStorage.getItem(KEY) === 'on'; } catch {}
+  show(on);
+  button.addEventListener('click', () => {
+    on = !on;
+    show(on);
+    try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch {}
+  });
+}
 // Type buttons with their colours, which also work as the colour legend.
 const weaponTypeChips = current => ['All', ...Object.keys(WEAPON_TYPES)].map(type => `<button type="button" data-type="${type}" aria-pressed="${type === current}"${WEAPON_TYPES[type] ? ` title="${WEAPON_TYPES[type]}"` : ''}>${WEAPON_COLORS[type] ? `<i style="background:${WEAPON_COLORS[type]}"></i>` : ''}${type}</button>`).join('');
 // Tiles under a heading for each type. The list must already be in type order.

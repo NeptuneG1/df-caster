@@ -63,3 +63,6 @@ body::before{background:none}
 .skill-row>div{min-width:0}
 
 .role-mark{position:absolute;right:5%;bottom:4%;width:22%;aspect-ratio:1;background:center/contain no-repeat;filter:brightness(0) invert(1) drop-shadow(0 0 2px #000)}
+/* White weapon silhouettes */
+.silhouettes .weapon-img{background:#10262e}.silhouettes .weapon-tile.active .weapon-img{background:#1c4a48}.silhouettes .weapon-img img{filter:brightness(0) invert(1)}
+.shape-switch{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:38px;padding:0 12px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#b7d6d4;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}.shape-switch::before{content:"";width:28px;height:16px;border-radius:8px;background:radial-gradient(circle at 8px 8px,#a3bdbf 5.5px,#0000 6px),#1d3a43}.shape-switch[aria-pressed=true]{color:#64f4cf;border-color:#64f4cf}.shape-switch[aria-pressed=true]::before{background:radial-gradient(circle at 20px 8px,#061013 5.5px,#0000 6px),#64f4cf}.shape-switch:hover{border-color:#64f4cf}.shape-switch:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}

@@ -6,7 +6,7 @@
   <title>Delta Force — Weapons</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app/icon-192.png"><meta name="theme-color" content="#040c10"><script defer src="app.js?v=1edfe66a"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="workspace.css?v=23c91d0f">
+  <link rel="stylesheet" href="workspace.css?v=414c23ab">
   <style>
     *{box-sizing:border-box;margin:0}
     body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:560px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}
@@ -37,6 +37,7 @@
 <div class="controls">
   <div class="chip-row" id="types" role="group" aria-label="Weapon type"></div>
   <input class="field" id="search" type="search" placeholder="Search name or ammo" aria-label="Search weapons">
+  <button type="button" class="shape-switch" id="silhouettes" aria-pressed="false">White silhouettes</button>
   <select class="select" id="sort" aria-label="Sort weapons"><option value="default">Sort: type, then name</option><option value="name">Name</option><option value="0">Operations damage</option><option value="2">Fire rate</option><option value="3">Magazine size</option></select>
 </div>
 <main class="wrapper">
@@ -44,7 +45,7 @@
   <section class="panel" id="weaponDetail" aria-live="polite"></section>
 </main>
 <p class="data-note" id="source"></p>
-<script src="workspace.js?v=ce1b6b6e"></script>
+<script src="workspace.js?v=29226bb6"></script>
 <script src="weapons-data.js?v=20ef8acb"></script>
 <script>
   const $ = id => document.getElementById(id);
@@ -81,6 +82,7 @@
     $('weaponDetail').innerHTML = weaponSheet(selected);
     if (matchMedia('(max-width:1000px)').matches) $('weaponDetail').scrollIntoView({block:'start'});
   });
+  setupSilhouettes($('silhouettes'));
   $('search').addEventListener('input', renderList);
   $('sort').addEventListener('change', renderList);
   $('source').innerHTML = WEAPON_SOURCE;

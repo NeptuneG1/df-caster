@@ -15,6 +15,7 @@
   ],
   "shortcuts": [
     {"name": "Match board", "url": "./map.html#match", "icons": [{"src": "assets/app/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Talking points", "url": "./talk.html", "icons": [{"src": "assets/app/icon-192.png", "sizes": "192x192"}]},
     {"name": "Mechanics", "url": "./mechanics.html", "icons": [{"src": "assets/app/icon-192.png", "sizes": "192x192"}]}
   ]
 }

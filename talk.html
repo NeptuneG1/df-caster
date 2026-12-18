@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delta Force — Talking points</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app/icon-192.png"><meta name="theme-color" content="#040c10"><script defer src="app.js?v=b6e76dd3"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="workspace.css?v=685e97bd">
+  <style>
+    *{box-sizing:border-box;margin:0}
+    [hidden]{display:none!important}
+    body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+    main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:8px;min-height:0}
+    .panel{border:1px solid #244047;border-radius:14px;background:#08151b;min-height:0}
+    button{min-height:40px;padding:6px 13px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+    button:hover:not(:disabled){border-color:#64f4cf}button:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+    button[aria-pressed=true],button[aria-current=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf}
+    #list{display:flex;flex-direction:column;gap:5px;padding:8px;overflow:auto}
+    #list button{display:flex;gap:10px;align-items:center;min-height:46px;flex:none;text-align:left}
+    #list b{flex:none;width:28px;color:#a3bdbf;font-variant-numeric:tabular-nums}#list [aria-current=true] b{color:inherit}
+    .reader{display:grid;grid-template-rows:auto minmax(0,1fr)}
+    .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #244047}
+    .bar>span{margin-right:auto;color:#a3bdbf;font-size:14px}
+    .group{display:flex;gap:6px}
+    #body{overflow:auto;padding:20px 24px 32px}
+    #body h2{font-size:1.5rem;margin-bottom:12px}
+    .columns{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+    #script p{max-width:60ch;margin-bottom:.85em;font-size:var(--size);line-height:1.5}
+    #script .cut{display:flex;align-items:center;gap:12px;max-width:none;color:#efcc61;font-size:14px;font-weight:600}#script .cut::before,#script .cut::after{content:"";flex:1;height:1px;background:#efcc61}
+    aside h3{margin:0 0 8px;font-size:1rem;color:#64f4cf}aside section+section{margin-top:22px}
+    aside p,aside li{font-size:15px;line-height:1.5;color:#d7e6e2}aside p+p{margin-top:8px}aside ul{padding-left:18px}aside li+li{margin-top:6px}
+    textarea{width:100%;min-height:55vh;padding:14px;border:1px solid #31515b;border-radius:10px;background:#061013;color:#ecfff9;font:400 17px/1.5 Inter,system-ui,sans-serif;resize:vertical}textarea:focus{outline:2px solid #64f4cf}
+    .edit-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.help{margin:0 0 10px;color:#a3bdbf;font-size:14px;line-height:1.5}
+    dl{display:grid;gap:18px}dt{color:#a3bdbf;font-size:15px}dd{margin:3px 0 0;font-size:var(--size);font-weight:600;line-height:1.35}
+    @media(max-width:1150px){.columns{grid-template-columns:minmax(0,1fr)}aside{padding-top:18px;border-top:1px solid #244047}}
+    @media(max-width:850px){
+      body{display:block;height:auto;padding:10px 8px}main{display:block;margin-top:8px}
+      #list{flex-direction:row;overflow-x:auto;margin-bottom:8px}#list button{white-space:nowrap}#list b{width:auto}
+      .bar{position:sticky;top:0;z-index:1;background:#08151b;border-radius:14px 14px 0 0}.bar>span{width:100%}#body{overflow:visible;padding:16px 14px 28px}
+    }
+  </style>
+</head>
+<body>
+<header class="workspace-header">
+      <div class="brand"><img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo"><div class="brand-copy"><div class="eyebrow">Talking points</div><h1>DELTA FORCE</h1></div></div>
+      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html">Home</a><a data-page="match" href="map.html#match">Match board</a><a data-page="talk" aria-current="page" href="talk.html">Talking points</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="mechanics" href="mechanics.html">Mechanics</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
+    </header>
+<main>
+  <nav class="panel" id="list" aria-label="Slides in show order"></nav>
+  <section class="panel reader" aria-label="Script">
+    <div class="bar"><span id="time" role="status"></span>
+      <div class="group" role="group" aria-label="Script length"><button type="button" data-length="full">Full</button><button type="button" data-length="short">Short</button></div>
+      <div class="group" role="group" aria-label="Text size"><button type="button" data-size="-2" aria-label="Smaller text">A−</button><button type="button" data-size="2" aria-label="Bigger text">A+</button></div>
+      <button type="button" id="edit">Edit script</button>
+      <div class="group"><button type="button" data-step="-1">Back</button><button type="button" data-step="1">Next</button></div>
+    </div>
+    <div id="body" tabindex="0"></div>
+  </section>
+</main>
+<script src="workspace.js?v=437cf2eb"></script>
+<script src="talk-data.js?v=0d6b48d9"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const VIEW_KEY = 'df-caster-talk-view', EDIT_KEY = 'df-caster-talk-edits', CUT = '[CUT HERE IF SHORT]';
+  const PAGES = [...TALK_SLIDES, {id: 'live', no: '★', title: 'Live moments'}];
+  const read = key => { try { return JSON.parse(localStorage.getItem(key) || 'null') || {}; } catch { return {}; } };
+  const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+  const view = {length: 'full', size: 22, ...read(VIEW_KEY)};
+  let editing = false;
+
+  const current = () => Math.max(0, PAGES.findIndex(page => page.id === (location.hash.slice(1) || view.page)));
+  const scriptOf = page => { const edits = read(EDIT_KEY); return typeof edits[page.id] === 'string' ? edits[page.id] : page.script; };
+  // Spoken at about 150 words a minute, rounded to 5 seconds.
+  const timeOf = text => { const seconds = Math.max(5, Math.round((text.match(/\S+/g) || []).length / 150 * 12) * 5); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; };
+  const paragraphs = text => text.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean).map(part => `<p>${escapeText(part).replace(/\n/g, '<br>')}</p>`).join('');
+
+  function render(top = true) {
+    const index = current(), page = PAGES[index], live = page.id === 'live';
+    view.page = page.id;
+    write(VIEW_KEY, view);
+    document.documentElement.style.setProperty('--size', `${view.size}px`);
+    $('list').innerHTML = PAGES.map((item, i) => `<button type="button" data-go="${item.id}" aria-current="${i === index}"><b>${item.no}</b>${escapeText(item.title)}</button>`).join('');
+    document.querySelectorAll('[data-length]').forEach(button => { button.setAttribute('aria-pressed', button.dataset.length === view.length); button.disabled = live || editing; });
+    document.querySelector('[data-step="-1"]').disabled = index === 0;
+    document.querySelector('[data-step="1"]').disabled = index === PAGES.length - 1;
+    document.querySelector('[data-size="-2"]').disabled = view.size <= 16;
+    document.querySelector('[data-size="2"]').disabled = view.size >= 40;
+    $('edit').hidden = live || editing;
+    if (live) {
+      $('time').textContent = 'Tap a slide to go back to the scripts';
+      $('body').innerHTML = `<h2>Live moments</h2><dl>${TALK_LIVE.map(([when, line]) => `<div><dt>${escapeText(when)}</dt><dd>${escapeText(line)}</dd></div>`).join('')}</dl>`;
+    } else {
+      const text = scriptOf(page), [short, ...rest] = text.split(CUT), long = rest.join('\n\n');
+      $('time').textContent = long.trim() ? `Full ${timeOf(short + ' ' + long)} · Short ${timeOf(short)}` : `About ${timeOf(short)}`;
+      $('body').innerHTML = `<h2>${escapeText(page.title)}</h2>` + (editing ? `
+        <p class="help">Leave an empty line between paragraphs. The short version stops at ${CUT}. Your changes save only on this browser.</p>
+        <textarea id="text" aria-label="Script for ${escapeText(page.title)}"></textarea>
+        <div class="edit-actions"><button type="button" id="save">Save</button><button type="button" id="cancel">Cancel</button>${text !== page.script ? '<button type="button" id="original">Use the original script</button>' : ''}</div>` : `
+        <div class="columns"><div id="script">${paragraphs(short)}${long.trim() && view.length === 'full' ? `<p class="cut">Short version stops here</p>${paragraphs(long)}` : ''}</div>
+        <aside><section><h3>One-liner</h3>${page.lines.map(line => `<p>${escapeText(line)}</p>`).join('')}</section><section><h3>Talking points</h3><ul>${page.points.map(point => `<li>${escapeText(point)}</li>`).join('')}</ul></section><section><h3>Rule check</h3><p>${escapeText(page.check)}</p></section></aside></div>`);
+      if (editing) { $('text').value = text; $('text').focus(); $('text').setSelectionRange(0, 0); }
+    }
+    if (top) {
+      $('body').scrollTop = 0;
+      if (matchMedia('(max-width:850px)').matches) scrollTo(0, 0);
+      $('list').querySelector('[aria-current=true]').scrollIntoView({block: 'nearest', inline: 'center'});
+    }
+  }
+
+  const unsaved = () => editing && $('text') && $('text').value !== scriptOf(PAGES[current()]);
+  function go(id) {
+    if (unsaved()) { $('time').textContent = 'Save or cancel your changes first'; $('text').focus(); return; }
+    editing = false;
+    location.hash === `#${id}` ? render() : location.hash = id;
+  }
+  function step(by) { const page = PAGES[current() + by]; if (page) go(page.id); }
+  function saveScript(text) {
+    const page = PAGES[current()], edits = read(EDIT_KEY);
+    if (text === null || text === page.script || !text.trim()) delete edits[page.id]; else edits[page.id] = text;
+    if (!write(EDIT_KEY, edits)) { $('time').textContent = 'Browser storage is full. The script was not saved.'; return; }
+    editing = false;
+    render();
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const {go: id, length, size, step: by} = button.dataset;
+    if (id) go(id);
+    else if (length) { view.length = length; render(false); }
+    else if (size) {
+      view.size = Math.min(40, Math.max(16, view.size + Number(size)));
+      document.documentElement.style.setProperty('--size', `${view.size}px`);
+      if (editing) write(VIEW_KEY, view); else render(false);
+    } else if (by) step(Number(by));
+    else if (button.id === 'edit') { editing = true; render(); }
+    else if (button.id === 'cancel') { editing = false; render(); }
+    else if (button.id === 'save') saveScript($('text').value);
+    else if (button.id === 'original') saveScript(null);
+  });
+  // Left and right arrows change slide.
+  document.addEventListener('keydown', event => {
+    if (editing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'ArrowRight') step(1);
+    if (event.key === 'ArrowLeft') step(-1);
+  });
+  window.addEventListener('hashchange', () => { editing = false; render(); });
+  window.addEventListener('beforeunload', event => { if (unsaved()) event.preventDefault(); });
+  render();
+</script>
+</body>
+</html>

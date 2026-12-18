@@ -29,6 +29,7 @@
     .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:#d7e6e2}.key i{display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:3px}.key b{font-variant-numeric:tabular-nums}
     .met li b{color:#ecfff9}
     #past li b,#players li b{color:#ecfff9}.past-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.past-grid article{padding:12px 14px;border:1px solid #29454f;border-left:5px solid var(--team);border-radius:10px;background:#0a1c23}.past-grid h4{margin-bottom:6px;font-size:18px}#past a,#players a{margin-left:4px;padding:4px;color:#64f4cf;font-size:14px}
+    .lineup{color:#64f4cf!important;font-size:16px}.intros em{grid-column:1/-1;font-style:normal;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
     .tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;align-items:start}
     h3 small{margin-left:8px;font-size:14px;font-weight:500;color:#a3bdbf}
     .charts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.charts figure{margin:0;padding:12px 14px;border:1px solid #29454f;border-radius:10px;background:#0a1c23}.charts figcaption{margin-bottom:8px;font-size:14px;font-weight:600}
@@ -54,7 +55,7 @@
   <section class="panel" id="view" tabindex="0" aria-live="polite" aria-label="History"></section>
 </main>
 <script src="workspace.js?v=29226bb6"></script>
-<script src="history-data.js?v=aa26390e"></script>
+<script src="history-data.js?v=7106d541"></script>
 <script>
   const $ = id => document.getElementById(id);
   const VIEW_KEY = 'df-caster-history-view', TEAMS = [...TEAM_HISTORY.teams].sort((a, b) => a.tag.localeCompare(b.tag));
@@ -132,14 +133,14 @@
       <p class="help">${none.length ? `No confirmed results found yet: ${none.map(team => escapeText(team.name)).join(', ')}. ` : ''}Matched by in-game name. Check with production before saying it on air.</p></div>`;
   }
   // One page per team, in reading order: what to say, the story, each qualifier with its lobby, then all six squads.
-  const teamHtml = team => `<div class="title"><h2>${escapeText(team.name)}</h2><p class="nick">${escapeText(team.nick)}</p></div>
+  const teamHtml = team => `<div class="title"><h2>${escapeText(team.name)}</h2><p class="nick">${escapeText(team.nick)}</p></div><p class="lineup nick"><b>Lineup:</b> ${team.players.map(escapeText).join(', ')}</p>
     <p class="quote"><small>Say on air</small>${escapeText(team.air)}</p>
     <div class="split"><div id="story"><h3>Storyline</h3><ul>${team.story.map(item => `<li>${escapeText(item)}</li>`).join('')}</ul></div>
       <div>${metHtml(team)}<h3>Rule to mention</h3><p>${escapeText(team.rule)}</p>${team.checks.map(item => `<h3>Confirm first</h3><p class="check">${escapeText(item)}</p>`).join('')}</div></div>
     ${pastHtml(team)}${chartsHtml(team)}<h3>Their two qualifiers</h3><div class="tables">${team.rounds.map((f, index) => roundHtml(f, index, team)).join('')}</div>${compareHtml(team)}`;
   // The start of the show: one line, then a short introduction for each squad.
   const openingHtml = () => `<h2>Start the show</h2><p class="quote"><small>Say on air</small>${escapeText(TEAM_HISTORY.opening)}</p>
-    <h3>Then introduce the six squads <small>Tap one for its full story</small></h3><div class="intros">${TEAMS.map(team => `<button type="button" id="intro-${team.tag}" data-team="${team.tag}" style="--team:${colorOf(team.tag)}"><strong>${escapeText(team.name)}</strong><small>${escapeText(team.nick)}</small><span>${escapeText(team.air)}</span></button>`).join('')}</div>
+    <h3>Then introduce the six squads <small>Tap one for its full story</small></h3><div class="intros">${TEAMS.map(team => `<button type="button" id="intro-${team.tag}" data-team="${team.tag}" style="--team:${colorOf(team.tag)}"><strong>${escapeText(team.name)}</strong><small>${escapeText(team.nick)}</small><em class="lineup">${team.players.map(escapeText).join(', ')}</em><span>${escapeText(team.air)}</span></button>`).join('')}</div>
     ${playersHtml()}${chartsHtml()}`;
 
   function render() {

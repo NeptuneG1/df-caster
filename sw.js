@@ -1,9 +1,11 @@
 // Always uses the newest files when online, and keeps a copy so the app still opens without internet.
-const CACHE = 'df-caster-v1';
+const CACHE = 'df-caster-v2';
 const OPERATORS = ['d-wolf','gizmo','hackclaw','luna','nox','raptor','shepherd','sineva','stinger','tempest','toxik','uluru','vlinder','vyron'];
-const FILES = ['index.html','map.html','operator.html','workspace.css','workspace.js','operators-data.js','weapons-data.js','comp-read.css','comp-read.js','match-board.js','app.js','manifest.webmanifest','assets/app/icon-192.png',
+const FILES = ['index.html','map.html','mechanics.html','operator.html','workspace.css','workspace.js','operators-data.js','weapons-data.js','comp-read.css','comp-read.js','match-board.js','app.js','manifest.webmanifest','assets/app/icon-192.png',
   ...OPERATORS.map(name => `assets/img/operators/${name}.png`),
   ...['assault','engineer','recon','support'].map(name => `assets/img/role/${name}.png`),
+  ...['brick','1','2','3','4','5'].map(id => `assets/img/stations/brakkesh-${id}.webp`),
+  ...['brick','1','2','4','5','6'].map(id => `assets/img/stations/space-${id}.webp`),
   ...['zero-dam','brakkesh','space-city','layali-grove'].map(name => `assets/img/map/op/${name}.webp`)];
 // One copy per file, whatever ?v= it was asked for with.
 const keyOf = url => { const clean = new URL(url, self.registration.scope); clean.search = ''; clean.hash = ''; if (clean.pathname.endsWith('/')) clean.pathname += 'index.html'; return clean.href; };

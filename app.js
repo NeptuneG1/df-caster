@@ -1,8 +1,8 @@
-// Lets the site be installed as the DF Caster app. Inside the app only Home and Match board are in the menu;
+// Lets the site be installed as the DF Caster app. Inside the app only Home, Match board and Mechanics are in the menu;
 // other pages still open from links, and show their own tab while you are on them.
 (() => {
   const style = document.createElement('style');
-  style.textContent = `@media (display-mode:standalone){.workspace-nav a:not([href="index.html"]):not([data-page="match"]):not([aria-current="page"]){display:none!important}}
+  style.textContent = `@media (display-mode:standalone){.workspace-nav a:not([href="index.html"]):not([data-page="match"]):not([data-page="mechanics"]):not([aria-current="page"]){display:none!important}}
     .install-app{display:inline-flex;align-items:center;min-height:38px;padding:7px 13px;border:1px solid #ffd45c;border-radius:10px;background:#2b2410;color:#ffe9a8;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
     .install-app:hover{background:#3b3216}.install-app:focus-visible{outline:2px solid #ffd45c;outline-offset:2px}`;
   document.head.append(style);

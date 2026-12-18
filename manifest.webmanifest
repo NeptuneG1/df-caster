@@ -2,7 +2,7 @@
   "id": "/df-caster/",
   "name": "DF Caster",
   "short_name": "DF Caster",
-  "description": "Operators, weapons and the Match board for casting Delta Force.",
+  "description": "Operators, weapons, the Match board and tournament mechanics for casting Delta Force.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -14,6 +14,7 @@
     {"src": "assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
-    {"name": "Match board", "url": "./map.html#match", "icons": [{"src": "assets/app/icon-192.png", "sizes": "192x192"}]}
+    {"name": "Match board", "url": "./map.html#match", "icons": [{"src": "assets/app/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Mechanics", "url": "./mechanics.html", "icons": [{"src": "assets/app/icon-192.png", "sizes": "192x192"}]}
   ]
 }

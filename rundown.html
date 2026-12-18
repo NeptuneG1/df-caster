@@ -13,7 +13,7 @@
     body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:600px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;font-variant-numeric:tabular-nums}
     button,.links a{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:600 14px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
     button:hover,.links a:hover{border-color:#64f4cf}button:focus-visible,a:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}
-    button[aria-pressed=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf}
+    button.armed{background:#efcc61;border-color:#efcc61;color:#1b1500}button[aria-pressed=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf}
     .panel{border:1px solid #244047;border-radius:14px;background:#08151b;min-height:0}
     .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:24px;align-items:center;padding:14px 18px}
     .top h2{font-size:14px;font-weight:600;color:#a3bdbf}.top strong{display:block;margin:2px 0;font-size:1.5rem;line-height:1.25}.top p{font-size:16px;color:#d7e6e2}
@@ -53,7 +53,7 @@
   // shift: minutes early or late, for every segment from number `from` on.
   let state = {zone: 8, shift: 0, from: 0};
   try { state = {...state, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch {}
-  let shown = '', lastNow = null;
+  let shown = '', lastNow = null, armed = -1, armedTimer = 0;
 
   const planned = RUNDOWN.map(item => Date.parse(`${RUNDOWN_DATE}T${item.start}:00+07:00`));
   const startOf = index => planned[index] + (index >= state.from ? state.shift * MIN : 0);
@@ -75,7 +75,7 @@
     const mine = over ? -1 : RUNDOWN.findIndex((item, index) => index > now && index >= state.from && item.you);
     $('now').innerHTML = `<h2>On now · ${clock(time)}</h2>` + (over ? '<strong>The show has ended</strong>' : now < 0 ? `<strong>Not started yet</strong><p>${escapeText(RUNDOWN[state.from].title)} starts in ${wait(startOf(state.from) - time)}</p>` : `<strong>${escapeText(RUNDOWN[now].title)}</strong><p>${endOf(now) > time ? `${wait(endOf(now) - time)} left` : 'Over time'}${RUNDOWN[now].you ? ' · You are on' : mine >= 0 ? ` · You are on in ${wait(startOf(mine) - time)}` : ''}</p>`);
     $('next').innerHTML = next >= 0 && next < RUNDOWN.length ? `<h2>Next · ${clock(startOf(next))}</h2><strong>${escapeText(RUNDOWN[next].title)}</strong><p>${escapeText(RUNDOWN[next].scene)}${RUNDOWN[next].you ? ' · You are on' : ''}</p>` : '';
-    const key = JSON.stringify([state, now, over]);
+    const key = JSON.stringify([state, now, over, armed]);
     if (key === shown) return;
     shown = key;
     document.querySelectorAll('[data-zone]').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.zone) === state.zone));
@@ -85,8 +85,8 @@
       <time>${clock(startOf(index))}<small>${item.mins} min</small></time>
       <div><h3>${escapeText(item.title)}</h3>${item.note ? `<p>${escapeText(item.note)}</p>` : ''}</div>
       <div class="scene">${item.you ? '<b>You are on</b>' : ''}${escapeText(item.scene)}</div>
-      <div class="links">${(item.links || []).map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}<button type="button" data-start="${index}" aria-label="Start ${escapeText(item.title)} now">Start now</button></div></li>`).join('') +
-      '<li class="help" style="display:block;border:0">Times assume the rundown is in Thailand time (GMT+7). Start now moves that segment and everything after it to the current time, so you can skip ahead if the match ends early. Changes save only on this browser.</li>';
+      <div class="links">${(item.links || []).map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}<button type="button" data-start="${index}" ${index === armed ? 'class="armed" ' : ''}aria-label="${index === armed ? 'Press again to start' : 'Start'} ${escapeText(item.title)} now">${index === armed ? 'Press again' : 'Start now'}</button></div></li>`).join('') +
+      '<li class="help" style="display:block;border:0">Times assume the rundown is in Thailand time (GMT+7). Press Start now twice to move that segment and everything after it to the current time. Use it to skip ahead if the match ends early. Changes save only on this browser.</li>';
     if (now !== lastNow && now >= 0 && !matchMedia('(max-width:1000px)').matches) $('list').querySelector('.now')?.scrollIntoView({block: 'center'});
     lastNow = now;
   }
@@ -97,8 +97,19 @@
     const {zone, shift, start} = button.dataset;
     if (zone) state.zone = Number(zone);
     else if (shift) state.shift += Number(shift);
+    else if (start && Number(start) !== armed) {
+      // The first press only arms the button, for five seconds.
+      armed = Number(start);
+      clearTimeout(armedTimer);
+      armedTimer = setTimeout(() => { armed = -1; render(); }, 5000);
+      render();
+      $('list').querySelector(`[data-start="${start}"]`).focus({preventScroll: true});
+      return;
+    }
     else if (start) { state.from = Number(start); state.shift = Math.floor((Date.now() - planned[state.from]) / MIN); }
     else if (button.id === 'reset') { state.shift = 0; state.from = 0; }
+    armed = -1;
+    clearTimeout(armedTimer);
     save();
     render();
   });

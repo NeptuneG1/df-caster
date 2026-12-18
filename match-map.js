@@ -3,6 +3,7 @@ const MAP_DETAIL_KEY = 'df-caster-map-details';
 let mapDetail = {hidden: [], open: false};
 try { mapDetail = {...mapDetail, ...JSON.parse(localStorage.getItem(MAP_DETAIL_KEY) || '{}')}; } catch {}
 let mapDetailShown = '';
+let markSpots = [];
 const MAP_DETAIL_NAMES = {brick: 'Brick spawn', station: 'Stations', air1: '1st airdrop', air2: '2nd airdrop', spawn: 'Spawns'};
 
 // The details for the map on screen, or nothing on other maps, modes and screenshots.
@@ -15,6 +16,8 @@ function drawTournament() {
   if (shown !== mapDetailShown) { mapDetailShown = shown; renderMapDetail(); }
   const svg = $('tournamentMarks');
   svg.setAttribute('viewBox', `0 0 1000 ${height}`);
+  markSpots = [];
+  hideMarkTip();
   if (!info) { svg.innerHTML = ''; return []; }
   const points = TOURNAMENT_POINTS[info.key], r = 11 / zoom, boxes = [];
   const polygon = (x, y, sides, size, turn) => Array.from({length: sides}, (_, i) => `${x + size * Math.cos(turn + i * 2 * Math.PI / sides)},${y + size * Math.sin(turn + i * 2 * Math.PI / sides)}`).join(' ');
@@ -30,6 +33,7 @@ function drawTournament() {
     const named = typeof point[0] === 'string', word = named ? point[0] : words[layer];
     const x = point[named ? 1 : 0] * 1000, y = point[named ? 2 : 1] * height;
     const color = layer === 'spawn' ? TOURNAMENT_TIERS[word] : TOURNAMENT_LAYERS[layer][1];
+    markSpots.push({layer, point, x, y, r});
     boxes.push({left: x - r * 1.3, right: x + r * 1.3, top: y - r * 1.3, bottom: y + r * 1.3});
     return `<g>${shapes[layer](x, y)} fill="${color}" stroke="#061017" stroke-width="${r * .18}"/><text x="${x}" y="${y + r * .36}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="${r}" font-weight="700" fill="#061017">${word}</text></g>`;
   }).join('')).join('');
@@ -68,3 +72,33 @@ $('mapDetailBar').addEventListener('click', event => {
   } else return;
   saveMapDetail();
 });
+
+// Hovering a marker says what it is. The map stays clickable, so you can still draw right on top of one.
+function hideMarkTip() { $('markTip').hidden = true; }
+
+function markTipHtml({layer, point}) {
+  const info = TOURNAMENT_MAPS[map];
+  const row = words => info.time.find(([, what]) => what.includes(words)) || ['', ''];
+  const photo = id => `<img src="assets/img/stations/${info.key}-${id}.webp" alt="">`;
+  if (layer === 'spawn') return `<strong>Spawn ${point[0]}</strong>${{T1: 'Red', T2: 'Yellow', T3: 'Blue'}[point[0]]} tier. A squad never gets the same tier two rounds in a row.`;
+  if (layer === 'station') return `${photo(point[0])}<strong>Station ${point[0]}: ${point[3]}</strong>Decoding starts at 4:00. Each takeover cuts 30 seconds.`;
+  if (layer === 'brick') return `${photo('brick')}<strong>Mandelbrick spawn</strong>Unlocks at ${row('Mandelbrick unlocks')[0]}. Worth 15 points once decoded.`;
+  const [when, what] = row(layer === 'air1' ? 'First airdrop' : 'Second airdrop');
+  const loot = what.split(': ')[1] || '';
+  return `<strong>${layer === 'air1' ? 'First' : 'Second'} airdrop, ${when}</strong>${loot.charAt(0).toUpperCase()}${loot.slice(1)}. This is one possible spot.`;
+}
+
+$('board').addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch' || event.buttons || !markSpots.length) { hideMarkTip(); return; }
+  const at = world(event), x = at.x * 1000, y = at.y * height;
+  const spot = markSpots.map(item => ({...item, away: Math.hypot(item.x - x, item.y - y)})).filter(item => item.away < item.r * 1.35).sort((a, b) => a.away - b.away)[0];
+  if (!spot) { hideMarkTip(); return; }
+  const tip = $('markTip'), id = `${map}-${spot.layer}-${spot.x}-${spot.y}`;
+  if (tip.dataset.id !== id) { tip.innerHTML = markTipHtml(spot); tip.dataset.id = id; }
+  tip.hidden = false;
+  const left = pan.x + spot.x * zoom, top = pan.y + spot.y * zoom, gap = spot.r * zoom + 8;
+  const above = top - gap - tip.offsetHeight;
+  tip.style.left = `${Math.max(6, Math.min($('board').clientWidth - tip.offsetWidth - 6, left - tip.offsetWidth / 2))}px`;
+  tip.style.top = `${above > 6 ? above : Math.min($('board').clientHeight - tip.offsetHeight - 6, top + gap)}px`;
+});
+$('board').addEventListener('pointerleave', hideMarkTip);

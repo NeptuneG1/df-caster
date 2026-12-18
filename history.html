@@ -9,24 +9,32 @@
   <link rel="stylesheet" href="workspace.css?v=414c23ab">
   <style>
     *{box-sizing:border-box;margin:0}
-    body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:600px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px}
+    body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:600px;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:8px}
+    [hidden]{display:none!important}
     button{border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
     button:hover{border-color:#64f4cf}button:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}
     #teams{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
     #teams button{min-height:52px;padding:6px 10px;border-bottom:4px solid var(--team);font-size:17px}
     #teams button[aria-pressed=true]{background:#133c3d;border-color:var(--team)}
-    main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);gap:8px;min-height:0}
+    main{min-height:0;display:grid}
     .panel{border:1px solid #244047;border-radius:14px;background:#08151b;padding:18px 20px;overflow:auto;min-height:0}
     h2{font-size:1.6rem}h3{margin:20px 0 8px;font-size:1rem;color:#64f4cf}.nick{margin-top:2px;color:#a3bdbf;font-size:16px}
     .quote{margin:16px 0 0;padding:14px 16px;border-radius:10px;background:#10282f;font-size:22px;font-weight:600;line-height:1.4}.quote small{display:block;margin-bottom:4px;color:#64f4cf;font-size:14px}
     #story p,#story li{font-size:17px;line-height:1.5;color:#d7e6e2}#story ul{padding-left:20px;max-width:70ch}#story li+li{margin-top:7px}#story .check{color:#efcc61;font-size:15px}
+    .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:40px;align-items:start}
+    .round{padding:14px 16px;border:1px solid #29454f;border-radius:10px;background:#0a1c23}.round+.round{margin-top:10px}
+    .round header{display:flex;align-items:baseline;gap:10px}.round header b{font-size:1.5rem}.round header span{color:#a3bdbf;font-size:15px}.round header strong{margin-left:auto;font-size:1.5rem;font-variant-numeric:tabular-nums}.round header strong small{font-size:14px;font-weight:500;color:#a3bdbf}
+    .mix{display:flex;gap:2px;height:14px;margin:10px 0 8px;border-radius:4px;overflow:hidden}.mix i{min-width:2px}
+    .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:#d7e6e2}.key i{display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:3px}.key b{font-variant-numeric:tabular-nums}
+    .met li b{color:#ecfff9}
+    .tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:0 40px;align-items:start}.tables h3{margin-top:0}.tables>div{margin-bottom:22px}
     .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.head h2{font-size:1.2rem}
     .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
     th,td{padding:9px 8px;border-bottom:1px solid #1d3a43;text-align:right;font-size:15px;white-space:nowrap}th{color:#a3bdbf;font-size:13px;font-weight:600}th:first-child,td:first-child{text-align:left}td:nth-child(2){font-weight:700}
     tr.final td:first-child{color:#64f4cf;font-weight:600}.met{padding-left:20px;font-size:15px;line-height:1.5;color:#d7e6e2}.met li+li{margin-top:5px}tr.on td{background:#133c3d}tr.on td:first-child{font-weight:700}#compare tbody tr{cursor:pointer}#compare tbody tr:hover td{background:#10252b}#compare tbody tr.on:hover td{background:#133c3d}
     #compare td button{min-height:34px;padding:0 4px;border:0;background:none;font-size:15px}
     .help{margin-top:8px;color:#a3bdbf;font-size:14px;line-height:1.5}
-    @media(max-width:1000px){body{display:block;height:auto;padding:10px 8px}body>*+*{margin-top:8px}main{display:block}main>*+*{margin-top:8px}.panel{padding:14px}#teams{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:1000px){body{display:block;height:auto;padding:10px 8px}body>*+*{margin-top:8px}main{display:block}.split{display:block}.split>*+*{margin-top:22px}.panel{padding:14px;overflow:visible}#teams{grid-template-columns:repeat(4,minmax(0,1fr))}}
     @media(max-width:600px){th,td{padding:8px 5px;font-size:14px}.quote{font-size:20px}}
   </style>
 </head>
@@ -36,25 +44,21 @@
       <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html">Home</a><a data-page="match" href="map.html#match">Match board</a><a data-page="rundown" href="rundown.html">Rundown</a><a data-page="talk" href="talk.html">Talking points</a><a data-page="history" aria-current="page" href="history.html">History</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="mechanics" href="mechanics.html">Mechanics</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
     </header>
 <div id="teams" role="group" aria-label="Choose a team"></div>
+<div class="chip-row" id="pages" role="group" aria-label="What to show"></div>
 <main>
-  <section class="panel" id="story" aria-live="polite" tabindex="0" aria-label="Storyline"></section>
-  <section class="panel" aria-labelledby="resultsTitle" tabindex="0">
-    <div class="head"><h2 id="resultsTitle">Qualifier results</h2><div class="chip-row" id="rounds" role="group" aria-label="Qualifier round"></div></div>
-    <div class="scroll" id="compare"></div>
-    <div id="lobby"></div>
-    <h3>Check before you say it</h3>
-    <p class="help">Finalists are in green in the lobby tables. Q2 results and rounds match the official results screens. Q1 scores come from your sheet and its rounds played are not confirmed yet, so check them first. Pace is points divided by rounds played. Decode points run slightly above 15 per decode; ask officials why before explaining it on air.</p>
-  </section>
+  <section class="panel" id="view" tabindex="0" aria-live="polite" aria-label="History"></section>
 </main>
 <script src="workspace.js?v=29226bb6"></script>
-<script src="history-data.js?v=0258ca11"></script>
+<script src="history-data.js?v=0a8eb619"></script>
 <script>
   const $ = id => document.getElementById(id);
   const VIEW_KEY = 'df-caster-history-view', TEAMS = [...TEAM_HISTORY.teams].sort((a, b) => a.tag.localeCompare(b.tag));
   const ROUNDS = {q1: 'Q1', q2: 'Q2', both: 'Both'};
-  let view = {round: 'both'};
+  const PAGES = {story: 'Storyline', lobbies: 'Lobbies', compare: 'Compare teams'};
+  let view = {round: 'both', page: 'story'};
   try { view = {...view, ...JSON.parse(localStorage.getItem(VIEW_KEY) || '{}')}; } catch {}
   if (!ROUNDS[view.round]) view.round = 'both';
+  if (!PAGES[view.page]) view.page = 'story';
   // Colours follow the squad board when the tag matches.
   const colorOf = tag => { const squads = readSquadTeams(); return squads.find(squad => squad.name.toLowerCase() === tag.toLowerCase())?.color || SQUAD_COLORS[Math.max(0, DEFAULT_SQUADS.indexOf(tag))]; };
   const chosen = () => { const id = decodeURIComponent(location.hash.slice(1)) || view.team; return id === 'opening' ? null : TEAMS.find(team => team.tag === id) || null; };
@@ -69,20 +73,43 @@
   // Full table of one lobby. Q1 has no decode count, so that column is only there for Q2.
   function lobbyHtml(round, number, team) {
     const title = `<h3>Q${round + 1} Lobby ${number}</h3>`, lobby = TEAM_HISTORY.lobbies[round][number];
-    if (!lobby) return `${title}<p class="help">This lobby's full table is not in the sheet yet.</p>`;
+    if (!lobby) return `<div>${title}<p class="help">This lobby's full table is not in the sheet yet.</p></div>`;
     const none = round ? [] : TEAM_HISTORY.noData[number] || [], short = 6 - lobby.length - none.length;
     const head = ['Team', 'Points', 'Kills', 'Assets', ...(round ? ['Decodes'] : []), 'Decode pts', 'Stash'];
     const rows = lobby.map(([name, ...cells]) => `<tr class="${name === team?.name ? 'on' : finalist(name) ? 'final' : ''}"><td>${escapeText(name)}</td>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
     const notes = [none.length ? `${none.join(', ')}: no scores in the sheet.` : '', short > 0 ? `${short} more ${short === 1 ? 'team is' : 'teams are'} not listed in the sheet.` : ''].filter(Boolean).join(' ');
-    return `${title}<div class="scroll">${table(head, rows)}</div>${notes ? `<p class="help">${escapeText(notes)}</p>` : ''}`;
+    return `<div>${title}<div class="scroll">${table(head, rows)}</div>${notes ? `<p class="help">${escapeText(notes)}</p>` : ''}</div>`;
   }
   // Finalists that already shared a lobby.
   function metHtml(team) {
     const met = team.rounds.flatMap((mine, round) => TEAMS.filter(other => other !== team && other.rounds[round].lobby === mine.lobby).map(other => {
       const theirs = other.rounds[round], ahead = parseInt(mine.place) < parseInt(theirs.place);
-      return `<li>${ahead ? 'Finished ahead of' : 'Finished behind'} ${escapeText(other.tag)} in Q${round + 1} Lobby ${mine.lobby} (${mine.place} and ${theirs.place}, ${mine.total} to ${theirs.total} points)</li>`;
+      return `<li><b>${ahead ? 'Beat' : 'Behind'} ${escapeText(other.tag)}</b> in Q${round + 1}: ${mine.place} and ${theirs.place}, ${mine.total} to ${theirs.total} points</li>`;
     }));
     return met.length ? `<h3>Already met tonight's finalists</h3><ul class="met">${met.join('')}</ul>` : '';
+  }
+  // One qualifier round: place, points, and where the points came from.
+  const SOURCES = [['kills', 'Kills', '#ff7a90'], ['assets', 'Assets', '#5aa9ff'], ['decode', 'Decodes', '#efcc61']];
+  const roundHtml = (f, index) => `<article class="round"><header><b>${f.place}</b><span>Q${index + 1} Lobby ${f.lobby}, ${f.played} rounds</span><strong>${f.total} <small>points</small></strong></header>
+    <div class="mix" aria-hidden="true">${SOURCES.map(([key, , color]) => `<i style="flex:${f[key]};background:${color}"></i>`).join('')}</div>
+    <div class="key">${SOURCES.map(([key, name, color]) => `<span><i style="background:${color}"></i>${name} <b>${f[key]}</b></span>`).join('')}</div></article>`;
+  const storyHtml = team => team ? `<div class="split"><div id="story"><h2>${escapeText(team.name)}</h2><p class="nick">${escapeText(team.nick)}</p>
+      <p class="quote"><small>Say on air</small>${escapeText(team.air)}</p>
+      <h3>Storyline</h3><ul>${team.story.map(item => `<li>${escapeText(item)}</li>`).join('')}</ul>
+      <h3>Rule to mention</h3><p>${escapeText(team.rule)}</p>
+      ${team.checks.map(item => `<h3>Confirm first</h3><p class="check">${escapeText(item)}</p>`).join('')}</div>
+      <div>${team.rounds.map(roundHtml).join('')}${metHtml(team)}</div></div>`
+    : `<div id="story"><h2>Opening line</h2><p class="quote"><small>Say on air</small>${escapeText(TEAM_HISTORY.opening)}</p><p class="help">Choose a team above for its storyline. Q1 and Q2 are the two qualifier rounds. § is the rulebook section.</p></div>`;
+  const chips = () => `<div class="chip-row" id="rounds" role="group" aria-label="Qualifier round">${Object.entries(ROUNDS).map(([id, name]) => `<button type="button" id="round-${id}" data-round="${id}" aria-pressed="${id === view.round}">${name}</button>`).join('')}</div>`;
+  function lobbiesHtml(team) {
+    if (team) return `<div class="head"><h2>${escapeText(team.name)}'s lobbies</h2></div><div class="tables">${[0, 1].map(round => lobbyHtml(round, team.rounds[round].lobby, team)).join('')}</div><p class="help">Tonight's other finalists are in green.</p>`;
+    const shown = {q1: [0], q2: [1], both: [0, 1]}[view.round];
+    return `<div class="head"><h2>All lobbies</h2>${chips()}</div><div class="tables">${shown.map(round => Object.keys(TEAM_HISTORY.lobbies[round]).map(number => lobbyHtml(round, number)).join('')).join('')}</div><p class="help">Tonight's finalists are in green.${shown.includes(0) ? ' Q1 Lobby 3 is not in the sheet yet.' : ''}</p>`;
+  }
+  function compareHtml(team) {
+    const rows = TEAMS.map(item => [item, figures(item)]).sort((a, b) => b[1].total - a[1].total || b[1].kills - a[1].kills);
+    return `<div class="head"><h2>Tonight's six squads</h2>${chips()}</div><div class="scroll" id="compare">${table(['Team', 'Points', 'Place', 'Kills', 'Assets', 'Decode pts', 'Stash', 'Rounds', 'Pace'], rows.map(([item, f]) => `<tr class="${item === team ? 'on' : ''}" data-team="${item.tag}"><td><button type="button" id="row-${item.tag}" title="${escapeText(item.name)}">${item.tag}</button></td><td>${f.total}</td><td>${f.place}</td><td>${f.kills}</td><td>${f.assets}</td><td>${f.decode}</td><td>${f.stash.toFixed(2)}M</td><td>${f.played}</td><td>${(f.total / f.played).toFixed(1)}</td></tr>`).join(''))}</div>
+      <h3>Check before you say it</h3><p class="help">Pace is points divided by rounds played. Q2 matches the official results. Q1 rounds played are not confirmed yet. Decode points run slightly above 15 per decode, so ask officials why before explaining it.</p>`;
   }
 
   function render() {
@@ -91,16 +118,8 @@
     try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch {}
     const focusId = document.activeElement?.id;
     $('teams').innerHTML = [['opening', 'Opening', '#64f4cf'], ...TEAMS.map(item => [item.tag, item.tag, colorOf(item.tag)])].map(([id, name, color]) => `<button type="button" id="team-${id}" data-team="${id}" aria-pressed="${id === view.team}" style="--team:${color}">${name}</button>`).join('');
-    $('story').innerHTML = team ? `<h2>${escapeText(team.name)}</h2><p class="nick">${escapeText(team.nick)}</p>
-      <p class="quote"><small>Say on air</small>${escapeText(team.air)}</p>
-      <h3>Storyline</h3><ul>${team.story.map(item => `<li>${escapeText(item)}</li>`).join('')}</ul>
-      <h3>Rule to mention</h3><p>${escapeText(team.rule)}</p>
-      ${team.checks.map(item => `<h3>Confirm first</h3><p class="check">${escapeText(item)}</p>`).join('')}` : `<h2>Opening line</h2><p class="quote"><small>Say on air</small>${escapeText(TEAM_HISTORY.opening)}</p><p class="help">Choose a team above for its storyline. Q1 and Q2 are the two qualifier rounds. § is the rulebook section.</p>`;
-    $('rounds').innerHTML = Object.entries(ROUNDS).map(([id, name]) => `<button type="button" id="round-${id}" data-round="${id}" aria-pressed="${id === view.round}">${name}</button>`).join('');
-    $('compare').innerHTML = table(['Team', 'Points', 'Place', 'Kills', 'Assets', 'Decode pts', 'Stash', 'Rounds', 'Pace'], TEAMS.map(item => [item, figures(item)]).sort((a, b) => b[1].total - a[1].total || b[1].kills - a[1].kills).map(([item, f]) => `<tr class="${item === team ? 'on' : ''}" data-team="${item.tag}"><td><button type="button" id="row-${item.tag}" title="${escapeText(item.name)}">${item.tag}</button></td><td>${f.total}</td><td>${f.place}</td><td>${f.kills}</td><td>${f.assets}</td><td>${f.decode}</td><td>${f.stash.toFixed(2)}M</td><td>${f.played}</td><td>${(f.total / f.played).toFixed(1)}</td></tr>`).join(''));
-    const shown = {q1: [0], q2: [1], both: [0, 1]}[view.round];
-    $('lobby').innerHTML = team ? metHtml(team) + shown.map(round => lobbyHtml(round, team.rounds[round].lobby, team)).join('')
-      : shown.map(round => Object.keys(TEAM_HISTORY.lobbies[round]).map(number => lobbyHtml(round, number)).join('') + (round ? '' : '<p class="help">Q1 Lobby 3 is not in the sheet yet.</p>')).join('');
+    $('pages').innerHTML = Object.entries(PAGES).map(([id, name]) => `<button type="button" id="page-${id}" data-page-name="${id}" aria-pressed="${id === view.page}">${name}</button>`).join('');
+    $('view').innerHTML = {story: storyHtml, lobbies: lobbiesHtml, compare: compareHtml}[view.page](team);
     if (focusId) document.getElementById(focusId)?.focus();
   }
   function choose(id) {
@@ -109,7 +128,9 @@
   }
   document.addEventListener('click', event => {
     const round = event.target.closest('[data-round]'), target = event.target.closest('[data-team]');
-    if (round) { view.round = round.dataset.round; render(); }
+    const page = event.target.closest('[data-page-name]');
+    if (page) { view.page = page.dataset.pageName; render(); $('view').scrollTop = 0; }
+    else if (round) { view.round = round.dataset.round; render(); }
     else if (target) choose(target.dataset.team);
   });
   // Left and right arrows change team.
@@ -119,7 +140,7 @@
     const ids = ['opening', ...TEAMS.map(team => team.tag)], next = ids[ids.indexOf(view.team) + by];
     if (next) choose(next);
   });
-  window.addEventListener('hashchange', () => { render(); $('story').scrollTop = 0; });
+  window.addEventListener('hashchange', () => { render(); $('view').scrollTop = 0; });
   render();
 </script>
 </body>

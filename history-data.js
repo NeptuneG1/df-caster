@@ -105,7 +105,7 @@ const TEAM_HISTORY = {
    ],
    "checks": [],
    "rule": "Each kill pays 0.8M and Lv.5 gear unlocks after round 3 of the final (§4.3, §4.5), so kills fund upgrades fast.",
-   "air": "They won Qualifier Round 1 off the MandelBrick and Qualifier Round 2 off the gunfights. Which ROG shows up tonight?"
+   "air": "They won Qualifier Round 1 off the MandelBrick, then got through Round 2 on gunfights. Which ROG shows up tonight?"
   },
   {
    "tag": "RXT",

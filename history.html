@@ -48,7 +48,7 @@
   <section class="panel" id="view" tabindex="0" aria-live="polite" aria-label="History"></section>
 </main>
 <script src="workspace.js?v=29226bb6"></script>
-<script src="history-data.js?v=0a8eb619"></script>
+<script src="history-data.js?v=d50c9e48"></script>
 <script>
   const $ = id => document.getElementById(id);
   const VIEW_KEY = 'df-caster-history-view', TEAMS = [...TEAM_HISTORY.teams].sort((a, b) => a.tag.localeCompare(b.tag));
@@ -64,14 +64,14 @@
   const table = (head, rows) => `<table><thead><tr>${head.map(item => `<th scope="col">${item}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 
   const finalist = name => TEAMS.find(team => team.name === name);
-  // Full table of one lobby. Q1 has no decode count, so that column is only there for Q2.
+  // Full table of one lobby. The decode count shows only where the results screen gave it.
   function lobbyHtml(round, number, team) {
     const title = team ? '' : `<h3>Q${round + 1} Lobby ${number}</h3>`, lobby = TEAM_HISTORY.lobbies[round][number];
     if (!lobby) return `<div>${title}<p class="help">This lobby's full table is not in the sheet yet.</p></div>`;
-    const none = round ? [] : TEAM_HISTORY.noData[number] || [], short = 6 - lobby.length - none.length;
-    const head = ['Team', 'Points', 'Kills', 'Assets', ...(round ? ['Decodes'] : []), 'Decode pts', 'Stash'];
+    const counted = lobby[0].length === 7, none = round ? [] : TEAM_HISTORY.noData[number] || [], short = 6 - lobby.length - none.length;
+    const head = ['Team', 'Points', 'Kills', 'Assets', ...(counted ? ['Decodes'] : []), 'Decode pts', 'Stash'];
     const rows = lobby.map(([name, ...cells]) => `<tr class="${name === team?.name ? 'on' : finalist(name) ? 'final' : ''}"><td>${escapeText(name)}</td>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
-    const notes = [none.length ? `${none.join(', ')}: no scores in the sheet.` : '', short > 0 ? `${short} more ${short === 1 ? 'team is' : 'teams are'} not listed in the sheet.` : ''].filter(Boolean).join(' ');
+    const notes = [none.length ? `${none.join(', ')}: no scores in the sheet.` : '', counted && lobby.length < 6 ? `The results screen lists ${lobby.length} teams.` : short > 0 ? `${short} more ${short === 1 ? 'team is' : 'teams are'} not listed in the sheet.` : ''].filter(Boolean).join(' ');
     return `<div>${title}<div class="scroll">${table(head, rows)}</div>${notes ? `<p class="help">${escapeText(notes)}</p>` : ''}</div>`;
   }
   // Finalists that already shared a lobby.
@@ -91,7 +91,7 @@
   function compareHtml(team) {
     const rows = TEAMS.map(item => [item, figures(item)]).sort((a, b) => b[1].total - a[1].total || b[1].kills - a[1].kills);
     return `<h3>Tonight's six squads, both qualifiers together</h3><div class="scroll" id="compare">${table(['Team', 'Total', 'Q1', 'Q2', 'Places', 'Kills', 'Assets', 'Decode pts', 'Stash', 'Rounds', 'Pace'], rows.map(([item, f]) => `<tr class="${item === team ? 'on' : ''}" data-team="${item.tag}"><td><button type="button" id="row-${item.tag}" title="${escapeText(item.name)}">${item.tag}</button></td><td>${f.total}</td><td>${f.q1}</td><td>${f.q2}</td><td>${f.place}</td><td>${f.kills}</td><td>${f.assets}</td><td>${f.decode}</td><td>${f.stash.toFixed(2)}M</td><td>${f.played}</td><td>${(f.total / f.played).toFixed(1)}</td></tr>`).join(''))}</div>
-      <p class="help">Check first: Q1 rounds played are not confirmed, and pace is points divided by rounds. Decode points run slightly above 15 per decode, so ask officials why before explaining it.</p>`;
+      <p class="help">Check first: Q1 rounds played are confirmed only for UC, and pace is points divided by rounds. Decode points run slightly above 15 per decode, so ask officials why before explaining it.</p>`;
   }
   // One page per team, in reading order: what to say, the story, each qualifier with its lobby, then all six squads.
   const teamHtml = team => `<div class="title"><h2>${escapeText(team.name)}</h2><p class="nick">${escapeText(team.nick)}</p></div>
@@ -100,7 +100,7 @@
       <div>${metHtml(team)}<h3>Rule to mention</h3><p>${escapeText(team.rule)}</p>${team.checks.map(item => `<h3>Confirm first</h3><p class="check">${escapeText(item)}</p>`).join('')}</div></div>
     <div class="tables">${team.rounds.map((f, index) => roundHtml(f, index, team)).join('')}</div>${compareHtml(team)}`;
   const openingHtml = () => `<h2>Opening line</h2><p class="quote"><small>Say on air</small>${escapeText(TEAM_HISTORY.opening)}</p><p class="help">Choose a team above for its storyline. Q1 and Q2 are the two qualifier rounds. § is the rulebook section. Tonight's finalists are in green.</p>
-    ${compareHtml()}<div class="tables all">${[1, 0].map(round => Object.keys(TEAM_HISTORY.lobbies[round]).map(number => lobbyHtml(round, number)).join('')).join('')}</div><p class="help">Q1 Lobby 3 is not in the sheet yet.</p>`;
+    ${compareHtml()}<div class="tables all">${[1, 0].map(round => Object.keys(TEAM_HISTORY.lobbies[round]).map(number => lobbyHtml(round, number)).join('')).join('')}</div>`;
 
   function render() {
     const team = chosen();

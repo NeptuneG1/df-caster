@@ -28,14 +28,18 @@
     .mix{display:flex;gap:2px;height:14px;margin:10px 0 8px;border-radius:4px;overflow:hidden}.mix i{min-width:2px}
     .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:#d7e6e2}.key i{display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:3px}.key b{font-variant-numeric:tabular-nums}
     .met li b{color:#ecfff9}
-    .tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;align-items:start;margin-top:18px}
-    .intros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.intros button{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:baseline;gap:4px 12px;padding:14px 16px;border-left:5px solid var(--team);text-align:left}.intros strong{font-size:18px}.intros small{font-size:14px;font-weight:500;color:#a3bdbf}.intros span{grid-column:1/-1;font-size:17px;font-weight:500;line-height:1.45;color:#d7e6e2}
+    .tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;align-items:start}
+    h3 small{margin-left:8px;font-size:14px;font-weight:500;color:#a3bdbf}
+    .charts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.charts figure{margin:0;padding:12px 14px;border:1px solid #29454f;border-radius:10px;background:#0a1c23}.charts figcaption{margin-bottom:8px;font-size:14px;font-weight:600}
+    #view .charts ul{display:grid;gap:5px;padding:0;list-style:none}#view .charts li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:center;margin:0;font-size:14px;line-height:1.3;color:#a3bdbf}.charts li b{font-weight:600}.charts .track{height:12px}.charts .track i{display:block;height:100%;border-radius:0 3px 3px 0;background:#3d6672}.charts em{min-width:58px;font-style:normal;font-variant-numeric:tabular-nums;text-align:right}.charts em small{display:inline-block;min-width:46px;font-size:12px;color:#a3bdbf}#view .charts .on{color:#ecfff9}.charts .on .track i{background:#64f4cf}
+    @media(max-width:1250px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .intros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.intros button{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:baseline;gap:2px 12px;padding:10px 14px;border-left:5px solid var(--team);text-align:left}.intros strong{font-size:18px}.intros small{font-size:14px;font-weight:500;color:#a3bdbf}.intros span{grid-column:1/-1;font-size:16px;font-weight:500;line-height:1.45;color:#d7e6e2}
     .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
     th,td{padding:9px 8px;border-bottom:1px solid #1d3a43;text-align:right;font-size:15px;white-space:nowrap}th{color:#a3bdbf;font-size:13px;font-weight:600}th:first-child,td:first-child{text-align:left}td:nth-child(2){font-weight:700}
     tr.final td:first-child{color:#64f4cf;font-weight:600}.met{padding-left:20px;font-size:15px;line-height:1.5;color:#d7e6e2}.met li+li{margin-top:5px}tr.on td{background:#133c3d}tr.on td:first-child{font-weight:700}#compare tbody tr{cursor:pointer}#compare tbody tr:hover td{background:#10252b}#compare tbody tr.on:hover td{background:#133c3d}
     #compare td{padding-top:4px;padding-bottom:4px}#compare td button{min-height:28px;padding:0 4px;border:0;background:none;font-size:15px}
     .help{margin-top:8px;color:#a3bdbf;font-size:14px;line-height:1.5}
-    @media(max-width:1000px){body{display:block;height:auto;padding:10px 8px}body>*+*{margin-top:8px}main{display:block}.split{display:block}.tables,.intros{grid-template-columns:minmax(0,1fr)}.panel{padding:14px;overflow:visible}#teams{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:1000px){body{display:block;height:auto;padding:10px 8px}body>*+*{margin-top:8px}main{display:block}.split{display:block}.tables,.intros,.charts{grid-template-columns:minmax(0,1fr)}.panel{padding:14px;overflow:visible}#teams{grid-template-columns:repeat(4,minmax(0,1fr))}}
     @media(max-width:600px){th,td{padding:8px 5px;font-size:14px}.quote{font-size:20px}}
   </style>
 </head>
@@ -89,21 +93,44 @@
     <div class="mix" aria-hidden="true">${SOURCES.map(([key, , color]) => `<i style="flex:${f[key]};background:${color}"></i>`).join('')}</div>
     <div class="key">${SOURCES.map(([key, name, color]) => `<span><i style="background:${color}"></i>${name} <b>${f[key]}</b></span>`).join('')}</div>
     ${lobbyHtml(index, f.lobby, team)}</article>`;
+  // One brick a round from round 2. Q2 and UC's Q1 decodes come from the results screens, the other Q1 counts from decode points.
+  const decodesOf = (team, round) => {
+    const row = TEAM_HISTORY.lobbies[round][team.rounds[round].lobby]?.find(item => item[0] === team.name);
+    return row?.length === 7 ? row[4] : Math.floor(team.rounds[round].decode / 15);
+  };
+  function averages(team) {
+    const f = figures(team), decodes = decodesOf(team, 0) + decodesOf(team, 1), bricks = f.played - 2;
+    return {points: f.total / f.played, kills: f.kills / f.played, to40: Math.ceil(40 / (f.total / f.played)), brick: decodes / bricks * 100, decodes, bricks};
+  }
+  const CHARTS = [
+    ['points', 'Average points per round', a => a.points.toFixed(1)],
+    ['kills', 'Average kills per round', a => a.kills.toFixed(1)],
+    ['to40', 'Rounds to reach 40 (estimate)', a => `${a.to40} rounds`, true],
+    ['brick', 'MandelBrick % (rounds decoded)', a => `${Math.round(a.brick)}% <small>${a.decodes} of ${a.bricks}</small>`]
+  ];
+  // Best team first. The chosen team stands out, and on the Opening every bar is the same.
+  function chartsHtml(team) {
+    const all = TEAMS.map(item => [item, averages(item)]);
+    return `<h3>${team ? `How ${escapeText(team.tag)} compares` : 'How they compare'}</h3><div class="charts">${CHARTS.map(([key, title, label, low]) => {
+      const top = Math.max(...all.map(([, a]) => a[key]));
+      return `<figure><figcaption>${title}</figcaption><ul>${[...all].sort((a, b) => (low ? a[1][key] - b[1][key] : b[1][key] - a[1][key]) || b[1].points - a[1].points).map(([item, a]) => `<li class="${!team || item === team ? 'on' : ''}"><b>${item.tag}</b><span class="track"><i style="width:${a[key] / top * 100}%"></i></span><em>${label(a)}</em></li>`).join('')}</ul></figure>`;
+    }).join('')}</div><p class="help">From both qualifiers. Rounds to reach 40 uses each squad's average, because there are no round-by-round scores. The brick starts in round 2, so round 1 is left out of the %. Most Q1 rounds and decode counts still need checking.</p>`;
+  }
   function compareHtml(team) {
     const rows = TEAMS.map(item => [item, figures(item)]).sort((a, b) => b[1].total - a[1].total || b[1].kills - a[1].kills);
-    return `<h3>Tonight's six squads, both qualifiers together</h3><div class="scroll" id="compare">${table(['Team', 'Total', 'Q1', 'Q2', 'Places', 'Kills', 'Assets', 'Decode pts', 'Stash', 'Rounds', 'Pace'], rows.map(([item, f]) => `<tr class="${item === team ? 'on' : ''}" data-team="${item.tag}"><td><button type="button" id="row-${item.tag}" title="${escapeText(item.name)}">${item.tag}</button></td><td>${f.total}</td><td>${f.q1}</td><td>${f.q2}</td><td>${f.place}</td><td>${f.kills}</td><td>${f.assets}</td><td>${f.decode}</td><td>${f.stash.toFixed(2)}M</td><td>${f.played}</td><td>${(f.total / f.played).toFixed(1)}</td></tr>`).join(''))}</div>
-      <p class="help">Check first: Q1 rounds played are confirmed only for UC, and pace is points divided by rounds. Decode points run slightly above 15 per decode, so ask officials why before explaining it.</p>`;
+    return `<h3>Tonight's six squads, both qualifiers together</h3><div class="scroll" id="compare">${table(['Team', 'Total', 'Q1', 'Q2', 'Places', 'Kills', 'Assets', 'Decode pts', 'Stash', 'Rounds'], rows.map(([item, f]) => `<tr class="${item === team ? 'on' : ''}" data-team="${item.tag}"><td><button type="button" id="row-${item.tag}" title="${escapeText(item.name)}">${item.tag}</button></td><td>${f.total}</td><td>${f.q1}</td><td>${f.q2}</td><td>${f.place}</td><td>${f.kills}</td><td>${f.assets}</td><td>${f.decode}</td><td>${f.stash.toFixed(2)}M</td><td>${f.played}</td></tr>`).join(''))}</div>
+      <p class="help">Check first: Q1 rounds played are confirmed only for UC. Decode points run slightly above 15 per decode, so ask officials why before explaining it.</p>`;
   }
   // One page per team, in reading order: what to say, the story, each qualifier with its lobby, then all six squads.
   const teamHtml = team => `<div class="title"><h2>${escapeText(team.name)}</h2><p class="nick">${escapeText(team.nick)}</p></div>
     <p class="quote"><small>Say on air</small>${escapeText(team.air)}</p>
     <div class="split"><div id="story"><h3>Storyline</h3><ul>${team.story.map(item => `<li>${escapeText(item)}</li>`).join('')}</ul></div>
       <div>${metHtml(team)}<h3>Rule to mention</h3><p>${escapeText(team.rule)}</p>${team.checks.map(item => `<h3>Confirm first</h3><p class="check">${escapeText(item)}</p>`).join('')}</div></div>
-    <div class="tables">${team.rounds.map((f, index) => roundHtml(f, index, team)).join('')}</div>${compareHtml(team)}`;
+    ${chartsHtml(team)}<h3>Their two qualifiers</h3><div class="tables">${team.rounds.map((f, index) => roundHtml(f, index, team)).join('')}</div>${compareHtml(team)}`;
   // The start of the show: one line, then a short introduction for each squad.
   const openingHtml = () => `<h2>Start the show</h2><p class="quote"><small>Say on air</small>${escapeText(TEAM_HISTORY.opening)}</p>
-    <h3>Then introduce the six squads</h3><div class="intros">${TEAMS.map(team => `<button type="button" id="intro-${team.tag}" data-team="${team.tag}" style="--team:${colorOf(team.tag)}"><strong>${escapeText(team.name)}</strong><small>${escapeText(team.nick)}</small><span>${escapeText(team.air)}</span></button>`).join('')}</div>
-    <p class="help">Tap a squad for its full story and results.</p>`;
+    <h3>Then introduce the six squads <small>Tap one for its full story</small></h3><div class="intros">${TEAMS.map(team => `<button type="button" id="intro-${team.tag}" data-team="${team.tag}" style="--team:${colorOf(team.tag)}"><strong>${escapeText(team.name)}</strong><small>${escapeText(team.nick)}</small><span>${escapeText(team.air)}</span></button>`).join('')}</div>
+    ${chartsHtml()}`;
 
   function render() {
     const team = chosen();

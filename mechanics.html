@@ -14,7 +14,12 @@
     main{min-height:0;display:grid;gap:8px}
     main.map-mode{grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
     .map-panel{padding:8px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
-    .map-panel svg{flex:1;min-height:0;width:100%;border-radius:10px;background:#02090c}
+    .map-box{position:relative;flex:1;min-height:0;display:flex}
+    .map-panel svg{flex:1;min-height:0;min-width:0;width:100%;border-radius:10px;background:#02090c;cursor:grab;user-select:none;-webkit-user-select:none}
+    .map-panel svg.moving{cursor:grabbing}
+    .zoom-bar{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;padding:6px;border-radius:12px;background:#08151be6}
+    .zoom-bar button{min-width:42px;min-height:40px;padding:6px 12px;border:1px solid #31515b;border-radius:9px;background:#0a1c23;color:#ecfff9;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+    .zoom-bar button:hover:not(:disabled){border-color:#64f4cf}.zoom-bar button:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}.zoom-bar button:disabled{opacity:.4;cursor:default}
     .map-panel image{filter:brightness(1.9)}
     .map-panel text{font:700 1px Inter,system-ui,sans-serif;text-anchor:middle}
     .chip-row i{display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:3px;vertical-align:-2px}
@@ -143,8 +148,17 @@
   const ORDER = [['rules',PAGES.rules[0]],['finals',PAGES.finals[0]],['brick',PAGES.brick[0]],['zero','Zero Dam'],['brakkesh','Brakkesh'],['space','Space City'],['lines',PAGES.lines[0]]];
   const hidden = new Set();
 
-  function mapSvg(key) {
-    const map = MAPS[key], S = 2048, [cx, cy, cw, ch] = map.crop.map(v => v * S), r = cw * map.marker, pts = POINTS[key];
+  // Each map remembers its own zoom: z is the zoom, x and y the middle of the view.
+  const views = {}, S = 2048, MIN_ZOOM = .6, MAX_ZOOM = 5;
+  const boxOf = key => MAPS[key].crop.map(v => v * S);
+  function viewOf(key) {
+    const [cx, cy, cw, ch] = boxOf(key);
+    return views[key] ||= {z:1, x:cx + cw / 2, y:cy + ch / 2};
+  }
+
+  function markers(key) {
+    // Markers shrink a little as you zoom in, so close ones come apart.
+    const map = MAPS[key], r = boxOf(key)[2] * map.marker / Math.max(1, viewOf(key).z) ** .75, pts = POINTS[key];
     const label = (x, y, text, size, fill = '#fff') => `<text x="${x}" y="${y}" style="font-size:${size}px;fill:${fill};stroke:#061017;stroke-width:${size * .26}px;paint-order:stroke;stroke-linejoin:round">${text}</text>`;
     const inner = (x, y, text) => `<text x="${x}" y="${y + r * .36}" style="font-size:${r}px;fill:#061017">${text}</text>`;
     const shape = (tag, attrs, color) => `<${tag} ${attrs} fill="${color}" stroke="#061017" stroke-width="${r * .16}"/>`;
@@ -156,8 +170,61 @@
       station: () => pts.station.map(([n, x, y, name, side]) => { x *= S; y *= S; return `<g><title>Decoding station ${n}: ${name}</title>${shape('polygon', `points="${poly(x, y, 6, r * 1.15, 0)}"`, LAYERS.station[1])}${inner(x, y, n)}${label(x, side < 0 ? y - r * 1.45 : y + r * 2.15, name, r * .95)}</g>`; }),
       brick: () => pts.brick.map(([x, y]) => `<g><title>Mandelbrick spawn</title>${shape('polygon', `points="${poly(x * S, y * S, 4, r * 1.4, -Math.PI / 2)}"`, LAYERS.brick[1])}${inner(x * S, y * S, 'M')}${label(x * S, y * S + r * 2.4, 'Mandelbrick', r * .95, '#ffe58a')}</g>`)
     };
-    return `<svg viewBox="${cx} ${cy} ${cw} ${ch}" role="img" aria-label="${map.name} with tournament markers"><image href="assets/img/map/op/${map.file}.webp" width="${S}" height="${S}"/>${['spawn','air2','air1','station','brick'].filter(k => pts[k] && !hidden.has(k)).map(k => layers[k]().join('')).join('')}</svg>`;
+    return ['spawn','air2','air1','station','brick'].filter(k => pts[k] && !hidden.has(k)).map(k => layers[k]().join('')).join('');
   }
+
+  const mapSvg = key => `<div class="map-box"><svg id="map" role="img" aria-label="${MAPS[key].name} with tournament markers"><image href="assets/img/map/op/${MAPS[key].file}.webp" width="${S}" height="${S}"/><g id="markers"></g></svg>
+    <div class="zoom-bar" role="group" aria-label="Map zoom"><button type="button" data-zoom="out" aria-label="Zoom out">−</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="reset">Reset</button></div></div>`;
+
+  let mapKey = null, drawnZoom = 0;
+  function drawMap(force) {
+    const view = viewOf(mapKey), [cx, cy, cw, ch] = boxOf(mapKey), w = cw / view.z, h = ch / view.z;
+    // Keep the tournament area in view.
+    const hold = (value, start, size, seen) => seen >= size ? start + size / 2 : Math.max(start + seen / 2, Math.min(start + size - seen / 2, value));
+    view.x = hold(view.x, cx, cw, w); view.y = hold(view.y, cy, ch, h);
+    $('map').setAttribute('viewBox', `${view.x - w / 2} ${view.y - h / 2} ${w} ${h}`);
+    $('map').style.touchAction = view.z > 1 ? 'none' : 'pan-y';
+    if (force || drawnZoom !== view.z) { $('markers').innerHTML = markers(mapKey); drawnZoom = view.z; }
+    document.querySelector('[data-zoom=out]').disabled = view.z <= MIN_ZOOM;
+    document.querySelector('[data-zoom=in]').disabled = view.z >= MAX_ZOOM;
+  }
+  const mapPoint = (x, y) => new DOMPoint(x, y).matrixTransform($('map').getScreenCTM().inverse());
+
+  // Zooms while the spot under the mouse or fingers stays where it is.
+  function zoomMap(times, at) {
+    const view = viewOf(mapKey), z = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, view.z * times));
+    if (Math.abs(z - view.z) < .001) return false;
+    const spot = at || {x:view.x, y:view.y};
+    view.x = spot.x + (view.x - spot.x) * view.z / z;
+    view.y = spot.y + (view.y - spot.y) * view.z / z;
+    view.z = z;
+    drawMap();
+    return true;
+  }
+
+  const fingers = new Map();
+  $('view').addEventListener('wheel', event => {
+    if (event.target.closest('#map') && zoomMap(Math.exp(-event.deltaY * (event.deltaMode ? .05 : .0016)), mapPoint(event.clientX, event.clientY))) event.preventDefault();
+  }, {passive:false});
+  $('view').addEventListener('pointerdown', event => {
+    if (!event.target.closest('#map')) return;
+    fingers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+    if (event.pointerType === 'mouse') { event.preventDefault(); $('map').setPointerCapture(event.pointerId); }
+    $('map').classList.add('moving');
+  });
+  $('view').addEventListener('pointermove', event => {
+    const from = fingers.get(event.pointerId);
+    if (!from) return;
+    const to = {x:event.clientX, y:event.clientY}, other = [...fingers].find(([id]) => id !== event.pointerId)?.[1];
+    const a = mapPoint(from.x, from.y), b = mapPoint(to.x, to.y), view = viewOf(mapKey), share = other ? .5 : 1;
+    view.x -= (b.x - a.x) * share; view.y -= (b.y - a.y) * share;
+    fingers.set(event.pointerId, to);
+    drawMap();
+    if (other) zoomMap(Math.max(1, Math.hypot(to.x - other.x, to.y - other.y)) / Math.max(1, Math.hypot(from.x - other.x, from.y - other.y)), mapPoint((to.x + other.x) / 2, (to.y + other.y) / 2));
+  });
+  for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, event => { fingers.delete(event.pointerId); if (!fingers.size) $('map')?.classList.remove('moving'); });
+  $('view').addEventListener('contextmenu', event => { if (event.target.closest('#map')) event.preventDefault(); });
+  $('view').addEventListener('dblclick', event => { if (event.target.closest('#map')) zoomMap(1.8, mapPoint(event.clientX, event.clientY)); });
 
   function render() {
     const key = ORDER.some(([k]) => k === location.hash.slice(1)) ? location.hash.slice(1) : 'rules';
@@ -167,6 +234,9 @@
     $('view').innerHTML = map
       ? `<section class="panel map-panel"><div class="chip-row" role="group" aria-label="Show on map">${Object.keys(LAYERS).filter(k => POINTS[key][k]).map(k => `<button type="button" data-layer="${k}" aria-pressed="${!hidden.has(k)}">${k === 'spawn' ? '' : `<i style="background:${LAYERS[k][1]}"></i>`}${LAYERS[k][0]}</button>`).join('')}</div>${mapSvg(key)}</section><section class="panel">${map.html}</section>`
       : `<section class="panel">${PAGES[key][1]}</section>`;
+    mapKey = map ? key : null;
+    fingers.clear();
+    if (map) drawMap(true);
   }
 
   document.addEventListener('click', event => {
@@ -175,9 +245,12 @@
     if (layer) {
       const key = layer.dataset.layer;
       hidden.has(key) ? hidden.delete(key) : hidden.add(key);
-      render();
-      document.querySelector(`[data-layer="${key}"]`).focus();
+      layer.setAttribute('aria-pressed', !hidden.has(key));
+      drawMap(true);
     }
+    const zoom = event.target.closest('[data-zoom]')?.dataset.zoom;
+    if (zoom === 'reset') { delete views[mapKey]; drawMap(); }
+    else if (zoom) zoomMap(zoom === 'in' ? 1.5 : 1 / 1.5);
   });
   window.addEventListener('hashchange', () => { const focused = document.activeElement?.dataset?.tab; render(); if (focused) document.querySelector(`[data-tab="${focused}"]`)?.focus(); });
   render();

@@ -1,5 +1,5 @@
 // Always uses the newest files when online, and keeps a copy so the app still opens without internet.
-const CACHE = 'df-caster-v20';
+const CACHE = 'df-caster-v21';
 const OPERATORS = ['d-wolf','gizmo','hackclaw','luna','nox','raptor','shepherd','sineva','stinger','tempest','toxik','uluru','vlinder','vyron'];
 const FILES = ['index.html','map.html','mechanics.html','talk.html','talk-data.js','history.html','history-data.js','rundown.html','rundown-data.js','operator.html','workspace.css','workspace.js','operators-data.js','weapons-data.js','comp-read.css','comp-read.js','match-board.js','match-rounds.js','meta-data.js','match-map.js','tournament-maps.js','app.js','manifest.webmanifest','assets/app/icon-192.png',
   ...OPERATORS.map(name => `assets/img/operators/${name}.png`),

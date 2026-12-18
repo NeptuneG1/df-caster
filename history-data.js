@@ -184,7 +184,7 @@ const TEAM_HISTORY = {
   },
   {
    "tag": "521",
-   "past": [["Aleo, HaiSak1, Nwtr", "5th with 521 at the Ultimate Tournament Winter 2026 (PC). HaiSak1 and Nwtr took one MVP each.", "https://liquipedia.net/deltaforce/Delta_Force_Ultimate_Tournament/2026/Winter/PC"], ["Ting2k5", "Also a VALORANT pro. Won Predator League 2025 Vietnam with Team Flash.", "https://www.vlr.gg/player/14213/ting2k5"]],
+   "past": [["Aleo, HaiSak1, Nwtr", "5th with 521 at the Ultimate Tournament Winter 2026 (PC). HaiSak1 and Nwtr took one MVP each.", "https://liquipedia.net/deltaforce/Delta_Force_Ultimate_Tournament/2026/Winter/PC"], ["Ting2k5", "Won the Ultimate Tournament Winter 2026 PC qualifier with CLW10, and took an MVP at the main event.", "https://liquipedia.net/deltaforce/Ting2k5"]],
    "name": "521 Esports",
    "rounds": [
     {

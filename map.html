@@ -135,7 +135,8 @@ function matchSquads(addMissing){
  const squads=readSquadTeams(),ids=new Set(squads.map(s=>s.squadId)),same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
  for(const squad of squads){const t=doc.teams.find(t=>t.squadId===squad.squadId)||doc.teams.find(t=>!ids.has(t.squadId)&&same(t.name,squad.name));if(t)Object.assign(t,squad);else if(addMissing&&doc.teams.length<24)doc.teams.push({...makeTeam(doc.teams.length),...squad})}
  // A squad removed from the board leaves the map too, unless it has a route.
- const kept=doc.teams.filter(t=>!t.squadId||ids.has(t.squadId)||t.segments.some(s=>s.length));if(kept.length)doc.teams=kept;if(!doc.teams.some(t=>t.id===doc.active))doc.active=doc.teams[0].id;
+ // So do the old example squads this site started with.
+ const example=t=>OLD_SQUADS.some(name=>same(name,t.name)),kept=doc.teams.filter(t=>ids.has(t.squadId)||t.segments.some(s=>s.length)||(!t.squadId&&!example(t)));doc.teams=kept.length?kept:squadTeams();if(!doc.teams.some(t=>t.id===doc.active))doc.active=doc.teams[0].id;
 }
 function fresh(){const teams=squadTeams();return {teams,active:teams[0].id,title:'',notes:'',customImage:'',mapName:'',labels:[]}}
 function customMap(id=map){return id==='custom'||id.startsWith('custom-')}

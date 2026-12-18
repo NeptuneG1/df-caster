@@ -9,6 +9,8 @@ const MATCH_OPS = OPERATOR_REFERENCE.map(ref => ({
 const matchOp = value => MATCH_OPS.find(op => op.key === operatorKey(value));
 let matchSlot = 0;
 let matchCleared = null;
+let matchTap = {id: '', time: 0};
+let matchPickerOpened = 0;
 let matchPick = null;
 // Stays open or closed while moving between squads.
 const MATCH_READ_KEY = 'df-caster-match-read';
@@ -54,7 +56,7 @@ function renderMatch() {
     <div class="mb-row${row === current ? ' selected' : ''}" data-row="${row}" style="--team:${squad.color}">
       <input type="color" id="mbColor-${row}" value="${squad.color}" aria-label="${escapeText(squad.name)} colour" title="Change colour">
       <button type="button" class="mb-tag" id="mbTag-${row}" data-squad aria-pressed="${row === current}"><strong>${escapeText(squad.name)}</strong><small>${matchPoints(matchTeam(squad)) || 'No'} point${matchPoints(matchTeam(squad)) === 1 ? '' : 's'}</small></button>
-      ${squad.players.map((player, slot) => { const op = matchOp(player.operator); return `<button type="button" class="mb-op" id="mbOp-${row}-${slot}" data-slot="${slot}" aria-pressed="${row === current && slot === matchSlot}" title="${escapeText(op ? op.name : 'Choose an operator')}" aria-label="${escapeText(`${squad.name}, ${op ? op.name : `choose operator ${slot + 1}`}`)}" style="--role:${MATCH_ROLES[op?.role] || '#31515b'}">${matchFace(op)}</button>`; }).join('')}
+      ${squad.players.map((player, slot) => { const op = matchOp(player.operator); return `<button type="button" class="mb-op" id="mbOp-${row}-${slot}" data-slot="${slot}" aria-pressed="${row === current && slot === matchSlot}" title="${escapeText(op ? `${op.name} · double-click to change` : 'Choose an operator')}" aria-label="${escapeText(`${squad.name}, ${op ? op.name : `choose operator ${slot + 1}`}`)}" style="--role:${MATCH_ROLES[op?.role] || '#31515b'}">${matchFace(op)}</button>`; }).join('')}
       ${squad.players.some(player => matchOp(player.operator)) ? `<button type="button" class="mb-clear" id="mbClear-${row}" data-clear title="Clear operators" aria-label="Clear ${escapeText(squad.name)} operators">×</button>` : ''}
     </div>`).join('') + others.map(item => `
     <div class="mb-row other${item.id === doc.active ? ' selected' : ''}" style="--team:${item.color}"><button type="button" class="mb-tag" data-other="${escapeText(item.id)}" aria-pressed="${item.id === doc.active}"><strong>${escapeText(item.name)}</strong><small>${matchPoints(item)} points · not on the squad board</small></button></div>`).join('');
@@ -115,6 +117,7 @@ function openMatchPicker(row, slot) {
   $('matchPickerClear').hidden = !matchPick.current;
   renderMatchPicker();
   $('matchPicker').showModal();
+  matchPickerOpened = performance.now();
 }
 
 function renderMatchPicker() {
@@ -143,7 +146,11 @@ $('matchSquads').addEventListener('click', event => {
   const squad = readMatchSquads()[row];
   if (!squad) return;
   if (slot) matchSlot = Number(slot.dataset.slot);
-  if (selectMatchSquad(squad) && slot && !matchOp(squad.players[matchSlot].operator)) openMatchPicker(row, matchSlot);
+  // Two quick clicks on an operator open the picker. Timed here because the list is redrawn after the first click.
+  const again = slot && matchTap.id === slot.id && event.timeStamp - matchTap.time < 450;
+  matchTap = slot && !again ? {id: slot.id, time: event.timeStamp} : {id: '', time: 0};
+  Object.assign(matchTap, {x: event.clientX, y: event.clientY});
+  if (selectMatchSquad(squad) && slot && (again || !matchOp(squad.players[matchSlot].operator))) openMatchPicker(row, matchSlot);
 });
 $('matchSquads').addEventListener('input', event => {
   if (event.target.type !== 'color') return;
@@ -181,6 +188,8 @@ $('matchRead').addEventListener('click', event => {
   copyCompRead(copy, squads.find(squad => sameName(squad.name, team().name)), squads);
 });
 $('matchPicker').addEventListener('click', event => {
+  // The second half of a double click must not pick or close anything.
+  if (event.timeStamp - matchPickerOpened < 450 && Math.hypot(event.clientX - matchTap.x, event.clientY - matchTap.y) < 12) return;
   const role = event.target.closest('[data-role]');
   const tile = event.target.closest('[data-key]');
   if (role) {

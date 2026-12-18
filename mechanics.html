@@ -35,6 +35,11 @@
     td:first-child{font-weight:600}
     .time td:first-child{width:64px;color:#64f4cf;font-variant-numeric:tabular-nums}
     .small{margin-top:8px;font-size:.88rem;color:#a3bdbf;max-width:75ch}
+    .rules{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:start}
+    .topics{display:grid;gap:6px;position:sticky;top:0}.topics button{min-height:44px;padding:6px 13px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:600 14px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+    .topics button:hover{border-color:#64f4cf}.topics button:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}.topics [aria-current=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf}
+    .topic{max-width:900px}.topic>h2{margin-bottom:16px;font-size:1.65rem;line-height:1.25}.topic p,.topic li,.topic td{font-size:1.06rem}.topic td:first-child{width:170px}.topic .small{font-size:.95rem}.steps li+li{margin-top:10px}
+    .check p{font-size:.97rem}.check a{color:#ffd45c}
     .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
     .photos figure{margin:0;min-width:0}.photos img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:8px;background:#10262e}.photos figcaption{margin-top:4px;font-size:.86rem;line-height:1.35}.photos b{color:#59f28c}
     .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start}
@@ -51,6 +56,7 @@
       .panel+.panel{margin-top:8px}
       .map-panel{padding:6px}
       .cols{grid-template-columns:minmax(0,1fr)}
+      .rules{display:block}.topics{position:static;display:flex;flex-wrap:wrap;margin-bottom:18px}.topic td:first-child{width:auto}
     }
   </style>
 </head>
@@ -61,7 +67,7 @@
     </header>
 <nav class="chip-row" id="tabs" aria-label="Mechanics sections"></nav>
 <main id="view"></main>
-<p class="data-note">Based on the AOC Master Delta Force Tournament Rulebook, 11 to 19 December 2026. Marker positions were redrawn from its maps, and the station photos come from it.</p>
+<p class="data-note">Based on the AOC Master Delta Force Tournament Rulebook, 11 to 19 December 2026, and the Grand Final slides. Marker positions were redrawn from its maps, and the station photos come from it.</p>
 <script src="tournament-maps.js?v=1a95b59e"></script>
 <script>
   const $ = id => document.getElementById(id);
@@ -86,7 +92,7 @@
       <h3>Brick spawn and decoding stations</h3>${photos('brakkesh', [['brick','Brick spawn, Fountain Courtyard'],['1','Bazaar'],['2','Ahsarah Camp'],['3','Reservoir'],['4','Ruins'],['5','Museum, inside']])}
       <p class="small">Station 5 is inside the Museum, but two maps in the rulebook mark slightly different spots in the building.</p>
       <h3>Where airdrops can land</h3>${list(['<strong>First:</strong> just northeast of the Museum, or just south of it, right beside the brick spawn','<strong>Second:</strong> two spots along the road south of the Museum'])}
-      <p class="small">One of the marked spots is picked at random each time. The drop takes 90 seconds to come down. Airdrops from round 7 on are not decided in the rulebook.</p>
+      <p class="small">One of the marked spots is picked at random each time. The drop takes 90 seconds to come down. Round 7 has airdrops if it is on Brakkesh. Rounds 8 and 9 are not confirmed.</p>
       <h3>Extraction</h3>${exits(TOURNAMENT_MAPS['brakkesh'].exits)}
       <h3>Boss</h3><p>Armed Helicopter. Always spawns and always gives a Lucky Wood Sculpture.</p>`},
     space: {name:'Space City', file:'space-city', crop:[.25,.20,.47,.45], marker:.022, html:`<h2>Space City</h2>
@@ -99,31 +105,9 @@
   };
 
   const PAGES = {
-    rules: ['Match rules', `<h2>How a match is won</h2>
-      <p class="lead">Six squads of three. Reach 40 points by the end of a round to activate match point, then decode one Mandelbrick in any later round to win the whole match on the spot.</p>
-      <div class="check"><h3>The tournament server runs an older version</h3>${list(['It uses the Reorientation season (S11), with updates up to 29 October 2026.','N-Two is banned. Martelo came out on 10 November, so she should not be on this server.','Operator and weapon changes from 10 November and 10 December do not apply.','Brakkesh is the version from before its November rework.'])}</div>
-      <div class="cols"><div>
-      <h3>Rounds</h3><table><thead><tr><th>Round</th><th>Map</th><th>In play</th><th>Brick points</th></tr></thead><tbody>
-      <tr><td>1</td><td>Zero Dam</td><td>Airdrops</td><td>None</td></tr><tr><td>2 and 3</td><td>Brakkesh</td><td>Brick and airdrops</td><td>15</td></tr><tr><td>4 to 6</td><td>Space City</td><td>Brick</td><td>15</td></tr><tr><td>7</td><td>Brakkesh or Space City, random</td><td>Brick</td><td>15</td></tr><tr><td>8</td><td>The map not used in round 7</td><td>Brick</td><td>15</td></tr><tr><td>9</td><td>Brakkesh or Space City, random</td><td>Brick</td><td>15</td></tr></tbody></table>
-      <p class="small">Rounds 8 and 9 are overtime, in the Grand Finals only. Round 9 is the last. If nobody has won by then, total points decide.</p>
-      <h3>Points</h3>${list(['Elimination: 1 point.','Assets: 1 point for every full 2 million in total stash, checked after each round. 1.9M is 0, 3.9M is 1.','Decoding a brick: always 15 points.'])}
-      <h3>Tie-breakers</h3><p>Total points, then elimination points, then earliest elimination time, then asset points, then total stash value.</p>
-      <h3>Match point</h3>${list(['It activates after a round is scored, never during one.','The first match point squad to decode a brick wins. The remaining rounds are cancelled.','When a match point squad picks up or starts decoding a brick, every player gets a red warning.','After the winning decode, everyone still alive is extracted after 20 seconds. Red-down players get out. Yellow-down and eliminated players do not.'])}
-      <h3>Operators</h3>${list(['A squad can pick the same operator twice per match.','The count resets before round 7 and for overtime.'])}
-      <h3>Spawns</h3>${list(['Each map has three tiers: T1 red, T2 yellow, T3 blue. A squad never gets the same tier two rounds in a row.','In the Finals, squads draft their tier in rounds 7 to 9. The squad with the most elimination points picks first, then decode points, total points and assets.'])}
-      <h3>Breaks, subs and cards</h3>${list(['10-minute break after rounds 2, 4, 6 and 8. Coaches can talk to players only then.','One substitute per match, only during those breaks. The sub takes over the same account and money.','There is no pause. A squad can ask for one restart per match if a player drops in the first 90 seconds, before any fighting.','Two yellow cards means the player is out of the match.'])}
-      </div><div>
-      <h3>What the shop sells</h3><table><thead><tr><th>When</th><th>Unlocks</th></tr></thead><tbody><tr><td>From the start</td><td>Ammo up to Level 3, helmets and vests up to Level 4, repair kits up to Level 5. All weapons, attachments, backpacks, chest rigs, medical items and injectors. No limit</td></tr><tr><td>After round 1</td><td>Level 4 ammo with no limit, and the Level 5 armor exchange below</td></tr><tr><td>After round 3</td><td>Per player: 240 rounds of Level 5 ammo, one Level 5 helmet pack, one Level 5 vest pack. Repair kits up to Level 6</td></tr><tr><td>Never</td><td>Level 6 helmets and vests. AWM and M82 ammo, which comes from airdrops only and cannot go in the Safe Box</td></tr></tbody></table>
-      <p class="small">The Level 5 limits do not reset for round 7 or overtime.</p>
-      <h3>Early Level 5 armor, from round 2</h3>${list(['Helmet: 1 Lucky Wood Sculpture and 3 vouchers (0.1M each).','Vest: 2 Lucky Wood Sculptures and 4 vouchers (0.1M each).','Sculptures come from bosses, missions and airdrops. They cannot go in the Safe Box.'])}
-      <h3>Money per player</h3><table><tbody><tr><td>Start</td><td>2M</td></tr><tr><td>Each elimination</td><td>0.8M</td></tr><tr><td>After every round</td><td>0.7M</td></tr><tr><td>Failed to extract</td><td>0.2M, then 0.3M, then 0.4M in a row. Resets once they extract</td></tr></tbody></table>
-      <h3>Brick money</h3><table><thead><tr><th>Round</th><th>Place it first (squad)</th><th>Takeover (player)</th><th>Decode it (survivor)</th></tr></thead><tbody><tr><td>2 and 3</td><td>0.1M</td><td>0.1M</td><td>0.5M</td></tr><tr><td>4</td><td>0.2M</td><td>0.2M</td><td>0.7M</td></tr><tr><td>5</td><td>0.2M</td><td>0.2M</td><td>0.8M</td></tr><tr><td>6 and later</td><td>0.2M</td><td>0.2M</td><td>1.3M</td></tr></tbody></table>
-      <p class="small">Takeover money is paid up to 3 times a round.</p>
-      <h3>Dog tag value</h3><table><tbody><tr><td>Rounds 1 and 2</td><td>0.05M</td></tr><tr><td>Rounds 3 and 4</td><td>0.1M</td></tr><tr><td>Round 5 and later</td><td>0.15M</td></tr></tbody></table>
-      <h3>Different from normal matches</h3>${list(['Healing and surgery are 30% faster. Armor repair is 25 to 30% faster.','A Master Key for 100 Tekniq Alloy opens every door on the map.','Heart of Africa, Tear of the Ocean, Medical Ventilator and Easter Egg Crates do not spawn.'])}
-      <div class="check"><h3>Ask the organizer</h3>${list(['Are there airdrops if round 7, 8 or 9 is on Brakkesh? The rulebook says TBD.','Does overtime start after round 7? Most of the rulebook says so, but one line in the Finals schedule says after round 6.'])}</div>
-      </div></div>`],
-    finals: ['Finals schedule', `<h2>Grand Finals, Saturday 19 December</h2>
+    rules: ['Match rules', ''],
+    finals: ['Rulebook schedule', `<h2>Grand Finals, Saturday 19 December</h2>
+      <div class="check"><h3>Not the show times</h3><p>These times come from the rulebook. The broadcast follows the <a href="rundown.html">Rundown</a>, with round 1 at 17:35 Philippine time if its times are GMT+7.</p></div><br>
       <p class="lead">Philippine time, one hour ahead of the rulebook's GMT+7. The last six squads play in one lobby. The match stops as soon as a match point squad decodes a brick.</p>
       <div class="cols"><div>${time([['18:00','Check-in and setup'],['19:00','<b>Round 1</b> Zero Dam'],['19:30','<b>Round 2</b> Brakkesh'],['19:55','Break, 10 minutes'],['20:05','<b>Round 3</b> Brakkesh'],['20:35','<b>Round 4</b> Space City'],['21:00','Break, 10 minutes'],['21:10','<b>Round 5</b> Space City'],['21:40','<b>Round 6</b> Space City'],['22:05','Break, 10 minutes'],['22:15','<b>Round 7</b> Brakkesh or Space City, random'],['22:45','<b>Round 8</b> Overtime, the map not used in round 7'],['23:10','Break, 10 minutes'],['23:20','<b>Round 9</b> Overtime, last round, random map'],['23:45','Interviews with the top 3 squads, closing']])}</div>
       <div><h3>Prize pool: $10,000</h3><table><tbody><tr><td>Champion</td><td>$5,000 and AOC Q27G4KD/67 or equivalent</td></tr><tr><td>2nd</td><td>$2,500</td></tr><tr><td>3rd</td><td>$1,500</td></tr><tr><td>4th</td><td>$500</td></tr><tr><td>5th</td><td>$300</td></tr><tr><td>6th</td><td>$200</td></tr></tbody></table>
@@ -144,6 +128,35 @@
       </div></div>`],
     lines: ['Caster lines', `<h2>Lines for the big moments</h2><p class="lead">Written for this page, so use or change them freely.</p><dl class="lines">${[['Brick unlocks','The brick is live, and the whole lobby knows where it is.'],['Reset timer running low','It is not about who has it. It is about who can place it in time.'],['Brick is placed','Four minutes on the clock, fifteen points on the line.'],['Station is taken over','Stolen! And that is thirty seconds off the decode for the new owners.'],['Squad wiped mid-decode','The clock is frozen. That decode is sitting there for anyone brave enough.'],['First airdrop','Five bullets in that box. Five chances to change the round.'],['A squad reaches 40','Match point! From here, one brick wins them everything.'],['Match point squad grabs the brick','Red alert on every screen. If this one decodes, we have our champion.'],['Round 9','No more rounds after this one. A match point decode, or the points decide it.']].map(([when, line]) => `<dt>${when}</dt><dd>${line}</dd>`).join('')}</dl>`]
   };
+  // Match rules, one topic at a time: [key, button, answer in one line, details].
+  const RULES = [
+    ['win', 'How to win', 'Reach 40 points, then decode one brick in a later round.', `
+      <ol class="steps"><li><strong>Get to 40 points.</strong> Points are added after the round ends, so match point never starts in the middle of a round.</li><li><strong>Decode one brick in a later round.</strong> The first match point squad to do it wins, and the remaining rounds are cancelled.</li><li><strong>If nobody does it by round 9,</strong> the squad with the most points wins.</li></ol>
+      <h3>How to get points</h3><table><tbody><tr><td>One elimination</td><td>1 point</td></tr><tr><td>Every full 2M in stash</td><td>1 point. 1.9M is 0, 3.9M is 1</td></tr><tr><td>One brick decoded</td><td>15 points</td></tr></tbody></table>
+      <h3>If squads are tied</h3><p>Compare in this order: total points, elimination points, earliest elimination, asset points, total stash value.</p>
+      <h3>When a match point squad goes for the brick</h3>${list(['Every player gets a red warning when they pick it up or start decoding.','After the winning decode, everyone still alive is extracted after 20 seconds. Red-down players get out. Yellow-down and eliminated players do not.'])}`],
+    ['rounds', 'Rounds and maps', 'Seven rounds, plus up to two in overtime.', `
+      <table><thead><tr><th>Round</th><th>Map</th><th>Brick</th><th>Airdrops</th></tr></thead><tbody><tr><td>1</td><td>Zero Dam</td><td>No</td><td>Yes</td></tr><tr><td>2 and 3</td><td>Brakkesh</td><td>Yes</td><td>Yes</td></tr><tr><td>4 to 6</td><td>Space City</td><td>Yes</td><td>No</td></tr><tr><td>7</td><td>Random: Brakkesh or Space City</td><td>Yes</td><td>Only on Brakkesh</td></tr><tr><td>8, overtime</td><td>The map round 7 did not use</td><td>Yes</td><td>Not confirmed for Brakkesh</td></tr><tr><td>9, overtime</td><td>Random: Brakkesh or Space City</td><td>Yes</td><td>Not confirmed for Brakkesh</td></tr></tbody></table>
+      <h3>When overtime happens</h3><p>Only if no match point squad has decoded a brick by the end of round 7. Round 9 is always the last.</p>`],
+    ['ops', 'Operators', 'Each squad can use the same operator twice.', `
+      ${list(['<strong>Rounds 1 to 6</strong> share one count of two uses.','<strong>Round 7</strong> starts a new count.','<strong>Rounds 8 and 9</strong> each start a new count too.','<strong>N-Two is banned.</strong> Martelo came out after this server version, so she should not be there.'])}
+      <p class="small">The Match board counts uses for you.</p>`],
+    ['spawns', 'Spawns', 'No squad gets the same spawn tier two rounds in a row.', `
+      <p>Each map has six spawns in three tiers: T1 red, T2 yellow and T3 blue.</p>
+      <h3>In overtime, squads choose</h3>${list(['They pick a tier in draft order, then get a random spawn inside it.','Most total kills picks first. Ties go to decode points, then total points, then total assets.'])}
+      <div class="check"><h3>Ask production</h3><p>Do squads also choose in round 7? The rulebook says rounds 7 to 9. The slide says overtime only.</p></div>`],
+    ['gear', 'Shop and gear', 'Better gear unlocks after round 1 and again after round 3.', `<table><thead><tr><th>When</th><th>Unlocks</th></tr></thead><tbody><tr><td>From the start</td><td>Ammo up to Level 3, helmets and vests up to Level 4, repair kits up to Level 5. All weapons, attachments, backpacks, chest rigs, medical items and injectors. No limit</td></tr><tr><td>After round 1</td><td>Level 4 ammo with no limit, and the Level 5 armor exchange below</td></tr><tr><td>After round 3</td><td>Per player: 240 rounds of Level 5 ammo, one Level 5 helmet pack, one Level 5 vest pack. Repair kits up to Level 6</td></tr><tr><td>Never</td><td>Level 6 helmets and vests. AWM and M82 ammo, which comes from airdrops only and cannot go in the Safe Box</td></tr></tbody></table>
+      <p class="small">The Level 5 limits do not reset for round 7 or overtime.</p> <h3>Early Level 5 armor, from round 2</h3>${list(['Helmet: 1 Lucky Wood Sculpture and 3 vouchers (0.1M each).','Vest: 2 Lucky Wood Sculptures and 4 vouchers (0.1M each).','Sculptures come from bosses, missions and airdrops. They cannot go in the Safe Box.'])}`],
+    ['money', 'Money', 'Each player starts with 2M and earns 0.8M per kill.', `<div class="cols"><div><h3>Money per player</h3><table><tbody><tr><td>Start</td><td>2M</td></tr><tr><td>Each elimination</td><td>0.8M</td></tr><tr><td>After every round</td><td>0.7M</td></tr><tr><td>Failed to extract</td><td>0.2M, then 0.3M, then 0.4M in a row. Resets once they extract</td></tr></tbody></table></div><div><h3>Brick money</h3><table><thead><tr><th>Round</th><th>Place it first (squad)</th><th>Takeover (player)</th><th>Decode it (survivor)</th></tr></thead><tbody><tr><td>2 and 3</td><td>0.1M</td><td>0.1M</td><td>0.5M</td></tr><tr><td>4</td><td>0.2M</td><td>0.2M</td><td>0.7M</td></tr><tr><td>5</td><td>0.2M</td><td>0.2M</td><td>0.8M</td></tr><tr><td>6 and later</td><td>0.2M</td><td>0.2M</td><td>1.3M</td></tr></tbody></table>
+      <p class="small">Takeover money is paid up to 3 times a round.</p> <h3>Dog tag value</h3><table><tbody><tr><td>Rounds 1 and 2</td><td>0.05M</td></tr><tr><td>Rounds 3 and 4</td><td>0.1M</td></tr><tr><td>Round 5 and later</td><td>0.15M</td></tr></tbody></table></div></div>`],
+    ['breaks', 'Breaks and subs', 'There is no pause once a round starts.', `
+      ${list(['<strong>Coaches</strong> can talk to players only during breaks.','<strong>Substitutes:</strong> one per match, only during a break. The sub takes over the same account and money.','<strong>Restarts:</strong> a squad can ask for one per match, if a player drops in the first 90 seconds and nobody has fought yet.','<strong>Yellow cards:</strong> two means the player is out of the match.'])}
+      <div class="check"><h3>Ask production</h3><p>When are the breaks? The rulebook gives 10 minutes after rounds 2, 4, 6 and 8. The show rundown has 5 minutes after rounds 3 and 6.</p></div>`],
+    ['server', 'Server version', 'The tournament runs an older version of the game.', `
+      ${list(['It uses the Reorientation season (S11), with updates up to 29 October 2026.','Operator and weapon changes from 10 November and 10 December do not apply.','Brakkesh is the version from before its November rework.'])}
+      <h3>Different from normal matches</h3>${list(['Healing and surgery are 30% faster. Armor repair is 25 to 30% faster.','A Master Key for 100 Tekniq Alloy opens every door on the map.','Heart of Africa, Tear of the Ocean, Medical Ventilator and Easter Egg Crates do not spawn.'])}`]
+  ];
+  const rulesHtml = topic => { const [id, , answer, details] = RULES.find(item => item[0] === topic) || RULES[0]; return `<div class="rules"><nav class="topics" aria-label="Rule topics">${RULES.map(([key, name]) => `<button type="button" data-rule="${key}" aria-current="${key === id}">${name}</button>`).join('')}</nav><div class="topic"><h2>${answer}</h2>${details}</div></div>`; };
   const ORDER = [['rules',PAGES.rules[0]],['finals',PAGES.finals[0]],['brick',PAGES.brick[0]],['zero','Zero Dam'],['brakkesh','Brakkesh'],['space','Space City'],['lines',PAGES.lines[0]]];
   const hidden = new Set();
 
@@ -226,13 +239,13 @@
   $('view').addEventListener('dblclick', event => { if (event.target.closest('#map')) zoomMap(1.8, mapPoint(event.clientX, event.clientY)); });
 
   function render() {
-    const key = ORDER.some(([k]) => k === location.hash.slice(1)) ? location.hash.slice(1) : 'rules';
+    const [page, topic] = location.hash.slice(1).split('-'), key = ORDER.some(([k]) => k === page) ? page : 'rules';
     $('tabs').innerHTML = ORDER.map(([k, name]) => `<button type="button" data-tab="${k}" aria-pressed="${k === key}">${name}</button>`).join('');
     const map = MAPS[key];
     $('view').className = map ? 'map-mode' : '';
     $('view').innerHTML = map
       ? `<section class="panel map-panel"><div class="chip-row" role="group" aria-label="Show on map">${Object.keys(LAYERS).filter(k => POINTS[key][k]).map(k => `<button type="button" data-layer="${k}" aria-pressed="${!hidden.has(k)}">${k === 'spawn' ? '' : `<i style="background:${LAYERS[k][1]}"></i>`}${LAYERS[k][0]}</button>`).join('')}</div>${mapSvg(key)}</section><section class="panel">${map.html}</section>`
-      : `<section class="panel">${PAGES[key][1]}</section>`;
+      : `<section class="panel">${key === 'rules' ? rulesHtml(topic) : PAGES[key][1]}</section>`;
     mapKey = map ? key : null;
     fingers.clear();
     if (map) drawMap(true);
@@ -240,7 +253,9 @@
 
   document.addEventListener('click', event => {
     const tab = event.target.closest('[data-tab]'), layer = event.target.closest('[data-layer]');
+    const rule = event.target.closest('[data-rule]');
     if (tab) { location.hash = tab.dataset.tab; }
+    if (rule) location.hash = `rules-${rule.dataset.rule}`;
     if (layer) {
       const key = layer.dataset.layer;
       hidden.has(key) ? hidden.delete(key) : hidden.add(key);
@@ -251,7 +266,7 @@
     if (zoom === 'reset') { delete views[mapKey]; drawMap(); }
     else if (zoom) zoomMap(zoom === 'in' ? 1.5 : 1 / 1.5);
   });
-  window.addEventListener('hashchange', () => { const focused = document.activeElement?.dataset?.tab; render(); if (focused) document.querySelector(`[data-tab="${focused}"]`)?.focus(); });
+  window.addEventListener('hashchange', () => { const {tab, rule} = document.activeElement?.dataset || {}; render(); if (tab) document.querySelector(`[data-tab="${tab}"]`)?.focus(); if (rule) document.querySelector(`[data-rule="${rule}"]`)?.focus(); });
   render();
 </script>
 </body>

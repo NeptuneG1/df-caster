@@ -2,7 +2,9 @@
 // The squads' saved operators are always the lineup of the open round, so every other page keeps working as before.
 const ROUND_KEY = 'df-caster-rounds';
 const ROUND_COUNT = 9;
-const ROUND_MAPS = ['', 'Zero Dam', 'Brakkesh', 'Brakkesh', 'Space City', 'Space City', 'Space City', 'Brakkesh or Space City', 'Overtime: the map round 7 did not use', 'Overtime: random map'];
+const ROUND_MAP_KEY = 'df-caster-round-maps';
+// AOC Master schedule. 'draw' is chosen live, 'other' is the draw map the round before did not use.
+const DEFAULT_ROUND_MAPS = {auto: true, maps: ['zero-dam', 'brakkesh', 'brakkesh', 'space-city', 'space-city', 'space-city', 'draw', 'other', 'draw'], pool: ['brakkesh', 'space-city']};
 const MAX_USES = 2;
 const ROUND_TIERS = ['T1', 'T2', 'T3'];
 // Blocked operators cannot be picked. The others only carry a warning.
@@ -14,7 +16,7 @@ function readRounds() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(ROUND_KEY) || 'null'); } catch {}
   const round = Number(saved?.round);
-  return {round: round >= 1 && round <= ROUND_COUNT ? Math.floor(round) : 1, rounds: saved?.rounds && typeof saved.rounds === 'object' ? saved.rounds : {}};
+  return {round: round >= 1 && round <= ROUND_COUNT ? Math.floor(round) : 1, rounds: saved?.rounds && typeof saved.rounds === 'object' ? saved.rounds : {}, picks: saved?.picks && typeof saved.picks === 'object' ? saved.picks : {}};
 }
 function saveRounds(data) {
   try { localStorage.setItem(ROUND_KEY, JSON.stringify(data)); return true; }
@@ -25,6 +27,42 @@ const roundOps = (data, round, id) => [0, 1, 2].map(slot => operatorKey(roundEnt
 function setRoundEntry(data, round, id, changes) {
   data.rounds[round] ||= {};
   data.rounds[round][id] = {...data.rounds[round][id], ...changes};
+}
+function readRoundMaps() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(ROUND_MAP_KEY) || 'null'); } catch {}
+  return {
+    auto: saved?.auto !== false,
+    maps: DEFAULT_ROUND_MAPS.maps.map((value, index) => typeof saved?.maps?.[index] === 'string' ? saved.maps[index] : value),
+    pool: Array.isArray(saved?.pool) ? saved.pool : DEFAULT_ROUND_MAPS.pool
+  };
+}
+// Operations maps, with any screenshot maps added on this browser.
+const roundMapList = () => [...mapPool('operations'), ...Object.keys(saved).filter(id => id.startsWith('operations/custom-')).map(id => [id.split('/')[1], saved[id].mapName || 'Screenshot map'])];
+const roundMapName = id => roundMapList().find(item => item[0] === id)?.[1] || 'Map not found';
+// The map for a round, or '' when it still has to be chosen.
+function roundMap(data, settings, round) {
+  const value = settings.maps[round - 1];
+  if (value === 'other') {
+    const before = round > 1 ? roundMap(data, settings, round - 1) : '';
+    const rest = settings.pool.filter(id => id !== before);
+    if (settings.pool.includes(before) && rest.length === 1) return rest[0];
+  } else if (value !== 'draw') return value;
+  return settings.pool.includes(data.picks[round]) ? data.picks[round] : '';
+}
+// Puts the open round's map on screen and keeps the same squad selected.
+function showRoundMap() {
+  const settings = readRoundMaps();
+  const data = readRounds();
+  const id = roundMap(data, settings, data.round);
+  if (!settings.auto || !id || gesture || (mode === 'operations' && map === id)) return;
+  if (!roundMapList().some(item => item[0] === id)) { tell(`Round ${data.round} uses a map that is no longer here. Change it in Round maps.`); return; }
+  const squadId = team()?.squadId;
+  persist();
+  if (mode !== 'operations') { mode = 'operations'; $('mode').value = mode; populateMaps(); }
+  if (map !== id) { map = id; $('map').value = id; load(); }
+  const item = squadId && doc.teams.find(entry => entry.squadId === squadId);
+  if (item) { doc.active = item.id; renderTeams(); renderRoutes(); }
 }
 // Copies the lineup on screen into the open round.
 function syncRound(squads = readMatchSquads()) {
@@ -49,8 +87,11 @@ function renderRounds(squads, current) {
   const data = syncRound(squads);
   const filled = number => squads.some(squad => roundOps(data, number, squad.squadId).some(Boolean) || roundEntry(data, number, squad.squadId)?.tier);
   const canCopy = data.round > 1 && squads.some(squad => !roundOps(data, data.round, squad.squadId).some(Boolean) && roundOps(data, data.round - 1, squad.squadId).some(Boolean));
+  const settings = readRoundMaps();
+  const mapId = roundMap(data, settings, data.round);
+  const choose = settings.maps[data.round - 1] === 'draw' || (settings.maps[data.round - 1] === 'other' && (!mapId || Boolean(data.picks[data.round])));
   $('matchRounds').innerHTML = `<div class="mr-tabs" role="group" aria-label="Round">${Array.from({length: ROUND_COUNT}, (_, index) => index + 1).map(number => `<button type="button" id="mbRound-${number}" data-round="${number}" aria-pressed="${number === data.round}" aria-label="Round ${number}${filled(number) ? ', has entries' : ''}"${filled(number) ? ' class="filled"' : ''}>R${number}</button>`).join('')}</div>
-    <div class="mr-line"><p><b>Round ${data.round}</b> · ${ROUND_MAPS[data.round]}</p>${canCopy ? `<button type="button" id="mbCopyRound">Copy R${data.round - 1} lineups</button>` : ''}</div>`;
+    <div class="mr-line"><p><b>Round ${data.round}</b> · ${mapId ? escapeText(roundMapName(mapId)) : 'choose the map'}</p><button type="button" id="mbRoundMaps">Round maps</button></div>${choose ? `<div class="mr-line mr-draw" role="group" aria-label="Map for round ${data.round}"><p>Map drawn</p>${settings.pool.map(id => `<button type="button" id="mbDraw-${escapeText(id)}" data-draw="${escapeText(id)}" aria-pressed="${id === mapId}">${escapeText(roundMapName(id))}</button>`).join('')}</div>` : ''}${canCopy ? `<button type="button" id="mbCopyRound">Copy R${data.round - 1} lineups</button>` : ''}`;
   const squad = squads[current];
   if (!squad) { $('matchUses').innerHTML = ''; return; }
   const used = MATCH_OPS.map(op => ({op, uses: operatorUses(data, squad.squadId, op.key)})).filter(item => item.uses.length).sort((a, b) => b.uses.length - a.uses.length || a.op.name.localeCompare(b.op.name));
@@ -99,10 +140,11 @@ function setRoundLineups(squads, data) {
 function openRound(round) {
   const squads = readMatchSquads();
   const data = syncRound(squads);
-  if (round === data.round) return;
+  if (round === data.round) { showRoundMap(); return; }
   data.round = round;
   if (!saveRounds(data)) return;
   setRoundLineups(squads, data);
+  showRoundMap();
   renderMatch();
   tell(`Round ${round} open`);
 }
@@ -133,6 +175,14 @@ $('matchRounds').addEventListener('click', event => {
   const tab = event.target.closest('[data-round]');
   if (tab) openRound(Number(tab.dataset.round));
   else if (event.target.id === 'mbCopyRound') copyLastRound();
+  else if (event.target.id === 'mbRoundMaps') openRoundMaps();
+  else if (event.target.dataset.draw) {
+    const data = syncRound();
+    data.picks[data.round] = event.target.dataset.draw;
+    if (!saveRounds(data)) return;
+    showRoundMap();
+    renderMatch();
+  }
 });
 $('matchSquads').addEventListener('click', event => {
   const button = event.target.closest('[data-tier]');
@@ -156,13 +206,54 @@ $('matchUses').addEventListener('click', event => {
   }
   clearTimeout(resetArmed);
   resetArmed = 0;
-  const data = {round: 1, rounds: {}};
+  const data = {round: 1, rounds: {}, picks: {}};
   if (!saveRounds(data)) return;
   setRoundLineups(readMatchSquads(), data);
+  showRoundMap();
   renderMatch();
   tell('New match started. Squads, player names and routes were kept.');
 });
+// Round maps settings.
+function renderRoundMaps() {
+  const settings = readRoundMaps();
+  const maps = roundMapList();
+  $('roundMapsBody').innerHTML = `<label class="rm-check"><input type="checkbox" id="rmAuto"${settings.auto ? ' checked' : ''}>Switch the map when I change round</label>
+    <div class="rm-rounds">${settings.maps.map((value, index) => `<label>Round ${index + 1}${index > 6 ? ' (overtime)' : ''}<select id="rmRound-${index}" data-rm-round="${index}">${[...maps, ['draw', 'Random draw: I choose live'], ...(index ? [['other', `Draw map R${index} did not use`]] : [])].map(([id, name]) => `<option value="${escapeText(id)}"${id === value ? ' selected' : ''}>${escapeText(name)}</option>`).join('')}${['draw', 'other'].includes(value) || maps.some(item => item[0] === value) ? '' : '<option value="" selected>Map not found</option>'}</select></label>`).join('')}</div>
+    <fieldset><legend>Maps in the random draw</legend>${maps.map(([id, name]) => `<label class="rm-check"><input type="checkbox" data-rm-pool="${escapeText(id)}" id="rmPool-${escapeText(id)}"${settings.pool.includes(id) ? ' checked' : ''}>${escapeText(name)}</label>`).join('')}</fieldset>`;
+}
+function saveRoundMaps(settings) {
+  try { localStorage.setItem(ROUND_MAP_KEY, JSON.stringify(settings)); }
+  catch { tell('Browser storage is full. The round maps were not saved.'); return; }
+  const focusId = document.activeElement?.id;
+  renderRoundMaps();
+  if (focusId) document.getElementById(focusId)?.focus();
+  showRoundMap();
+  renderMatch();
+  tell('Round maps saved on this browser');
+}
+function openRoundMaps() {
+  $('roundMapsNote').textContent = '';
+  renderRoundMaps();
+  $('roundMaps').showModal();
+}
+$('roundMaps').addEventListener('change', event => {
+  const settings = readRoundMaps();
+  const {rmRound, rmPool} = event.target.dataset;
+  $('roundMapsNote').textContent = '';
+  if (event.target.id === 'rmAuto') settings.auto = event.target.checked;
+  else if (rmRound !== undefined) { if (!event.target.value) return; settings.maps[Number(rmRound)] = event.target.value; }
+  else if (rmPool) {
+    const pool = roundMapList().map(item => item[0]).filter(id => id === rmPool ? event.target.checked : settings.pool.includes(id));
+    if (pool.length < 2) { event.target.checked = true; $('roundMapsNote').textContent = 'The draw needs at least two maps. Add another one before removing this.'; return; }
+    settings.pool = pool;
+  }
+  saveRoundMaps(settings);
+});
+$('roundMaps').addEventListener('click', event => {
+  if (event.target === $('roundMaps') || event.target.id === 'roundMapsClose') $('roundMaps').close();
+  else if (event.target.id === 'roundMapsReset') { $('roundMapsNote').textContent = ''; saveRoundMaps(DEFAULT_ROUND_MAPS); }
+});
 // Rounds changed in another tab show up here straight away.
 window.addEventListener('storage', event => {
-  if (event.key === ROUND_KEY && document.body.classList.contains('match-view')) renderMatch();
+  if ([ROUND_KEY, ROUND_MAP_KEY].includes(event.key) && document.body.classList.contains('match-view')) renderMatch();
 });

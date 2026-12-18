@@ -136,6 +136,19 @@ function operatorUses(data, id, key, round = data.round, skipSlot = -1) {
 }
 const roundList = rounds => [...new Set(rounds)].map(round => `R${round}`).join(', ');
 
+// Popular picks for the open round's map, with how many squads are running each one right now.
+function renderExpect(squads, mapId) {
+  const meta = META_MAPS[mapId];
+  $('matchExpect').hidden = !meta;
+  if (!meta) return;
+  const running = key => squads.filter(squad => squad.players.some(player => operatorKey(player.operator) === key)).length;
+  $('matchExpectBody').innerHTML = `<ul>${meta.ops.map(name => {
+    const op = matchOp(name), count = running(operatorKey(name));
+    return `<li class="${count ? 'seen' : ''}">${matchFace(op)}<div><strong>${escapeText(op.name)}</strong><span>${count ? `${count} ${count === 1 ? 'squad' : 'squads'}` : 'Not picked'}</span></div></li>`;
+  }).join('')}</ul>
+    <dl><div><dt>Decoding</dt><dd>${escapeText(meta.brick)}</dd></div><div><dt>Weapons</dt><dd>${escapeText(META_WEAPONS.popular.join(', '))}. On the rise: ${escapeText(META_WEAPONS.rising.join(', '))}</dd></div></dl>
+    <p>${escapeText(meta.say)}</p>${mapId === 'zero-dam' ? '' : `<p>${escapeText(META_BRICK_LINE)}</p>`}`;
+}
 function renderRounds(squads, current) {
   const data = syncRound(squads);
   const filled = number => squads.some(squad => roundOps(data, number, squad.squadId).some(Boolean) || roundEntry(data, number, squad.squadId)?.tier);
@@ -145,6 +158,7 @@ function renderRounds(squads, current) {
   const choose = settings.maps[data.round - 1] === 'draw' || (settings.maps[data.round - 1] === 'other' && (!mapId || Boolean(data.picks[data.round])));
   $('matchRounds').innerHTML = `<div class="mr-tabs" role="group" aria-label="Round">${Array.from({length: ROUND_COUNT}, (_, index) => index + 1).map(number => `<button type="button" id="mbRound-${number}" data-round="${number}" aria-pressed="${number === data.round}" aria-label="Round ${number}${filled(number) ? ', has entries' : ''}"${filled(number) ? ' class="filled"' : ''}>R${number}</button>`).join('')}</div>
     <div class="mr-line"><p><b>Round ${data.round}</b> · ${mapId ? escapeText(roundMapName(mapId)) : 'choose the map'}</p><button type="button" id="mbRoundMaps">Round maps</button></div>${choose ? `<div class="mr-line mr-draw" role="group" aria-label="Map for round ${data.round}"><p>Map drawn</p>${settings.pool.map(id => `<button type="button" id="mbDraw-${escapeText(id)}" data-draw="${escapeText(id)}" aria-pressed="${id === mapId}">${escapeText(roundMapName(id))}</button>`).join('')}</div>` : ''}${canCopy ? `<button type="button" id="mbCopyRound">Copy R${data.round - 1} lineups</button>` : ''}`;
+  renderExpect(squads, mapId);
   const squad = squads[current];
   roundShown = data.round;
   if (!squad) { $('matchUses').innerHTML = ''; return; }
@@ -226,6 +240,9 @@ function copyLastRound() {
   tell(skipped.length ? `Lineups copied. No uses left: ${skipped.join(', ')}` : `Lineups copied from round ${data.round - 1}`);
 }
 
+// Remembers whether the box is open.
+try { $('matchExpect').open = localStorage.getItem('df-caster-expect') !== 'closed'; } catch {}
+$('matchExpect').addEventListener('toggle', () => { try { localStorage.setItem('df-caster-expect', $('matchExpect').open ? 'open' : 'closed'); } catch {} });
 $('matchRounds').addEventListener('click', event => {
   const tab = event.target.closest('[data-round]');
   if (tab) openRound(Number(tab.dataset.round));
